@@ -1,0 +1,3 @@
+# Copy to ~/.npmrc or project .npmrc (do not commit tokens).
+@lohegrimmig:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=ghp_YOUR_GITHUB_PAT_WITH_read_packages

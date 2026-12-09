@@ -87,6 +87,8 @@ saveiota/                  # Sav(e)IOTA monorepo (this repo)
 └── iota-pq-vault/         # Move contracts + CLI + UI + docs
 ```
 
+**CLI (npm):** install [`@lohegrimmig/saveiota-cli`](./iota-pq-vault/docs/GITHUB_PACKAGES.md) from **GitHub Packages** — [Packages](https://github.com/lohegrimmig/saveiota/packages)
+
 **Links:** [Technical README](./iota-pq-vault/README.md) · [Security](./iota-pq-vault/SECURITY.md) · [V2 migration](./iota-pq-vault/docs/V2_MIGRATION.md) · https://github.com/lohegrimmig/saveiota
 
 ---
@@ -159,6 +161,8 @@ saveiota/                  # Sav(e)IOTA-Monorepo
 └── iota-pq-vault/         # Move + CLI + UI + Doku
 ```
 
+**CLI (npm):** [`@lohegrimmig/saveiota-cli`](./iota-pq-vault/docs/GITHUB_PACKAGES.md) über **GitHub Packages** — [Packages](https://github.com/lohegrimmig/saveiota/packages)
+
 **Links:** [Technische README](./iota-pq-vault/README.md) · [Sicherheit](./iota-pq-vault/SECURITY.md) · [V2-Migration](./iota-pq-vault/docs/V2_MIGRATION.md) · https://github.com/lohegrimmig/saveiota
 
 ---
@@ -230,6 +234,8 @@ saveiota/                  # Monorepo Sav(e)IOTA
 ├── package.json           # envoltorio npm run ui:*
 └── iota-pq-vault/         # Move + CLI + UI + documentación
 ```
+
+**CLI (npm):** [`@lohegrimmig/saveiota-cli`](./iota-pq-vault/docs/GITHUB_PACKAGES.md) en **GitHub Packages** — [Packages](https://github.com/lohegrimmig/saveiota/packages)
 
 **Enlaces:** [README técnico](./iota-pq-vault/README.md) · [Seguridad](./iota-pq-vault/SECURITY.md) · [Migración V2](./iota-pq-vault/docs/V2_MIGRATION.md) · https://github.com/lohegrimmig/saveiota
 

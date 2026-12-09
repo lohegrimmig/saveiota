@@ -77,7 +77,9 @@ Sicherheitsmodell & Grenzen: [SECURITY.md](SECURITY.md). Audit-Scope & Protokoll
 
 Statische Version: `npm run ui:build` → `cli/ui-dist/` (weiterhin nur Testnet-RPC).
 
-## CLI (local)
+## CLI (local or npm)
+
+**GitHub Packages:** [`@lohegrimmig/saveiota-cli`](docs/GITHUB_PACKAGES.md) — `npm install @lohegrimmig/saveiota-cli` (requires `.npmrc` + GitHub token with `read:packages`).
 
 ```bash
 cd cli

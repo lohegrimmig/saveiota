@@ -1,9 +1,36 @@
 {
-  "name": "iota-pq-vault-cli",
+  "name": "@lohegrimmig/saveiota-cli",
   "version": "0.1.0",
-  "private": true,
+  "description": "Sav(e)IOTA CLI — hybrid post-quantum vault tooling for IOTA Rebased testnet",
   "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lohegrimmig/saveiota.git",
+    "directory": "iota-pq-vault/cli"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "scripts/**/*.mjs",
+    "README.md"
+  ],
+  "bin": {
+    "saveiota-keygen": "./dist/keygen.js",
+    "saveiota-deploy-vault": "./dist/deploy-vault.js",
+    "saveiota-deposit": "./dist/deposit.js",
+    "saveiota-withdraw": "./dist/withdraw.js",
+    "saveiota-stake": "./dist/stake.js",
+    "saveiota-cross-verify": "./dist/cross-verify.js",
+    "saveiota-check-toolchain": "./dist/check-toolchain.js",
+    "saveiota-check-v2-ready": "./dist/check-v2-ready.js",
+    "saveiota-benchmark-withdraw-gas": "./dist/benchmark-withdraw-gas.js"
+  },
   "scripts": {
+    "prepublishOnly": "npm run build",
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "keygen": "tsx src/keygen.ts",
