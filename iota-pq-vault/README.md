@@ -63,7 +63,7 @@ npm run ui:bridge   # in zweitem Terminal — Gas-Signatur ohne Key im Browser
 
 Schritt 1 **Standard: verschlüsseltes Profil** (`.pqvault` + Passphrase, keine Wortliste im Browser). **24 Wörter nur im Expertenmodus.** Schritt 2 **„IOTA CLI Keystore“** → Gas (Schlüssel verlässt nicht die CLI). Schritt 4: **Einzahlung, Auszahlung, Stake, Unstake** (Hybrid-Signatur im Tab nur mit Profil/Experte; sonst CLI).
 
-Sicherheitsmodell & Grenzen: [SECURITY.md](SECURITY.md).
+Sicherheitsmodell & Grenzen: [SECURITY.md](SECURITY.md). Audit-Scope & Protokoll-42-Regression: [docs/AUDIT_SCOPE.md](docs/AUDIT_SCOPE.md), [docs/EPOCH752_REGRESSION.md](docs/EPOCH752_REGRESSION.md).
 
 Statische Version: `npm run ui:build` → `cli/ui-dist/` (weiterhin nur Testnet-RPC).
 
@@ -117,7 +117,7 @@ Dieser Tresor nutzt **zwei getrennte Schlüssel-Welten**. Das ist absichtlich �
 
 **Empfehlung:** Gas in der **IOTA CLI** (lokal), Vault-Mnemonic **getrennt** aufbewahren; in der UI **„IOTA CLI Keystore“** + Bridge nutzen, damit der Gas-Key **nicht im Browser** liegt.
 
-Details für Entwickler: [SECURITY.md](SECURITY.md).
+Details für Entwickler: [SECURITY.md](SECURITY.md). Audit baseline: [docs/AUDIT_SCOPE.md](docs/AUDIT_SCOPE.md); testnet epoch 752: [docs/EPOCH752_REGRESSION.md](docs/EPOCH752_REGRESSION.md).
 
 ### Authenticator / Passkey statt Mnemonic?
 
