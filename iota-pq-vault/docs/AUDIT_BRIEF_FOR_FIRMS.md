@@ -65,7 +65,7 @@
 | **CLI / TS** | `@iota/iota-sdk`, `@noble/curves`, `@noble/post-quantum`, `@scure/bip39` | Off-chain key derivation & signing |
 | **IOTA v1.38 Smart Accounts / builtin authenticators** | **Not integrated** | Planned as **separate update pack** — [SMART_ACCOUNTS_UPDATE_PACK.md](./SMART_ACCOUNTS_UPDATE_PACK.md) (out of baseline audit scope) |
 
-**Trust model summary:** Vault object is `has key` only (no `public_transfer`). Deposits are **unauthenticated**. Outflows require **hybrid** signatures. Gas wallet is **orthogonal** (pays fees; separate from vault keys).
+**Trust model summary:** Vault object is `has key` only (no `public_transfer`) and, since V2.1, a **shared object** — the transaction sender has no authority. Deposits are **unauthenticated**. Outflows require **hybrid** signatures. Gas wallet is **orthogonal** (pays fees; separate from vault keys).
 
 ---
 

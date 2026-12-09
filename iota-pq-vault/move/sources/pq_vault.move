@@ -46,9 +46,17 @@ const EStakedPositionMissing: u64 = 10;
 const EBadChainIdentifierLen: u64 = 11;
 
 // ── vault object ─────────────────────────────────────────────────────────────
-/// Address-owned vault (`has key` only — not `store`) so `public_transfer` cannot move it.
+/// Shared vault (`has key` only — not `store`) so `public_transfer` / `public_share_object`
+/// cannot be applied by other modules.
+///
+/// Since V2.1 `create_vault` *shares* the vault: any address may submit a transaction that
+/// touches it, and authority comes **only** from the hybrid Ed25519 + SLH-DSA signatures.
+/// This removes the classical gas key as a single point of failure (loss of the gas key no
+/// longer freezes the vault; a quantum attacker who recovers the gas key cannot hold it hostage).
+/// Vaults created before V2.1 remain address-owned by their creator (see docs/V2_MIGRATION.md).
 public struct PQVault<phantom T> has key {
     id: UID,
+    /// Creator address (informational only — grants **no** authority over the vault).
     owner: address,
     /// Genesis checkpoint digest bytes (32) for this network, fixed at `create_vault`.
     chain_id: vector<u8>,
@@ -101,7 +109,7 @@ public struct KeysRotated has copy, drop {
 
 // ── lifecycle ────────────────────────────────────────────────────────────────
 
-/// Instantiate an empty hybrid PQ vault; transferred to `ctx.sender()`.
+/// Instantiate an empty hybrid PQ vault as a **shared object** (see `PQVault` docs).
 /// `chain_id` must be the 32-byte genesis checkpoint digest for this network (see CLI `fetchChainIdBytes`).
 public entry fun create_vault<T>(
     ed25519_pk: vector<u8>,
@@ -128,7 +136,7 @@ public entry fun create_vault<T>(
     };
     let vault_id = object::id(&vault);
     event::emit(VaultCreated { vault_id, owner: vault.owner, scheme_id });
-    transfer::transfer(vault, ctx.sender());
+    transfer::share_object(vault);
 }
 
 /// Anyone may top up the vault balance (funds remain PQ-gated on exit).
@@ -365,6 +373,11 @@ fun append_chain_id(dst: &mut vector<u8>, chain_id: &vector<u8>) {
 #[test_only]
 public fun deliver_vault_for_testing<T>(vault: PQVault<T>, recipient: address) {
     transfer::transfer(vault, recipient);
+}
+
+#[test_only]
+public fun share_vault_for_testing<T>(vault: PQVault<T>) {
+    transfer::share_object(vault);
 }
 
 #[test_only]

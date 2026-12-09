@@ -23,7 +23,7 @@ Provided **“AS IS”** without warranty or hosted services. All tooling is **l
 
 | Property | Behavior |
 |----------|----------|
-| `PQVault<T>` abilities | `has key` **only** (no `store`) — address-owned Fast-Path object; not `public_transfer`-able |
+| `PQVault<T>` abilities | `has key` **only** (no `store`) — **shared object** since V2.1 (`create_vault` calls `share_object`); not `public_transfer`-able. Any sender may submit vault txs; authority = hybrid signatures only. Pre-V2.1 vaults remain address-owned by their creator. |
 | Admin / fees | None — non-custodial, no `UpgradeCap` over user vaults |
 | PQ verification order | Input checks → sig lengths (64 / 7856) → `ed25519_verify` → pure-Move `slh_dsa_sha2_128s::verify` → `nonce++` |
 | Staking | `ObjectTable<ID, StakedIota>` — stake/unstake via `iota_system` non-entry helpers |

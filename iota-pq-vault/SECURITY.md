@@ -33,6 +33,9 @@ This project is an **experimental testnet PoC**, not a hardened production walle
 ## On-chain security (vault)
 
 - Vault objects are `has key` only (not `store`) — no `public_transfer` griefing.
+- Since V2.1 vaults are **shared objects**: the (classical Ed25519) gas address that created the vault has **no** special authority. Losing the gas key does not freeze the vault, and an attacker who recovers it (e.g. via a future quantum computer, since its public key is exposed on-chain) cannot hold the vault hostage. Signed payloads bind vault id, chain id, recipient/amount and nonce, so a relayed or front-run copy of a signed transaction has exactly the same effect.
+- Trade-off: shared objects go through consensus (slightly higher latency/gas than owned objects), and anyone can submit (failing) transactions against the vault — this costs the attacker gas and changes no state.
+- Vaults created **before V2.1** stay address-owned: if their creating gas key is lost they are frozen. Migrate by withdrawing into a new V2.1 vault while you still control that key.
 - Funds leave only via hybrid-signed `withdraw` / `stake` / `unstake` / `rotate_keys`.
 - Smart contract **not audited** — testnet research only.
 
