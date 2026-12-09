@@ -78,10 +78,26 @@ IOTA_HASH_BENCH_PACKAGE_ID=0x… npm run benchmark:hash-gas
 
 | Field | Value |
 |-------|-------|
-| Date (UTC) | _tbd_ |
-| Protocol version | _tbd_ |
-| Package ID | _tbd_ |
-| thash baseline × 2099 | _tbd_ |
-| thash sha2_256 × 2099 | _tbd_ |
-| thash blake2b256 × 2099 | _tbd_ |
-| Savings per verify | _tbd_ |
+| Date (UTC) | 2026-12-09 |
+| RPC | `https://api.testnet.iota.cafe` |
+| Protocol version | **42** |
+| `iota` CLI version | `iota 1.38.1-rc-a02c80c2f8c2` |
+| Package ID | `0x4c195dc1253fef33cf4367900c361f0c310787e40c86c0f364d9348c8476e385` |
+| Publish tx digest | `5QkKnFS62iYY9gPfLBbHpUWh6vBq914pQGfiKe7w1ZFy` |
+| thash baseline × 2099 (`computationCost`) | `2662000000` |
+| thash sha2_256 × 2099 (`computationCost`) | `1874000000` |
+| thash blake2b256 × 2099 (`computationCost`) | `1848000000` |
+| Savings per verify (sha2 − blake2b) | `26000000` (~1.0 % of measured withdraw `computationCost` 2576000000) |
+
+Values from `npm run benchmark:hash-gas` (devInspect). Gas is bucketed; `thash` rows above are not directly comparable to local `--statistics` unit-test gas (see table below).
+
+### Local `iota move test --statistics` (one `thash` iteration)
+
+| Test | Gas used |
+|------|----------|
+| `bench_thash_baseline_one_verify` | 2661732 |
+| `bench_thash_sha2_one_verify` | 1873706 |
+| `bench_thash_blake2b_one_verify` | 1847931 |
+| `bench_raw_baseline_624b` | 178 |
+| `bench_raw_blake2b_624b` | 314 |
+| `bench_raw_sha2_624b` | 315 |
