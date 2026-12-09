@@ -1,179 +1,169 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Lokale IOTA PQ-Vault Oberfläche — nur Testnet, keine Server." />
+    <meta name="description" content="Local IOTA PQ-Vault UI — testnet only, no servers." />
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.testnet.iota.cafe https://*.testnet.iota.cafe http://127.0.0.1:* http://localhost:*; img-src 'self' data:;"
     />
-    <title>IOTA PQ-Vault (lokal)</title>
+    <title>IOTA PQ-Vault (local)</title>
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
     <header class="banner" role="alert">
-      <span class="banner-badge">Testnet PoC</span>
-      <p>
-        <strong>Nicht auditiert</strong> — nur Forschung. Kein Mainnet. Läuft ausschließlich auf
-        <strong>127.0.0.1</strong>; keine Schlüssel an Dritte.
-      </p>
+      <span class="banner-badge" data-i18n="banner.badge">Testnet PoC</span>
+      <p data-i18n-html="banner.html"></p>
     </header>
 
     <div class="app-layout">
       <div class="app-main">
         <header class="hero">
           <div class="hero-brand">
-            <div class="hero-icon" aria-hidden="true">◇</div>
+            <div class="hero-icon" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="12" cy="12" r="4"/><path d="M12 8v8m-4-4h8M6 7v2m0 6v2"/></svg></div>
             <div>
-              <h1>IOTA PQ-Vault</h1>
-              <p class="hero-tagline">
-                Hybrid-Tresor mit Post-Quantum-Schutz — geführt, lokal, ohne Cloud.
-              </p>
+              <h1 data-i18n="hero.title">IOTA PQ-Vault</h1>
+              <p class="hero-tagline" data-i18n="hero.tagline"></p>
             </div>
           </div>
-          <div class="hero-chips">
-            <span class="chip chip--accent">Ed25519 + SLH-DSA</span>
-            <span class="chip">Nur Ihr PC</span>
-            <span class="chip">.pqvault-Profil</span>
+          <div class="hero-actions">
+            <div
+              class="lang-tabs"
+              role="tablist"
+              aria-label="Language"
+              data-i18n-aria="lang.label"
+            >
+              <button type="button" class="lang-tab" role="tab" data-locale="en" data-i18n="lang.en">
+                English
+              </button>
+              <button type="button" class="lang-tab" role="tab" data-locale="de" data-i18n="lang.de">
+                Deutsch
+              </button>
+              <button type="button" class="lang-tab" role="tab" data-locale="es" data-i18n="lang.es">
+                Español
+              </button>
+            </div>
+            <div class="hero-chips">
+              <span class="chip chip--accent" data-i18n="chip.hybrid">Ed25519 + SLH-DSA</span>
+              <span class="chip" data-i18n="chip.local">Your PC only</span>
+              <span class="chip" data-i18n="chip.profile">.pqvault profile</span>
+            </div>
           </div>
         </header>
 
-        <nav class="steps" aria-label="Fortschritt">
-          <button type="button" class="step-tab active" data-step="1">
-            <span class="step-tab-num">1</span>
-            <span class="step-tab-label">Schlüssel</span>
+        <div class="setup-intro"><div><p class="eyebrow" data-i18n="flow.eyebrow"></p><h2 data-i18n="flow.title"></h2><p data-i18n="flow.intro"></p></div><span class="intro-mark" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="12" cy="12" r="4"/><path d="M12 8v8m-4-4h8M6 7v2m0 6v2"/></svg></span></div><nav class="steps" data-i18n-aria="steps.aria">
+          <button type="button" class="step-tab active" data-step="1" aria-current="step">
+            <span class="step-tab-num"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="4"/><path d="m11 11 9 9m-3-3 3-3m-6 0 3-3"/></svg></span><span class="step-index">01</span>
+            <span class="step-tab-label" data-i18n="steps.1">Keys</span><span class="step-desc" data-i18n="flow.1"></span>
           </button>
           <button type="button" class="step-tab" data-step="2">
-            <span class="step-tab-num">2</span>
-            <span class="step-tab-label">Netzwerk</span>
+            <span class="step-tab-num"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h15v15H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h13v4H4m13 5h5v4h-5z"/></svg></span><span class="step-index">02</span>
+            <span class="step-tab-label" data-i18n="steps.2">Network</span><span class="step-desc" data-i18n="flow.2"></span>
           </button>
           <button type="button" class="step-tab" data-step="3">
-            <span class="step-tab-num">3</span>
-            <span class="step-tab-label">Tresor</span>
+            <span class="step-tab-num"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="12" cy="12" r="4"/><path d="M12 8v8m-4-4h8M6 7v2m0 6v2"/></svg></span><span class="step-index">03</span>
+            <span class="step-tab-label" data-i18n="steps.3">Vault</span><span class="step-desc" data-i18n="flow.3"></span>
           </button>
           <button type="button" class="step-tab" data-step="4">
-            <span class="step-tab-num">4</span>
-            <span class="step-tab-label">Betrieb</span>
+            <span class="step-tab-num"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/></svg></span><span class="step-index">04</span>
+            <span class="step-tab-label" data-i18n="steps.4">Operate</span><span class="step-desc" data-i18n="flow.4"></span>
           </button>
         </nav>
 
         <section class="panel" data-panel="1">
-          <div class="panel-head">
-            <h2>Vault-Schlüssel einrichten</h2>
-            <p class="hint">
-              Auszahlung, Stake und Unstake brauchen Hybrid-Signaturen. Standard:
-              <strong>verschlüsselte Datei</strong> — keine 24-Wörter-Liste.
-            </p>
+          <div class="panel-head" tabindex="-1">
+            <h2 data-i18n="p1.title">Set up vault keys</h2>
+            <p class="hint" data-i18n-html="p1.hint"></p>
           </div>
 
-          <div class="help-card" id="two-keys-guide">
-            <h4>Zwei Schlüssel — wer öffnet den Tresor?</h4>
-            <p>
-              Der PQ-Vault trennt <strong>Tresor-Rechte</strong> (Auszahlung, Stake) und
-              <strong>Netzwerk-Gebühren</strong>. Beides brauchen Sie zum Arbeiten — aber nur eines
-              sichert den Inhalt.
-            </p>
+          <details class="help-card" id="two-keys-guide"><summary data-i18n="twoKeys.title">Two keys — who opens the vault?</summary>
+            <p data-i18n-html="twoKeys.intro"></p>
             <table class="help-table">
               <thead>
                 <tr>
-                  <th scope="col">Schlüssel</th>
-                  <th scope="col">Wofür</th>
-                  <th scope="col">Verlieren?</th>
+                  <th scope="col" data-i18n="twoKeys.th.key">Key</th>
+                  <th scope="col" data-i18n="twoKeys.th.use">Purpose</th>
+                  <th scope="col" data-i18n="twoKeys.th.loss">If lost?</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td>Vault (Schritt 1)</td>
-                  <td>
-                    <code>.pqvault</code> / Mnemonic — <strong>einzig</strong> für Auszahlung &amp;
-                    Stake (Hybrid-Signatur)
-                  </td>
-                  <td>Tresor on-chain <strong>nicht mehr steuerbar</strong> — Backup Pflicht</td>
+                  <td data-i18n="twoKeys.vault.key">Vault (step 1)</td>
+                  <td data-i18n-html="twoKeys.vault.use"></td>
+                  <td data-i18n-html="twoKeys.vault.loss"></td>
                 </tr>
                 <tr>
-                  <td>Gas (Schritt 2)</td>
-                  <td>CLI-Adresse — Gebühren, Faucet, <strong>Einzahlen</strong> aus dieser Wallet</td>
-                  <td>Neue CLI-Wallet möglich — <strong>Tresor geht trotzdem</strong>, wenn Vault-Backup da</td>
+                  <td data-i18n="twoKeys.gas.key">Gas (step 2)</td>
+                  <td data-i18n-html="twoKeys.gas.use"></td>
+                  <td data-i18n-html="twoKeys.gas.loss"></td>
                 </tr>
               </tbody>
             </table>
-            <p class="hint small">
-              <strong>Nur Gas-Adresse reicht nicht</strong>, um an Vault-IOTA zu kommen. Ohne Vault-Schlüssel
-              können Sie höchstens einzahlen oder Gebühren zahlen.
-            </p>
-          </div>
+            <p class="hint small" data-i18n-html="twoKeys.footer"></p>
+          </details>
 
           <div class="ui-warn ui-warn--info" role="note">
-            <div class="ui-warn-body">
-              <strong>Lokaler Browser</strong>
-              Entsperrtes Profil = Schlüssel im Tab-Speicher. Gas über
-              <strong>CLI-Bridge</strong>. <strong>Fertig?</strong> Schritt 4 →
-              <strong>Sitzung löschen</strong> → Tab schließen.
-            </div>
+            <div class="ui-warn-body" data-i18n-html="warn.local.html"></div>
           </div>
 
           <fieldset class="key-mode">
-            <legend>Zugangsart</legend>
+            <legend data-i18n="keymode.legend">Access method</legend>
             <div class="choice-grid">
               <label class="choice-card">
                 <input type="radio" name="vault-key-mode" value="profile" checked />
-                <span class="choice-card-title">Profil-Datei</span>
-                <span class="choice-card-desc"><code>.pqvault</code> + Passphrase</span>
-                <span class="choice-card-badge">Empfohlen</span>
+                <span class="choice-card-title" data-i18n="keymode.profile.title">Profile file</span>
+                <span class="choice-card-desc" data-i18n-html="keymode.profile.desc"></span>
+                <span class="choice-card-badge" data-i18n="keymode.profile.badge">Recommended</span>
               </label>
               <label class="choice-card">
                 <input type="radio" name="vault-key-mode" value="cli" />
-                <span class="choice-card-title">Nur CLI</span>
-                <span class="choice-card-desc">Signatur im Terminal</span>
-                <span class="choice-card-badge choice-card-badge--muted">Fortgeschritten</span>
+                <span class="choice-card-title" data-i18n="keymode.cli.title">CLI only</span>
+                <span class="choice-card-desc" data-i18n="keymode.cli.desc">Sign in terminal</span>
+                <span class="choice-card-badge choice-card-badge--muted" data-i18n="keymode.cli.badge">Advanced</span>
               </label>
               <label class="choice-card">
                 <input type="radio" name="vault-key-mode" value="expert" />
-                <span class="choice-card-title">24 Wörter</span>
-                <span class="choice-card-desc">Klassische Mnemonic</span>
-                <span class="choice-card-badge choice-card-badge--risk">Experte</span>
+                <span class="choice-card-title" data-i18n="keymode.expert.title">24 words</span>
+                <span class="choice-card-desc" data-i18n="keymode.expert.desc">Classic mnemonic</span>
+                <span class="choice-card-badge choice-card-badge--risk" data-i18n="keymode.expert.badge">Expert</span>
               </label>
             </div>
           </fieldset>
 
           <div id="panel-key-profile">
             <div class="ui-warn ui-warn--caution" role="alert">
-              <div class="ui-warn-body">
-                <strong>Backup nicht vergessen</strong>
-                Ohne <code>.pqvault</code> und Passphrase kein Zugriff auf Auszahlungen. Passphrase nie mit
-                in die Cloud legen.
-              </div>
+              <div class="ui-warn-body" data-i18n-html="warn.backup.html"></div>
             </div>
             <div class="key-method-card">
               <div class="profile-split">
                 <div>
-                  <h4>Neu anlegen</h4>
+                  <h4 data-i18n="profile.new">Create new</h4>
                   <label class="field">
-                    <span>Passphrase (≥ 10 Zeichen)</span>
+                    <span data-i18n="profile.pass">Passphrase (≥ 10 characters)</span>
                     <input type="password" id="profile-pass" autocomplete="new-password" />
                   </label>
                   <label class="field">
-                    <span>Wiederholen</span>
+                    <span data-i18n="profile.pass2">Repeat</span>
                     <input type="password" id="profile-pass2" autocomplete="new-password" />
                   </label>
-                  <button type="button" id="btn-create-profile" class="btn primary btn-block">
-                    Erzeugen &amp; herunterladen
+                  <button type="button" id="btn-create-profile" class="btn primary btn-block" data-i18n="profile.create">
+                    Generate & download
                   </button>
                 </div>
                 <div class="profile-split-divider" aria-hidden="true"></div>
                 <div>
-                  <h4>Bestehend öffnen</h4>
+                  <h4 data-i18n="profile.open">Open existing</h4>
                   <label class="field">
-                    <span><code>.pqvault</code> wählen</span>
+                    <span data-i18n-html="profile.file"></span>
                     <input type="file" id="profile-file" accept=".pqvault,application/octet-stream" />
                   </label>
                   <label class="field">
-                    <span>Passphrase</span>
+                    <span data-i18n="profile.passOnly">Passphrase</span>
                     <input type="password" id="profile-pass-unlock" autocomplete="current-password" />
                   </label>
-                  <button type="button" id="btn-unlock-profile" class="btn secondary btn-block">
-                    Profil entsperren
+                  <button type="button" id="btn-unlock-profile" class="btn secondary btn-block" data-i18n="profile.unlock">
+                    Unlock profile
                   </button>
                 </div>
               </div>
@@ -182,64 +172,50 @@
 
           <div id="panel-key-cli" class="hidden">
             <div class="ui-warn ui-warn--info" role="note">
-              <div class="ui-warn-body">
-                <strong>Gas ≠ Vault</strong>
-                Gestohlenes Gas kann nicht auszahlen; der Vault-Schlüssel bleibt separat schützen.
-              </div>
+              <div class="ui-warn-body" data-i18n-html="warn.gasCli.html"></div>
             </div>
             <div class="key-method-card">
-              <h3>Terminal-Befehle</h3>
-              <p class="hint small">
-                <code>npm run keygen -- --generate</code> ·
-                <code>cli/.vault-mnemonic.local</code> ·
-                <code>npm run withdraw</code> / <code>npm run stake</code>
-              </p>
-              <p class="hint small">
-                Hier: Einzahlung &amp; Saldo mit <strong>CLI-Bridge</strong> (Schritt 2).
-              </p>
+              <h3 data-i18n="keyCli.title">Terminal commands</h3>
+              <p class="hint small" data-i18n-html="keyCli.hint1"></p>
+              <p class="hint small" data-i18n-html="keyCli.hint2"></p>
             </div>
           </div>
 
           <div id="panel-key-expert" class="hidden">
             <div class="ui-warn ui-warn--danger" role="alert">
-              <div class="ui-warn-body">
-                <strong>Volle Kontrolle bei Leak</strong>
-                Wer die 24 Worte kennt, steuert den Tresor. Keine Fotos, kein Copy-Paste in Chats.
-              </div>
+              <div class="ui-warn-body" data-i18n-html="warn.expert.html"></div>
             </div>
             <div class="key-method-card warn-outline">
-              <h3>Mnemonic</h3>
+              <h3 data-i18n="expert.title">Mnemonic</h3>
               <label class="field">
-                <span>Englische Wortliste</span>
+                <span data-i18n="expert.words">English word list</span>
                 <textarea
                   id="mnemonic"
                   rows="3"
+                  data-i18n-placeholder="expert.placeholder"
                   placeholder="word1 word2 … word24"
                   autocomplete="off"
                   spellcheck="false"
                 ></textarea>
               </label>
-              <button type="button" id="btn-gen-mnemonic" class="btn secondary">Neu erzeugen</button>
+              <button type="button" id="btn-gen-mnemonic" class="btn secondary" data-i18n="expert.gen">Generate new</button>
             </div>
           </div>
 
           <label class="check session-remember">
             <input type="checkbox" id="remember-session" />
-            <span>Für diese Sitzung im Browser merken (unsicherer PC: aus)</span>
+            <span data-i18n="remember.label">Remember for this browser session</span>
           </label>
           <div id="warn-remember" class="ui-warn ui-warn--caution hidden" role="alert">
-            <div class="ui-warn-body">
-              <strong>Gespeichert in diesem Browser</strong>
-              Andere auf dem PC können <code>sessionStorage</code> lesen. Danach: Schritt 4 → Sitzung löschen.
-            </div>
+            <div class="ui-warn-body" data-i18n-html="warn.remember.html"></div>
           </div>
 
           <details class="key-future">
-            <summary>Roadmap: weitere Verschlüsselung</summary>
+            <summary data-i18n="roadmap.summary">Roadmap: more encryption options</summary>
             <ul class="hint small roadmap">
-              <li>Vault-Bridge — Signatur ohne Tab-Speicher</li>
-              <li>Passkey zum Entsperren</li>
-              <li>On-chain Delay vor Auszahlung</li>
+              <li data-i18n="roadmap.1">Vault bridge — sign without tab memory</li>
+              <li data-i18n="roadmap.2">Passkey to unlock</li>
+              <li data-i18n="roadmap.3">On-chain delay before withdraw</li>
             </ul>
           </details>
 
@@ -247,33 +223,30 @@
 
           <div class="panel-nav">
             <span></span>
-            <button type="button" class="btn secondary btn-next-step" data-go="2">Weiter: Netzwerk →</button>
+            <button type="button" class="btn secondary btn-next-step" data-go="2" data-i18n="p1.next">Next: Network →</button>
           </div>
         </section>
 
         <section class="panel hidden" data-panel="2">
-          <div class="panel-head">
-            <h2>Netzwerk &amp; Gas</h2>
-            <p class="hint">Testnet-RPC und wie Transaktionsgebühren bezahlt werden.</p>
+          <div class="panel-head" tabindex="-1">
+            <h2 data-i18n="p2.title">Network & gas</h2>
+            <p class="hint" data-i18n="p2.hint"></p>
           </div>
 
           <div class="ui-warn ui-warn--caution" role="alert">
-            <div class="ui-warn-body">
-              <strong>RPC &amp; Package prüfen</strong>
-              Nur Allowlist-RPCs. UI nur aus diesem Repo auf localhost starten.
-            </div>
+            <div class="ui-warn-body" data-i18n-html="warn.rpc.html"></div>
           </div>
 
           <label class="field">
-            <span>RPC (Testnet)</span>
+            <span data-i18n="field.rpc">RPC (testnet)</span>
             <input type="url" id="rpc-url" value="https://api.testnet.iota.cafe:443" />
           </label>
           <label class="field">
-            <span>Package-ID</span>
+            <span data-i18n="field.package">Package ID</span>
             <input type="text" id="package-id" spellcheck="false" />
           </label>
           <label class="field">
-            <span>IotaSystemState (Staking)</span>
+            <span data-i18n="field.system">IotaSystemState (staking)</span>
             <input
               type="text"
               id="system-state-id"
@@ -282,319 +255,261 @@
             />
           </label>
 
-          <div class="help-card" id="gas-help">
-            <h4>Gas-Adresse — was ist das?</h4>
-            <p>
-              Das ist Ihre <strong>normale IOTA-Wallet-Adresse</strong> aus der <strong>IOTA CLI</strong>
-              (aktiver Keystore). Sie bezahlt Gebühren — und liefert das Geld für
-              <strong>„Einzahlen“</strong> in den Tresor (Schritt 4).
-            </p>
-            <p><strong>So bestimmen Sie sie:</strong></p>
+          <details class="help-card" id="gas-help"><summary data-i18n="gasHelp.title">Gas address — what is it?</summary>
+            <p data-i18n-html="gasHelp.p1"></p>
+            <p><strong data-i18n="gasHelp.how">How to get it:</strong></p>
             <ol>
-              <li>
-                Modus <strong>IOTA CLI Keystore</strong> wählen →
-                <strong>„Gas-Adresse von CLI laden“</strong> (entspricht
-                <code>iota client active-address</code>).
-              </li>
-              <li>
-                Oder im Terminal im Ordner <code>cli</code>:
-                <code>iota client active-address</code>
-              </li>
-              <li>
-                Testnet-IOTA per <strong>Faucet</strong> genau auf diese <code>0x…</code>-Adresse holen —
-                nicht auf die Vault-Objekt-ID.
-              </li>
+              <li data-i18n-html="gasHelp.li1"></li>
+              <li data-i18n-html="gasHelp.li2"></li>
+              <li data-i18n-html="gasHelp.li3"></li>
             </ol>
-            <p class="hint small">
-              Die Gas-Adresse entsteht aus dem <strong>IOTA-CLI-Keystore</strong> (nicht vom Tresor). Sie
-              wählen sie nicht frei — Sie nutzen den <strong>aktiven</strong> Key
-              (<code>iota client active-address</code>). Muss nicht immer dieselbe bleiben: neue Gas-Wallet
-              ist ok, solange Testnet-IOTA drauf liegt und Sie den <strong>Vault-Schlüssel</strong> behalten.
-            </p>
-          </div>
+            <p class="hint small" data-i18n-html="gasHelp.note"></p>
+          </details>
 
           <fieldset class="gas-mode">
-            <legend>Gas bezahlen</legend>
+            <legend data-i18n="gas.legend">Pay gas</legend>
             <label class="radio hidden" id="gas-mode-same-wrap">
               <input type="radio" name="gas-mode" value="same" />
-              <span>Dieselbe Mnemonic (Expertenmodus)</span>
+              <span data-i18n="gas.same">Same mnemonic (expert mode)</span>
             </label>
             <label class="radio">
               <input type="radio" name="gas-mode" value="separate" />
-              <span>Privatschlüssel im Browser (<code>iotaprivkey1…</code>)</span>
+              <span data-i18n-html="gas.separate"></span>
             </label>
             <label class="radio">
               <input type="radio" name="gas-mode" value="bridge" checked />
-              <span><strong>IOTA CLI Keystore</strong> — Schlüssel bleibt in der CLI</span>
+              <span data-i18n-html="gas.bridge"></span>
             </label>
           </fieldset>
 
           <label class="field hidden" id="gas-key-wrap">
-            <span>Gas-Privatschlüssel</span>
+            <span data-i18n="field.gasKey">Gas private key</span>
             <input type="password" id="gas-key" autocomplete="off" placeholder="iotaprivkey1…" />
           </label>
-          <button type="button" id="btn-load-gas-bridge" class="btn primary hidden">
-            Gas-Adresse von CLI laden
+          <button type="button" id="btn-load-gas-bridge" class="btn primary hidden" data-i18n="btn.loadGas">
+            Load gas address from CLI
           </button>
           <div id="warn-gas-separate" class="ui-warn ui-warn--danger hidden" role="alert">
-            <div class="ui-warn-body">
-              <strong>Key im Browser-RAM</strong>
-              Nur wenig Testnet-IOTA. Besser: CLI-Bridge.
-            </div>
+            <div class="ui-warn-body" data-i18n-html="warn.gasBrowser.html"></div>
           </div>
           <div id="gas-address-box" class="gas-address-box hidden">
-            <div class="gas-address-label">Aktive Gas-Adresse (CLI-Keystore)</div>
+            <div class="gas-address-label" data-i18n="gas.label">Active gas address (CLI keystore)</div>
             <div class="gas-address-row">
               <code id="gas-address-value">—</code>
-              <button type="button" id="btn-copy-gas-address" class="btn secondary small">Kopieren</button>
+              <button type="button" id="btn-copy-gas-address" class="btn secondary small" data-i18n="btn.copy">Copy</button>
             </div>
-            <p class="hint small">
-              Faucet &amp; Einzahlungen in den Tresor: IOTA muss hier liegen (nicht nur auf der Vault-ID).
-            </p>
+            <p class="hint small" data-i18n-html="gas.faucetHint"></p>
             <div class="gas-balance-row">
-              <span class="gas-address-label" style="margin: 0">Gas-Saldo</span>
+              <span class="gas-address-label" style="margin: 0" data-i18n="gas.balance">Gas balance</span>
               <span class="gas-balance-amount" id="gas-balance-value">—</span>
-              <button type="button" id="btn-refresh-gas-balance" class="btn secondary small">
-                Saldo aktualisieren
+              <button type="button" id="btn-refresh-gas-balance" class="btn secondary small" data-i18n="btn.refreshBalance">
+                Refresh balance
               </button>
-              <p class="hint small gas-balance-hint">
-                Für <strong>Einzahlen</strong>: Betrag unter diesem Saldo wählen; ein kleiner Rest bleibt für
-                Transaktionsgebühren.
-              </p>
+              <p class="hint small gas-balance-hint" data-i18n-html="gas.depositHint"></p>
             </div>
           </div>
           <p id="gas-status" class="muted"></p>
 
           <div class="panel-nav">
-            <button type="button" class="btn ghost btn-prev-step" data-go="1">← Schlüssel</button>
-            <button type="button" class="btn secondary btn-next-step" data-go="3">Weiter: Tresor →</button>
+            <button type="button" class="btn ghost btn-prev-step" data-go="1" data-i18n="p2.prev">← Keys</button>
+            <button type="button" class="btn secondary btn-next-step" data-go="3" data-i18n="p2.next">Next: Vault →</button>
           </div>
         </section>
 
         <section class="panel hidden" data-panel="3">
-          <div class="panel-head">
-            <h2>Tresor on-chain</h2>
-            <p class="hint">
-              <strong>Normalfall (wiederkehrend):</strong> bestehende Vault-ID eintragen — nicht jedes Mal neu
-              erstellen.
-            </p>
+          <div class="panel-head" tabindex="-1">
+            <h2 data-i18n="p3.title">Vault on-chain</h2>
+            <p class="hint" data-i18n-html="p3.hint"></p>
           </div>
 
           <div class="help-card">
-            <h4>Zwei Wege</h4>
+            <h4 data-i18n="p3.paths.title">Two paths</h4>
             <table class="help-table">
               <tbody>
                 <tr>
-                  <td>Schon Tresor</td>
-                  <td>
-                    <strong>Vault-Objekt-ID</strong> unten einfügen →
-                    <strong>„Weiter: Betrieb“</strong>. Button „Neuen Tresor erstellen“
-                    <em>nicht</em> klicken.
-                  </td>
+                  <td data-i18n="p3.have.key">Already have vault</td>
+                  <td data-i18n-html="p3.have.val"></td>
                 </tr>
                 <tr>
-                  <td>Erstes Mal</td>
-                  <td>
-                    Einmal <strong>„Neuen Tresor erstellen“</strong> — danach dieselbe ID immer wieder nutzen
-                    (auch nach Browser-Neustart).
-                  </td>
+                  <td data-i18n="p3.first.key">First time</td>
+                  <td data-i18n-html="p3.first.val"></td>
                 </tr>
               </tbody>
             </table>
           </div>
 
           <label class="field">
-            <span>Vault-Objekt-ID (bestehend oder nach Erstellung)</span>
+            <span data-i18n="field.vaultId">Vault object ID</span>
             <input type="text" id="vault-id" spellcheck="false" placeholder="0x…" />
           </label>
 
           <div class="ui-warn ui-warn--caution" role="note">
-            <div class="ui-warn-body">
-              <strong>Derselbe Vault-Schlüssel</strong>
-              Auszahlung geht nur mit dem Profil/Mnemonic, das beim <em>Erstellen</em> dieses Tresors verwendet
-              wurde. Neuer Tresor = neues Objekt, leerer Saldo.
-            </div>
+            <div class="ui-warn-body" data-i18n-html="warn.sameKey.html"></div>
           </div>
 
           <div class="help-card">
-            <h4>Vault-ID ≠ Wallet-Adresse</h4>
-            <p>
-              Die ID identifiziert das Objekt in Explorer und App — keine Empfangsadresse für einfache
-              Überweisungen.
-            </p>
+            <h4 data-i18n="p3.idNotAddr.title">Vault ID ≠ wallet address</h4>
+            <p data-i18n="p3.idNotAddr.text"></p>
           </div>
 
-          <details class="key-future">
-            <summary>Erstes Mal: neuen Tresor on-chain anlegen</summary>
-            <p class="hint small">
-              Nur wenn Sie noch <strong>keine</strong> Vault-ID haben. Erzeugt ein neues leeres
-              <code>PQVault</code>; die ID erscheint danach im Feld oben.
-            </p>
-            <button type="button" id="btn-create-vault" class="btn secondary">Neuen Tresor erstellen</button>
+          <details class="key-future create-vault-card" open>
+            <summary data-i18n="p3.create.summary">First time: create new vault on-chain</summary>
+            <p class="hint small" data-i18n-html="p3.create.hint"></p>
+            <button type="button" id="btn-create-vault" class="btn primary" data-i18n="btn.createVault">Create new vault</button>
           </details>
 
           <div class="panel-nav">
-            <button type="button" class="btn ghost btn-prev-step" data-go="2">← Netzwerk</button>
-            <button type="button" class="btn secondary btn-next-step" data-go="4">Weiter: Betrieb →</button>
+            <button type="button" class="btn ghost btn-prev-step" data-go="2" data-i18n="p3.prev">← Network</button>
+            <button type="button" class="btn secondary btn-next-step" data-go="4" data-i18n="p3.next">Next: Operate →</button>
           </div>
         </section>
 
         <section class="panel hidden" data-panel="4">
-          <div class="panel-head">
-            <h2>Tresor bedienen</h2>
-            <p class="hint">Einzahlen, auszahlen, staken — Auszahlungen sind endgültig.</p>
+          <div class="panel-head" tabindex="-1">
+            <h2 data-i18n="p4.title">Operate vault</h2>
+            <p class="hint" data-i18n="p4.hint"></p>
           </div>
 
           <div class="ui-warn ui-warn--danger" role="alert">
-            <div class="ui-warn-body">
-              <strong>Vor dem Schließen</strong>
-              PQ-Verifikation kann 10–30 s dauern. Danach: <strong>Sitzung löschen</strong> und Tab schließen.
-            </div>
+            <div class="ui-warn-body" data-i18n-html="warn.close.html"></div>
           </div>
 
           <div class="vault-dashboard">
             <div class="metric">
-              <div class="metric-label">Saldo</div>
+              <div class="metric-label" data-i18n="metric.balance">Balance</div>
               <div class="metric-value"><span id="vault-balance">—</span> IOTA</div>
             </div>
             <div class="metric">
-              <div class="metric-label">Nonce</div>
+              <div class="metric-label" data-i18n="metric.nonce">Nonce</div>
               <div class="metric-value" id="vault-nonce">—</div>
             </div>
             <div class="metric">
-              <div class="metric-label">Stakes</div>
+              <div class="metric-label" data-i18n="metric.stakes">Stakes</div>
               <div class="metric-value" id="staked-count">—</div>
             </div>
           </div>
 
           <div class="dashboard-actions">
-            <button type="button" id="btn-refresh" class="btn secondary small">Aktualisieren</button>
-            <button type="button" id="btn-clear-session" class="btn secondary small btn-clear-session">
-              Sitzung löschen
+            <button type="button" id="btn-refresh" class="btn secondary small" data-i18n="btn.refresh">Refresh</button>
+            <button type="button" id="btn-clear-session" class="btn secondary small btn-clear-session" data-i18n="btn.clearSession">
+              Clear session
             </button>
           </div>
 
-          <div class="help-card" id="deposit-guide">
-            <h4>Zugriff &amp; Einzahlung — Kurzfassung</h4>
+          <details class="help-card" id="deposit-guide"><summary data-i18n="depositGuide.title">Access & deposit — summary</summary>
             <table class="help-table">
               <thead>
                 <tr>
-                  <th scope="col">Frage</th>
-                  <th scope="col">Antwort</th>
+                  <th scope="col" data-i18n="depositGuide.th.q">Question</th>
+                  <th scope="col" data-i18n="depositGuide.th.a">Answer</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td>An Vault-Inhalt?</td>
-                  <td>Nur mit <strong>Vault-Schlüssel</strong> (Profil/Mnemonic, Schritt 1) + etwas Gas</td>
+                  <td data-i18n="depositGuide.q1">Vault contents?</td>
+                  <td data-i18n-html="depositGuide.a1"></td>
                 </tr>
                 <tr>
-                  <td>Nur mit Gas-Adresse?</td>
-                  <td><strong>Nein</strong> — keine Auszahlung; höchstens Einzahlung/Gebühren</td>
+                  <td data-i18n="depositGuide.q2">Gas address only?</td>
+                  <td data-i18n-html="depositGuide.a2"></td>
                 </tr>
                 <tr>
-                  <td>Gas-Adresse wechseln?</td>
-                  <td><strong>Ja</strong> (neuer CLI-Key) — Vault-Backup weiter nötig</td>
+                  <td data-i18n="depositGuide.q3">Change gas address?</td>
+                  <td data-i18n-html="depositGuide.a3"></td>
                 </tr>
                 <tr>
-                  <td>Nur Saldo sehen?</td>
-                  <td>Explorer + Vault-Objekt-ID (lesen, ohne Schlüssel)</td>
+                  <td data-i18n="depositGuide.q4">View balance only?</td>
+                  <td data-i18n-html="depositGuide.a4"></td>
                 </tr>
               </tbody>
             </table>
-            <p><strong>Einzahlen:</strong></p>
+            <p data-i18n-html="depositGuide.deposit"></p>
             <ol>
-              <li>Gas-Adresse (Schritt 2) → Faucet mit Testnet-IOTA befüllen</li>
-              <li>Hier <strong>Einzahlen</strong> — Buchung von Gas-Wallet ins Vault-Objekt</li>
+              <li data-i18n="depositGuide.d1"></li>
+              <li data-i18n-html="depositGuide.d2"></li>
             </ol>
-          </div>
+          </details>
 
           <div id="gas-address-box-step4" class="gas-address-box hidden">
-            <div class="gas-address-label">Gas-Wallet (Quelle für Einzahlung)</div>
+            <div class="gas-address-label" data-i18n="gas.source">Gas wallet (deposit source)</div>
             <div class="gas-address-row">
               <code id="gas-address-value-step4">—</code>
-              <button type="button" id="btn-copy-gas-address-step4" class="btn secondary small">Kopieren</button>
+              <button type="button" id="btn-copy-gas-address-step4" class="btn secondary small" data-i18n="btn.copy">Copy</button>
             </div>
             <div class="gas-balance-row">
-              <span class="gas-address-label" style="margin: 0">Gas-Saldo</span>
+              <span class="gas-address-label" style="margin: 0" data-i18n="gas.balance">Gas balance</span>
               <span class="gas-balance-amount" id="gas-balance-value-step4">—</span>
-              <button type="button" id="btn-refresh-gas-balance-step4" class="btn secondary small">
-                Saldo aktualisieren
+              <button type="button" id="btn-refresh-gas-balance-step4" class="btn secondary small" data-i18n="btn.refreshBalance">
+                Refresh balance
               </button>
             </div>
           </div>
 
-          <p class="section-title">Transfer</p>
+          <p class="section-title" data-i18n="section.transfer">Transfer</p>
           <div class="grid-2">
             <div class="action-card">
-              <div class="action-card-icon" aria-hidden="true">↓</div>
-              <h3>Einzahlung</h3>
-              <p class="hint small">Betrag wird von der Gas-Wallet in den Tresor gebucht.</p>
+              <div class="action-card-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></div>
+              <h3 data-i18n="deposit.title">Deposit</h3>
+              <p class="hint small" data-i18n="deposit.hint"></p>
               <label class="field">
-                <span>Betrag (IOTA)</span>
+                <span data-i18n="field.amount">Amount (IOTA)</span>
                 <input type="text" id="deposit-amount" value="1" inputmode="decimal" />
               </label>
-              <button type="button" id="btn-deposit" class="btn primary btn-block">Einzahlen</button>
+              <button type="button" id="btn-deposit" class="btn primary btn-block" data-i18n="btn.deposit">Deposit</button>
             </div>
             <div class="action-card">
-              <div class="action-card-icon" aria-hidden="true">↑</div>
-              <h3>Auszahlung</h3>
+              <div class="action-card-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M4 16v5h16v-5"/></svg></div>
+              <h3 data-i18n="withdraw.title">Withdraw</h3>
               <div class="ui-warn ui-warn--caution ui-warn--tight" role="note">
-                <div class="ui-warn-body">
-                  <strong>Auszahlung</strong> braucht den Vault-Schlüssel (Schritt 1). Die Gas-Adresse allein
-                  reicht nicht — sie bezahlt nur die Transaktion.
-                </div>
+                <div class="ui-warn-body" data-i18n-html="withdraw.warn.html"></div>
               </div>
               <label class="field">
-                <span>Empfänger</span>
+                <span data-i18n="field.recipient">Recipient</span>
                 <input type="text" id="withdraw-recipient" spellcheck="false" placeholder="0x…" />
               </label>
               <label class="field">
-                <span>Betrag (IOTA)</span>
+                <span data-i18n="field.amount">Amount (IOTA)</span>
                 <input type="text" id="withdraw-amount" value="0.1" inputmode="decimal" />
               </label>
-              <button type="button" id="btn-withdraw" class="btn primary btn-block">Auszahlen</button>
+              <button type="button" id="btn-withdraw" class="btn primary btn-block" data-i18n="btn.withdraw">Withdraw</button>
             </div>
           </div>
 
-          <p class="section-title">Staking</p>
+          <p class="section-title" data-i18n="section.staking">Staking</p>
           <div class="grid-2">
             <div class="action-card">
-              <h3>Stake</h3>
+              <h3 data-i18n="stake.title">Stake</h3>
               <label class="field">
-                <span>Validator (Testnet, automatisch)</span>
-                <select id="validator-select" aria-label="Validator aus Liste wählen">
-                  <option value="">— Bitte „Validatoren laden“ —</option>
+                <span data-i18n="field.validatorSelect">Validator (testnet, automatic)</span>
+                <select id="validator-select" data-i18n-aria="validators.aria">
+                  <option value="" id="validator-select-placeholder">—</option>
                 </select>
               </label>
               <div class="row">
-                <button type="button" id="btn-load-validators" class="btn secondary small">
-                  Validatoren laden
+                <button type="button" id="btn-load-validators" class="btn secondary small" data-i18n="btn.loadValidators">
+                  Load validators
                 </button>
                 <span id="validator-load-status" class="hint small"></span>
               </div>
               <label class="field">
-                <span>Validator-Adresse (0x…, wird aus Liste übernommen)</span>
+                <span data-i18n="field.validator">Validator address</span>
                 <input type="text" id="validator-address" spellcheck="false" placeholder="0x…" />
               </label>
-              <p class="hint small">
-                Liste von <code>iotax_getLatestIotaSystemState</code> (nach Stimmgewicht). Auswahl ist keine
-                Empfehlung — DYOR.
-              </p>
+              <p class="hint small" data-i18n-html="stake.hint"></p>
               <label class="field">
-                <span>Betrag (min. 1 IOTA)</span>
+                <span data-i18n="field.stakeMin">Amount (min. 1 IOTA)</span>
                 <input type="text" id="stake-amount" value="1" inputmode="decimal" />
               </label>
-              <button type="button" id="btn-stake" class="btn primary btn-block">Stake</button>
+              <button type="button" id="btn-stake" class="btn primary btn-block" data-i18n="btn.stake">Stake</button>
             </div>
             <div class="action-card">
-              <h3>Unstake</h3>
+              <h3 data-i18n="unstake.title">Unstake</h3>
               <label class="field">
-                <span>StakedIota-ID</span>
+                <span data-i18n="field.stakedId">StakedIota ID</span>
                 <input type="text" id="staked-iota-id" spellcheck="false" placeholder="0x…" />
               </label>
-              <button type="button" id="btn-unstake" class="btn secondary btn-block">Unstake</button>
-              <p class="hint small">ID aus Explorer / Protokoll nach Stake.</p>
+              <button type="button" id="btn-unstake" class="btn secondary btn-block" data-i18n="btn.unstake">Unstake</button>
+              <p class="hint small" data-i18n="unstake.hint"></p>
             </div>
           </div>
 
@@ -604,37 +519,31 @@
 
       <aside class="app-sidebar">
         <div class="status-board">
-          <h3>Status</h3>
+          <h3 data-i18n="sidebar.status">Status</h3>
           <ul class="status-list">
             <li>
-              <span>Vault-Schlüssel</span>
-              <span class="status-pill" id="pill-keys" data-state="off">Offen</span>
+              <span data-i18n="sidebar.keys">Vault key</span>
+              <span class="status-pill" id="pill-keys" data-state="off">—</span>
             </li>
             <li>
-              <span>Gas / Bridge</span>
+              <span data-i18n="sidebar.gas">Gas / bridge</span>
               <span class="status-pill" id="pill-gas" data-state="off">—</span>
             </li>
             <li>
-              <span>Gas-Saldo</span>
+              <span data-i18n="sidebar.gasBal">Gas balance</span>
               <span class="status-pill" id="pill-gas-balance" data-state="off">—</span>
             </li>
             <li>
-              <span>Tresor-ID</span>
+              <span data-i18n="sidebar.vault">Vault ID</span>
               <span class="status-pill" id="pill-vault" data-state="off">—</span>
             </li>
           </ul>
-          <p class="sidebar-keys-note">
-            <strong>Merksatz:</strong> Vault-Schlüssel = Tresor öffnen. Gas = Benzinkarte &amp; Einzahl-Quelle.
-            Backup immer das <code>.pqvault</code>-Profil (oder Mnemonic), nicht nur die Gas-Adresse.
-          </p>
+          <p class="sidebar-keys-note" data-i18n-html="sidebar.note"></p>
         </div>
-        <div class="cleanup-cta" role="note">
-          <strong>Hygiene:</strong> Nach Nutzung Schritt 4 → <strong>Sitzung löschen</strong> → Tab
-          schließen. Schlüssel bleiben sonst im Speicher.
-        </div>
+        <div class="cleanup-cta" role="note" data-i18n-html="sidebar.hygiene"></div>
         <aside class="log-wrap">
-          <h3>Protokoll</h3>
-          <pre id="log" aria-live="polite"></pre>
+          <h3 data-i18n="sidebar.log">Log</h3>
+          <pre id="log" role="log" aria-live="polite"></pre>
         </aside>
       </aside>
     </div>

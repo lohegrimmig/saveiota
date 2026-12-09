@@ -16,6 +16,9 @@ import {
   assertSafeRpcUrl,
   sanitizeLogLine,
 } from './security.js';
+import { initI18n, onLocaleChange, t } from './i18n.js';
+
+initI18n();
 
 const MODULE = 'pq_vault';
 const IOTA_TYPE = '0x2::iota::IOTA';
@@ -64,14 +67,14 @@ async function refreshGasWalletBalance() {
     return;
   }
   try {
-    const owner = assertIotaAddress(raw, 'Gas-Adresse');
+    const owner = assertIotaAddress(raw, t('label.gasAddress'));
     const bal = await client().getBalance({ owner });
     const total = BigInt(bal.totalBalance);
     const iota = formatGasIota(total);
     setGasBalanceDisplay(`${iota} IOTA`, total > 0n ? 'ok' : 'warn');
   } catch (e) {
-    setGasBalanceDisplay('Fehler', 'warn');
-    log(`Gas-Saldo: ${(e as Error).message}`);
+    setGasBalanceDisplay(t('common.error'), 'warn');
+    log(`${t('log.gasBalance')} ${(e as Error).message}`);
   }
 }
 
@@ -120,19 +123,28 @@ async function refreshGasAddressDisplay() {
 function copyGasAddress() {
   const text = bridgeGasAddress ?? $('gas-address-value').textContent?.trim();
   if (!text || text === '—') {
-    log('Keine Gas-Adresse — zuerst in Schritt 2 laden.');
+    log(t('log.noGasAddr'));
     return;
   }
   void navigator.clipboard.writeText(text).then(
-    () => log('Gas-Adresse in Zwischenablage kopiert.'),
-    () => log('Kopieren fehlgeschlagen — Adresse manuell markieren.'),
+    () => log(t('log.gasCopied')),
+    () => log(t('log.copyFailed')),
   );
+}
+
+function syncValidatorPlaceholder() {
+  const sel = $('validator-select') as HTMLSelectElement;
+  if (sel.options.length > 0 && sel.options[0]!.value === '') {
+    sel.options[0]!.textContent = validatorsLoaded
+      ? t('validators.placeholder')
+      : t('validators.placeholderLoad');
+  }
 }
 
 async function loadValidatorList(options: { auto?: boolean } = {}) {
   const status = $('validator-load-status');
   const btn = $('btn-load-validators');
-  status.textContent = options.auto ? '' : 'Lade …';
+  status.textContent = options.auto ? '' : t('validators.loading');
   btn.disabled = true;
   try {
     const list = await fetchActiveValidatorOptions(client());
@@ -141,7 +153,7 @@ async function loadValidatorList(options: { auto?: boolean } = {}) {
     sel.replaceChildren();
     const placeholder = document.createElement('option');
     placeholder.value = '';
-    placeholder.textContent = '— Validator wählen —';
+    placeholder.textContent = t('validators.placeholder');
     sel.append(placeholder);
     for (const v of list) {
       const opt = document.createElement('option');
@@ -150,6 +162,7 @@ async function loadValidatorList(options: { auto?: boolean } = {}) {
       sel.append(opt);
     }
     validatorsLoaded = true;
+    syncValidatorPlaceholder();
     const match = list.find((v) => v.address.toLowerCase() === prev.toLowerCase());
     if (match) {
       sel.value = match.address;
@@ -158,11 +171,11 @@ async function loadValidatorList(options: { auto?: boolean } = {}) {
       sel.value = list[0]!.address;
       $('validator-address').value = list[0]!.address;
     }
-    status.textContent = `${list.length} aktiv`;
-    if (!options.auto) log(`Validatoren: ${list.length} aktiv (Testnet).`);
+    status.textContent = t('validators.active', { n: list.length });
+    if (!options.auto) log(t('validators.log', { n: list.length }));
   } catch (e) {
-    status.textContent = 'Fehler';
-    if (!options.auto) log(`Validatoren: ${(e as Error).message}`);
+    status.textContent = t('common.error');
+    if (!options.auto) log(`${t('btn.loadValidators')}: ${(e as Error).message}`);
   } finally {
     btn.disabled = false;
   }
@@ -172,26 +185,28 @@ function showStep(n: number) {
   document.querySelectorAll('.step-tab').forEach((btn) => {
     const step = Number(btn.getAttribute('data-step'));
     btn.classList.toggle('active', step === n);
-    btn.classList.toggle('step-tab--done', step < n);
+    if (step === n) btn.setAttribute('aria-current', 'step');
+    else btn.removeAttribute('aria-current');
   });
   document.querySelectorAll('.panel').forEach((p) => {
     p.classList.toggle('hidden', p.getAttribute('data-panel') !== String(n));
   });
   syncStatusBoard();
+  document.querySelector<HTMLElement>(`[data-panel="${n}"] .panel-head`)?.focus({ preventScroll: true });
   void refreshGasAddressDisplay();
   if (n === 4 && !validatorsLoaded) void loadValidatorList({ auto: true });
 }
 
 function parseIotaToNanos(raw: string): bigint {
-  const t = raw.trim();
-  if (!t) throw new Error('Betrag fehlt');
-  if (!/^\d+(\.\d{1,9})?$/.test(t)) throw new Error('Ungültiger Betrag');
-  if (t.includes('.')) {
-    const [whole, frac = ''] = t.split('.');
+  const s = raw.trim();
+  if (!s) throw new Error(t('errors.amountMissing'));
+  if (!/^\d+(\.\d{1,9})?$/.test(s)) throw new Error(t('errors.amountInvalid'));
+  if (s.includes('.')) {
+    const [whole, frac = ''] = s.split('.');
     const fracPadded = (frac + '000000000').slice(0, 9);
     return BigInt(whole || '0') * NANOS + BigInt(fracPadded);
   }
-  return BigInt(t) * NANOS;
+  return BigInt(s) * NANOS;
 }
 
 function vaultKeyMode(): VaultKeyMode {
@@ -224,7 +239,7 @@ function syncVaultKeyPanels() {
   for (const id of ['btn-create-vault', 'btn-withdraw', 'btn-stake', 'btn-unstake'] as const) {
     if (mode === 'cli') {
       $(id).disabled = true;
-      $(id).title = 'Nur mit Profil oder Expertenmodus — sonst CLI nutzen';
+      $(id).title = t('title.cliOnly');
     } else {
       $(id).disabled = false;
       $(id).removeAttribute('title');
@@ -234,19 +249,19 @@ function syncVaultKeyPanels() {
 
 function mnemonicValue(): string {
   const m = $('mnemonic').value.trim().replace(/\s+/g, ' ');
-  if (!m) throw new Error('Bitte Mnemonic eingeben oder neu erzeugen.');
-  if (!validateMnemonic(m, wordlist)) throw new Error('Ungültige Mnemonic.');
+  if (!m) throw new Error(t('errors.mnemonicEmpty'));
+  if (!validateMnemonic(m, wordlist)) throw new Error(t('errors.mnemonicInvalid'));
   return m;
 }
 
 function hybridKeys() {
   const mode = vaultKeyMode();
   if (mode === 'cli') {
-    throw new Error('Vault-Signatur nur in der CLI — Schritt 1: Profil oder Expertenmodus wählen.');
+    throw new Error(t('errors.vaultSignCli'));
   }
   if (mode === 'profile') {
     if (!sessionKeys) {
-      throw new Error('Profil noch nicht entsperrt — Datei laden und „Profil entsperren“.');
+      throw new Error(t('errors.profileLocked'));
     }
     return sessionKeys;
   }
@@ -261,39 +276,39 @@ function syncStatusBoard() {
     pillKeys.textContent = 'CLI';
   } else if (mode === 'profile' && sessionKeys) {
     pillKeys.dataset.state = 'ok';
-    pillKeys.textContent = 'Bereit';
+    pillKeys.textContent = t('status.ready');
   } else if (mode === 'expert') {
     const m = $('mnemonic').value.trim().replace(/\s+/g, ' ');
     if (m && validateMnemonic(m, wordlist)) {
       pillKeys.dataset.state = 'ok';
-      pillKeys.textContent = 'Bereit';
+      pillKeys.textContent = t('status.ready');
     } else {
       pillKeys.dataset.state = 'off';
-      pillKeys.textContent = 'Offen';
+      pillKeys.textContent = t('status.open');
     }
   } else {
     pillKeys.dataset.state = 'warn';
-    pillKeys.textContent = 'Offen';
+    pillKeys.textContent = t('status.open');
   }
 
   const pillGas = $('pill-gas');
   const gm = gasMode();
   if (gm === 'bridge') {
     pillGas.dataset.state = bridgeReady ? 'ok' : 'warn';
-    pillGas.textContent = bridgeReady ? 'Bridge' : 'Laden';
+    pillGas.textContent = bridgeReady ? 'Bridge' : t('status.load');
   } else if (gm === 'separate') {
     pillGas.dataset.state = $('gas-key').value.trim() ? 'warn' : 'off';
-    pillGas.textContent = 'Browser';
+    pillGas.textContent = t('status.browser');
   } else {
     pillGas.dataset.state = 'ok';
-    pillGas.textContent = 'Mnemonic';
+    pillGas.textContent = t('status.mnemonic');
   }
 
   const vid = $('vault-id').value.trim();
   const pillVault = $('pill-vault');
   if (vid.startsWith('0x') && vid.length > 10) {
     pillVault.dataset.state = 'ok';
-    pillVault.textContent = 'Gesetzt';
+    pillVault.textContent = t('status.set');
   } else {
     pillVault.dataset.state = 'off';
     pillVault.textContent = '—';
@@ -301,7 +316,7 @@ function syncStatusBoard() {
 }
 
 function setKeyReadyHint(keys: import('@cli/keys.js').HybridKeyMaterial) {
-  $('key-hint').textContent = `Fingerprint ${keys.mnemonicFingerprint} — Hybrid-Schlüssel bereit.`;
+  $('key-hint').textContent = t('hint.fingerprint', { fp: keys.mnemonicFingerprint });
   syncStatusBoard();
 }
 
@@ -334,7 +349,7 @@ function gasMode(): 'same' | 'separate' | 'bridge' {
 
 async function gasKeypair(): Promise<Ed25519Keypair> {
   if (gasMode() === 'bridge') {
-    throw new Error('Im Bridge-Modus signiert nur der lokale CLI-Dienst');
+    throw new Error(t('errors.bridgeOnly'));
   }
   if (gasMode() === 'same') {
     return Ed25519Keypair.deriveKeypair(mnemonicValue(), IOTA_ED25519_PATH);
@@ -408,8 +423,7 @@ function restoreSession() {
     $('remember-session').checked = true;
     syncVaultKeyPanels();
     if (d.profileBlob && d.vaultKeyMode === 'profile') {
-      $('key-hint').textContent =
-        'Profil-Datei aus Sitzung — bitte Passphrase eingeben und „Profil entsperren“.';
+      $('key-hint').textContent = t('hint.profileSession');
     }
   } catch {
     /* ignore */
@@ -418,7 +432,7 @@ function restoreSession() {
 
 async function refreshVault() {
   if (!$('vault-id').value.trim().startsWith('0x')) return;
-  const vaultId = assertObjectId($('vault-id').value.trim(), 'Vault-ID');
+  const vaultId = assertObjectId($('vault-id').value.trim(), t('label.vaultId'));
   const obj = await client().getObject({ id: vaultId, options: { showContent: true } });
   const f = (obj.data?.content as {
     fields?: {
@@ -448,7 +462,7 @@ document.querySelectorAll('input[name="vault-key-mode"]').forEach((r) => {
     syncStatusBoard();
     persistSession();
     if (vaultKeyMode() === 'expert') {
-      log('Warnung: Expertenmodus — Mnemonic exponiert alle Vault-Rechte.');
+      log(t('log.expertWarn'));
     }
   });
 });
@@ -457,7 +471,7 @@ $('btn-create-profile').addEventListener('click', () => {
   try {
     const p1 = $('profile-pass').value;
     const p2 = $('profile-pass2').value;
-    if (p1 !== p2) throw new Error('Passphrasen stimmen nicht überein.');
+    if (p1 !== p2) throw new Error(t('errors.passMismatch'));
     const { blob, keys } = createEncryptedVaultProfile(p1);
     loadedProfileBlob = blob;
     sessionKeys = keys;
@@ -466,9 +480,9 @@ $('btn-create-profile').addEventListener('click', () => {
     $('profile-pass').value = '';
     $('profile-pass2').value = '';
     persistSession();
-    log('Profil erzeugt und heruntergeladen — .pqvault offline sichern.');
+    log(t('log.profileCreated'));
   } catch (e) {
-    log(`Profil: ${(e as Error).message}`);
+    log(`${t('log.profilePrefix')} ${(e as Error).message}`);
   }
 });
 
@@ -477,21 +491,21 @@ $('btn-unlock-profile').addEventListener('click', async () => {
     const pass =
       ($('profile-pass-unlock') as HTMLInputElement | null)?.value?.trim() ||
       $('profile-pass').value.trim();
-    if (!pass) throw new Error('Passphrase eingeben.');
+    if (!pass) throw new Error(t('errors.passRequired'));
     let blob = loadedProfileBlob;
     const fileInput = $('profile-file') as HTMLInputElement;
     if (fileInput.files?.length) {
       blob = new Uint8Array(await fileInput.files[0].arrayBuffer());
       loadedProfileBlob = blob;
     }
-    if (!blob) throw new Error('Keine Profil-Datei — erst anlegen oder Datei wählen.');
+    if (!blob) throw new Error(t('errors.noProfileFile'));
     sessionKeys = decryptVaultProfile(blob, pass);
     setKeyReadyHint(sessionKeys);
     $('profile-pass-unlock').value = '';
     persistSession();
-    log('Profil entsperrt — Schlüssel nur im Tab-Speicher.');
+    log(t('log.unlocked'));
   } catch (e) {
-    log(`Entsperren: ${(e as Error).message}`);
+    log(`${t('log.unlockPrefix')} ${(e as Error).message}`);
   }
 });
 
@@ -500,7 +514,7 @@ $('btn-gen-mnemonic').addEventListener('click', () => {
   const h = deriveHybridKeysFromMnemonic($('mnemonic').value);
   setKeyReadyHint(h);
   persistSession();
-  log('Neue Mnemonic (Expertenmodus). Bitte offline sichern.');
+  log(t('log.mnemonicNew'));
 });
 
 document.querySelectorAll('input[name="gas-mode"]').forEach((r) => {
@@ -549,7 +563,7 @@ $('remember-session').addEventListener('change', () => {
 });
 
 $('btn-load-gas-bridge').addEventListener('click', async () => {
-  $('gas-status').textContent = 'Verbinde …';
+  $('gas-status').textContent = t('log.connecting');
   try {
     const res = await fetch(`${BRIDGE}/api/gas-address`, { credentials: 'omit' });
     if (!res.ok) throw new Error(`Bridge ${res.status}`);
@@ -557,15 +571,15 @@ $('btn-load-gas-bridge').addEventListener('click', async () => {
     bridgeReady = true;
     bridgeGasAddress = json.address;
     setGasAddressDisplay(json.address);
-    $('gas-status').textContent = `Bridge aktiv — Gas: ${json.address} (Schlüssel verlässt nicht den CLI-Dienst)`;
-    log(`Bridge verbunden: ${json.address}`);
+    $('gas-status').textContent = t('log.bridgeActive', { addr: json.address });
+    log(t('log.bridgeConnected', { addr: json.address }));
     syncStatusBoard();
   } catch (e) {
     bridgeReady = false;
     bridgeGasAddress = null;
     if (gasMode() === 'bridge') setGasAddressDisplay(null);
-    $('gas-status').textContent = 'Bridge offline — npm run ui:bridge starten';
-    log(`Bridge-Fehler: ${(e as Error).message}`);
+    $('gas-status').textContent = t('log.bridgeOffline');
+    log(`${t('log.bridgeError')} ${(e as Error).message}`);
     syncStatusBoard();
   }
 });
@@ -573,9 +587,7 @@ $('btn-load-gas-bridge').addEventListener('click', async () => {
 $('btn-create-vault').addEventListener('click', async () => {
   const existing = $('vault-id').value.trim();
   if (existing.startsWith('0x') && existing.length > 10) {
-    const ok = window.confirm(
-      'Im Feld steht bereits eine Vault-ID. Ein neuer Tresor ist ein zweites, leeres Objekt.\n\nTrotzdem einen NEUEN Tresor erstellen?',
-    );
+    const ok = window.confirm(t('confirm.newVault'));
     if (!ok) return;
   }
   const btn = $('btn-create-vault');
@@ -605,11 +617,11 @@ $('btn-create-vault').addEventListener('click', async () => {
       $('vault-id').value = created.objectId;
       persistSession();
     }
-    log(`Tresor erstellt. Digest: ${digest}`);
+    log(t('log.vaultCreated', { digest }));
     await refreshVault();
     showStep(4);
   } catch (e) {
-    log(`Fehler: ${(e as Error).message}`);
+    log(`${t('log.errorPrefix')} ${(e as Error).message}`);
   } finally {
     btn.disabled = false;
   }
@@ -620,7 +632,7 @@ $('btn-deposit').addEventListener('click', async () => {
   btn.disabled = true;
   try {
     const amountNanos = parseIotaToNanos($('deposit-amount').value);
-    const vaultId = assertObjectId($('vault-id').value.trim(), 'Vault-ID');
+    const vaultId = assertObjectId($('vault-id').value.trim(), t('label.vaultId'));
     const packageId = assertPackageId($('package-id').value.trim());
     const tx = new Transaction();
     const [coin] = tx.splitCoins(tx.gas, [tx.pure.u64(amountNanos)]);
@@ -630,11 +642,11 @@ $('btn-deposit').addEventListener('click', async () => {
       arguments: [tx.object(vaultId), coin],
     });
     const digest = await runTx(tx);
-    log(`Einzahlung OK: ${digest}`);
+    log(t('log.depositOk', { digest }));
     await refreshVault();
     await refreshGasWalletBalance();
   } catch (e) {
-    log(`Einzahlung fehlgeschlagen: ${(e as Error).message}`);
+    log(`${t('log.depositFail')} ${(e as Error).message}`);
   } finally {
     btn.disabled = false;
   }
@@ -645,9 +657,9 @@ $('btn-withdraw').addEventListener('click', async () => {
   btn.disabled = true;
   try {
     const keys = hybridKeys();
-    const vaultId = assertObjectId($('vault-id').value.trim(), 'Vault-ID');
+    const vaultId = assertObjectId($('vault-id').value.trim(), t('label.vaultId'));
     const packageId = assertPackageId($('package-id').value.trim());
-    const recipient = assertIotaAddress($('withdraw-recipient').value, 'Empfänger');
+    const recipient = assertIotaAddress($('withdraw-recipient').value, t('label.recipient'));
     const amountNanos = parseIotaToNanos($('withdraw-amount').value);
     const nonce = await vaultNonce(vaultId);
     const sigs = dualSign(withdrawPayload(vaultId, recipient, amountNanos, nonce), keys);
@@ -664,12 +676,12 @@ $('btn-withdraw').addEventListener('click', async () => {
         tx.pure.vector('u8', [...sigs.slhDsaSignature]),
       ],
     });
-    log('Auszahlung senden (PQ-Verify kann dauern) …');
+    log(t('log.withdrawSending'));
     const digest = await runTx(tx);
-    log(`Auszahlung OK: ${digest}`);
+    log(t('log.withdrawOk', { digest }));
     await refreshVault();
   } catch (e) {
-    log(`Auszahlung fehlgeschlagen: ${(e as Error).message}`);
+    log(`${t('log.withdrawFail')} ${(e as Error).message}`);
   } finally {
     btn.disabled = false;
   }
@@ -680,10 +692,10 @@ $('btn-stake').addEventListener('click', async () => {
   btn.disabled = true;
   try {
     const keys = hybridKeys();
-    const vaultId = assertObjectId($('vault-id').value.trim(), 'Vault-ID');
+    const vaultId = assertObjectId($('vault-id').value.trim(), t('label.vaultId'));
     const packageId = assertPackageId($('package-id').value.trim());
-    const validator = assertIotaAddress($('validator-address').value, 'Validator');
-    const systemState = assertObjectId($('system-state-id').value.trim(), 'System-State');
+    const validator = assertIotaAddress($('validator-address').value, t('label.validator'));
+    const systemState = assertObjectId($('system-state-id').value.trim(), t('label.systemState'));
     const amountNanos = parseIotaToNanos($('stake-amount').value);
     const nonce = await vaultNonce(vaultId);
     const sigs = dualSign(stakePayload(vaultId, validator, amountNanos, nonce), keys);
@@ -700,12 +712,12 @@ $('btn-stake').addEventListener('click', async () => {
         tx.pure.vector('u8', [...sigs.slhDsaSignature]),
       ],
     });
-    log('Stake senden …');
+    log(t('log.stakeSending'));
     const digest = await runTx(tx);
-    log(`Stake OK: ${digest} — StakedIota-ID im Explorer unter Object Changes`);
+    log(t('log.stakeOk', { digest }));
     await refreshVault();
   } catch (e) {
-    log(`Stake fehlgeschlagen: ${(e as Error).message}`);
+    log(`${t('log.stakeFail')} ${(e as Error).message}`);
   } finally {
     btn.disabled = false;
   }
@@ -716,10 +728,10 @@ $('btn-unstake').addEventListener('click', async () => {
   btn.disabled = true;
   try {
     const keys = hybridKeys();
-    const vaultId = assertObjectId($('vault-id').value.trim(), 'Vault-ID');
+    const vaultId = assertObjectId($('vault-id').value.trim(), t('label.vaultId'));
     const packageId = assertPackageId($('package-id').value.trim());
-    const stakedId = assertObjectId($('staked-iota-id').value.trim(), 'StakedIota-ID');
-    const systemState = assertObjectId($('system-state-id').value.trim(), 'System-State');
+    const stakedId = assertObjectId($('staked-iota-id').value.trim(), t('label.stakedIota'));
+    const systemState = assertObjectId($('system-state-id').value.trim(), t('label.systemState'));
     const nonce = await vaultNonce(vaultId);
     const sigs = dualSign(unstakePayload(vaultId, stakedId, nonce), keys);
 
@@ -734,12 +746,12 @@ $('btn-unstake').addEventListener('click', async () => {
         tx.pure.vector('u8', [...sigs.slhDsaSignature]),
       ],
     });
-    log('Unstake senden …');
+    log(t('log.unstakeSending'));
     const digest = await runTx(tx);
-    log(`Unstake OK: ${digest}`);
+    log(t('log.unstakeOk', { digest }));
     await refreshVault();
   } catch (e) {
-    log(`Unstake fehlgeschlagen: ${(e as Error).message}`);
+    log(`${t('log.unstakeFail')} ${(e as Error).message}`);
   } finally {
     btn.disabled = false;
   }
@@ -766,7 +778,12 @@ $('btn-clear-session').addEventListener('click', () => {
   setGasAddressDisplay(null);
   $('key-hint').textContent = '';
   syncStatusBoard();
-  log('Sitzung gelöscht (Schlüssel im Tab, Mnemonic, Profil-Spuren).');
+  log(t('log.sessionCleared'));
+});
+
+onLocaleChange(() => {
+  syncStatusBoard();
+  syncValidatorPlaceholder();
 });
 
 $('package-id').value = DEFAULT_PACKAGE;
@@ -778,4 +795,5 @@ $('btn-load-gas-bridge').classList.toggle('hidden', gasMode() !== 'bridge');
 syncRememberWarning();
 syncGasWarnings();
 syncStatusBoard();
-log('Bereit. Standard: .pqvault-Profil — Mnemonic nur im Expertenmodus.');
+syncValidatorPlaceholder();
+log(t('log.ready'));

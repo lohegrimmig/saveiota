@@ -1,6 +1,7 @@
 import { IotaClient } from '@iota/iota-sdk/client';
 import { Ed25519Keypair } from '@iota/iota-sdk/keypairs/ed25519';
 import { Transaction } from '@iota/iota-sdk/transactions';
+import { t } from './i18n.js';
 import { assertSafeRpcUrl } from './security.js';
 
 const BRIDGE = 'http://127.0.0.1:39281';
@@ -23,11 +24,11 @@ export async function signAndExecute(
 ): Promise<{ digest: string }> {
   assertSafeRpcUrl(rpcUrl);
   if (gasMode === 'bridge') {
-    if (!bridgeReady) throw new Error('CLI-Bridge nicht verbunden — Schritt 2: „Gas-Adresse von CLI laden“');
+    if (!bridgeReady) throw new Error(t('errors.bridgeNotConnected'));
     const addrRes = await fetch(`${BRIDGE}/api/gas-address`, { credentials: 'omit' });
-    if (!addrRes.ok) throw new Error(`Bridge Gas-Adresse: HTTP ${addrRes.status}`);
+    if (!addrRes.ok) throw new Error(t('errors.bridgeGasHttp', { status: addrRes.status }));
     const { address } = (await addrRes.json()) as { address?: string };
-    if (!address?.startsWith('0x')) throw new Error('Bridge: keine gültige Gas-Adresse');
+    if (!address?.startsWith('0x')) throw new Error(t('errors.bridgeNoAddress'));
     tx.setSenderIfNotSet(address);
     const bytes = await tx.build({ client });
     const res = await fetch(`${BRIDGE}/api/sign-and-execute`, {
@@ -40,8 +41,8 @@ export async function signAndExecute(
       }),
     });
     const json = (await res.json()) as { digest?: string; error?: string };
-    if (!res.ok) throw new Error(json.error ?? `Bridge HTTP ${res.status}`);
-    if (!json.digest) throw new Error('Bridge: keine Digest-Antwort');
+    if (!res.ok) throw new Error(json.error ?? t('errors.bridgeHttp', { status: res.status }));
+    if (!json.digest) throw new Error(t('errors.bridgeNoDigest'));
     await client.waitForTransaction({ digest: json.digest });
     return { digest: json.digest };
   }
