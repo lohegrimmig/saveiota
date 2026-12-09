@@ -14,7 +14,7 @@ Reference: [IOTA v1.38.1-rc (testnet) release notes](https://github.com/iotaledg
 Recorded **2025-12-09** (protocol **41**, pre–epoch 752). Re-run the same block **after** epoch 752 for post-upgrade comparison.
 
 ```text
-git rev-parse HEAD          → 5aa48f7 (tag audit-baseline-2025-12-09)
+git rev-parse HEAD          → 55f960b (tag audit-baseline-2025-12-09)
 iota --version              → iota 1.38.1-rc-a02c80c2f8c2
 node -p "require('./node_modules/@iota/iota-sdk/package.json').version"  (from cli/)
                             → 1.17.0
