@@ -36,7 +36,7 @@ Refresh vault in the UI to auto-fill **Package ID** from the object type before 
 4. **Fund** via deposit; update UI fields: Package ID, Vault object ID.
 5. **Retire** old V1 vault ID (read-only or abandon on testnet).
 6. **Benchmark:** `npm run benchmark:withdraw-gas:keystore` → fill `docs/GAS_BENCHMARK.md`.
-7. **Audit freeze:** git tag e.g. `audit-baseline-YYYY-MM-DD` on the commit + published package ID in `AUDIT_BRIEF_FOR_FIRMS.md`.
+7. **Reviewer code freeze (not an audit):** git tag e.g. `audit-baseline-YYYY-MM-DD` on the commit + published package ID in `AUDIT_BRIEF_FOR_FIRMS.md` — marks scope for external review; does **not** mean a security audit was completed.
 
 ## Verify
 

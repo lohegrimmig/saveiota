@@ -2,7 +2,8 @@
 
 **Repository:** https://github.com/lohegrimmig/saveiota (package `iota-pq-vault/`)  
 **Type:** Hybrid **post-quantum cold-storage vault** on **IOTA Rebased (MoveVM)** — **not** a generic SafeStep/escrow contract.  
-**Status:** Testnet PoC, experimental, unaudited. Baseline: tag `audit-baseline-2025-12-09` or current `main`.
+**Status:** Testnet PoC, experimental, **unaudited** (no third-party security review completed).  
+**Code freeze for reviewers:** git tag `audit-baseline-2025-12-09` marks a fixed commit + on-chain package IDs for scope alignment — **not** evidence that an audit was performed or passed.
 
 ---
 
