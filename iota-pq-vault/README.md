@@ -36,6 +36,8 @@ cd move && iota move build          # publish build (testnet-pinned framework)
 cd cli && npm install && npm run move:test   # unit tests (CLI-bundled framework), gas = 500M
 ```
 
+On Windows, if publish hits `Move.lock` EPERM inside the repo, use `cd cli && npm run move:publish:testnet` ([docs/WINDOWS_MOVE_PUBLISH.md](docs/WINDOWS_MOVE_PUBLISH.md)).
+
 SLH-DSA verification tests are gas-heavy; the helper passes `-i 500000000`.
 
 ### Gas benchmarks (indicative)

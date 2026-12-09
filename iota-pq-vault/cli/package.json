@@ -28,7 +28,8 @@
     "gen-vault-vectors": "tsx scripts/gen-vault-test-vectors.ts",
     "gen-vault-vectors": "tsx scripts/gen-vault-test-vectors.ts",
     "move:test": "node scripts/move-test.mjs",
-    "move:build": "node scripts/move-build.mjs"
+    "move:build": "node scripts/move-build.mjs",
+    "move:publish:testnet": "node scripts/publish-move-testnet.mjs"
   },
   "dependencies": {
     "@iota/iota-sdk": "^1.17.0",

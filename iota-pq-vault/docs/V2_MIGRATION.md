@@ -29,7 +29,7 @@ Refresh vault in the UI to auto-fill **Package ID** from the object type before 
    Record new **Package ID**.
 
    **IOTA CLI v1.38+:** add `grpc: "https://grpc.testnet.iota.cafe:443"` to the `testnet` entry in `~/.iota/iota_config/client.yaml` (publish uses gRPC).  
-   **Windows:** if `Committing lock file` → EPERM in the repo tree, publish from a copy on a local path (e.g. `C:\IOTA\iota-pq-publish-tmp`) or set `MOVE_HOME` outside synced folders, then sync `Move.lock` manually.
+   **Windows (EPERM on Move.lock):** use `cd cli && npm run move:publish:testnet` — see [WINDOWS_MOVE_PUBLISH.md](./WINDOWS_MOVE_PUBLISH.md). Keep `move/Move.lock` in git; do not delete it to unblock publish.
 
    **Current testnet V2 package (2025-12-09):** `0x0114ab53c95bc8b147b6fe5f756e85ff20febf08c47a92bd2616554c05017279`.
 3. **Create vault** (UI step 3 or `npm run deploy-vault`) — `chain_id` is passed automatically.
