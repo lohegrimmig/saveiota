@@ -1,0 +1,84 @@
+# Audit brief (copy-paste for firms) — iota-pq-vault
+
+**Repository:** https://github.com/lohegrimmig/saveiota (package `iota-pq-vault/`)  
+**Type:** Hybrid **post-quantum cold-storage vault** on **IOTA Rebased (MoveVM)** — **not** a generic SafeStep/escrow contract.  
+**Status:** Testnet PoC, experimental, unaudited. Baseline: tag `audit-baseline-2025-12-09` or current `main`.
+
+---
+
+## 1. Move modules in scope (first-party)
+
+| Module | File | Role |
+|--------|------|------|
+| `iota_pq_vault::pq_vault` | `move/sources/pq_vault.move` | `PQVault<T>` object, deposit, hybrid-auth withdraw/stake/unstake, `rotate_keys`, staking via `iota_system` |
+| `iota_pq_vault::slh_dsa_sha2_128s` | `move/sources/slh_dsa_sha2_128s.move` | Pure-Move SLH-DSA-SHA2-128s signature verification (stateless, FIPS-205 aligned) |
+
+**Not in repo / out of scope:** `escrow.move`, `safestep.move`, `authenticator.move`, Smart Accounts, Pyth, sponsor wrappers.
+
+**Move tests (supporting evidence):** `move/tests/pq_vault_tests.move`, `slh_dsa_verifier_tests.move`, vector fixtures in `vault_test_vectors.move`, `slh_dsa_test_vectors.move`.
+
+**Framework deps (trusted, not custom):** `Iota`, `IotaSystem` pinned to `git rev = "testnet"` in `move/Move.toml` — uses `iota::ed25519`, `iota::balance`, `iota::coin`, `iota_system` staking APIs.
+
+---
+
+## 2. Size & cryptography
+
+**Physical lines (approx., first-party production Move):**
+
+- `pq_vault.move` — **~450** LOC  
+- `slh_dsa_sha2_128s.move` — **~570** LOC  
+- **~1,020** LOC Move production total  
+
+**Rough nSLOC (est.):** **~700–850** nSLOC production Move (SLH verifier dominates).
+
+**Off-chain signing / alignment (recommended crypto audit companion):**
+
+- `cli/src/keys.ts`, `payloads.ts`, `cross-verify.ts` — hybrid signing, domain-separated payloads, TS↔Move byte equality  
+- `cli/src/slh-dsa-128s-ref.ts` — reference SLH (Noble); cross-checked against Move vectors  
+- `cli/src/vault-keystore.ts` — Scrypt + XChaCha20-Poly1305 for `.pqvault` (local only)
+
+**Optional / separate engagement (operational security, not core invariant):**
+
+- `cli/ui/*`, `cli/scripts/ui-bridge.ts` — localhost UI, RPC allowlist, CLI gas bridge  
+
+**Custom cryptographic verification on-chain:**
+
+- **Ed25519:** `iota::ed25519::ed25519_verify` (framework native) on canonical payloads  
+- **SLH-DSA-SHA2-128s:** **custom** full verifier in Move (`slh_dsa_sha2_128s`) — **primary audit hotspot**  
+- **Hybrid policy:** both signatures required + monotonic **nonce** per vault for withdraw/stake/unstake/rotate  
+- **Payload domains:** `IOTA_PQ_VAULT_V1`, `IOTA_PQ_VAULT_STAKE_V1`, `IOTA_PQ_VAULT_UNSTAKE_V1`, `IOTA_PQ_VAULT_ROTATE_V1` (see `payloads.ts` / `pq_vault.move`)
+
+---
+
+## 3. External dependencies & integrations
+
+| Category | Used? | Notes |
+|----------|-------|--------|
+| **Oracles (Pyth, etc.)** | No | — |
+| **Sponsored / meta transactions** | No | User/CLI pays gas normally |
+| **On-chain multi-sig** | No | Hybrid **dual** sig (Ed25519 + SLH) in **application** layer |
+| **Custom token standard** | No | `0x2::iota::IOTA` only (`Coin<IOTA>` / balance in vault) |
+| **Third-party Move packages** | Framework only | `Iota`, `IotaSystem` @ testnet git pin |
+| **Staking** | Yes | `iota_system` non-entry helpers; `StakedIota` in `ObjectTable` |
+| **CLI / TS** | `@iota/iota-sdk`, `@noble/curves`, `@noble/post-quantum`, `@scure/bip39` | Off-chain key derivation & signing |
+| **IOTA v1.38 Smart Accounts / builtin authenticators** | **Not integrated** | Roadmap only |
+
+**Trust model summary:** Vault object is `has key` only (no `public_transfer`). Deposits are **unauthenticated**. Outflows require **hybrid** signatures. Gas wallet is **orthogonal** (pays fees; separate from vault keys).
+
+---
+
+## Suggested audit focus (attack surface)
+
+1. **SLH-DSA Move implementation** — correctness vs FIPS-205, malleability, edge cases, gas DoS.  
+2. **Payload + nonce semantics** — replay, domain separation, rotation wiring.  
+3. **Staking / balance accounting** — `ObjectTable`, stake/unstake invariants, insufficient balance paths.  
+4. **Cross-layer signing** — CLI/TS payload bytes == Move `*_signing_payload` functions.  
+5. **(If in scope)** `.pqvault` keystore + local UI/bridge — secondary to on-chain fund safety.
+
+**Detailed scope:** `docs/AUDIT_SCOPE.md`.
+
+---
+
+## English one-liner for RFP
+
+> Audit hybrid PQ vault on IOTA Move: ~1k LOC custom Move (`pq_vault` + in-module SLH-DSA-SHA2-128s verifier), dual-signature withdraw/stake/unstake, no oracles/sponsors/multisig; framework staking only; off-chain TS signing alignment via cross-verify tests.
