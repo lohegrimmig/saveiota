@@ -22,6 +22,10 @@
     "benchmark:withdraw-gas": "tsx src/benchmark-withdraw-gas.ts",
     "benchmark:withdraw-gas:keystore": "node scripts/benchmark-withdraw-gas-keystore.mjs",
     "check:toolchain": "tsx src/check-toolchain.ts",
+    "check:v2-ready": "tsx src/check-v2-ready.ts",
+    "smoke:smart-account": "tsx src/smart-account/smoke.ts",
+    "move:build:sa-pack": "node scripts/move-build-sa-pack.mjs",
+    "gen-vault-vectors": "tsx scripts/gen-vault-test-vectors.ts",
     "gen-vault-vectors": "tsx scripts/gen-vault-test-vectors.ts",
     "move:test": "node scripts/move-test.mjs",
     "move:build": "node scripts/move-build.mjs"

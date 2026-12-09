@@ -88,6 +88,15 @@ const en: Dict = {
   'net.status.error': 'Network check failed: {{msg}}',
   'log.vaultV1Deprecated':
     'This vault has no chain_id (V1). Republish V2 package, create a new vault, and update the vault ID — required for protocol 42.',
+  'sa.title': 'Smart Account (experimental pack)',
+  'sa.blurb':
+    'Optional add-on (Option A: gas Smart Account). Enable with ?smartAccount=1. Does not replace PQ hybrid vault signing.',
+  'sa.query': 'List Smart Accounts for gas public key',
+  'sa.queryOk': 'Smart Account query: {{n}} id(s).',
+  'sa.noneFound': '(none indexed for this public key)',
+  'sa.unsupported': 'RPC does not expose Smart Accounts yet.',
+  'sa.error': 'Smart Account:',
+  'sa.bridgeNoPk': 'Smart Account lookup needs gas public key — use browser key or expert/same mnemonic, not CLI bridge.',
   'gasHelp.title': 'Gas address — what is it?',
   'gasHelp.p1':
     'Your <strong>normal IOTA wallet address</strong> from the <strong>IOTA CLI</strong> (active keystore). It pays fees and funds <strong>“Deposit”</strong> into the vault (step 4).',
@@ -379,6 +388,16 @@ const de: Dict = {
   'net.status.error': 'Netzwerk-Check fehlgeschlagen: {{msg}}',
   'log.vaultV1Deprecated':
     'Dieser Vault hat kein chain_id (V1). V2-Package publishen, neuen Vault anlegen, Vault-ID aktualisieren — nötig für Protokoll 42.',
+  'sa.title': 'Smart Account (experimentelles Pack)',
+  'sa.blurb':
+    'Optionales Add-on (Option A: Gas-Smart-Account). Aktivierung mit ?smartAccount=1. Ersetzt nicht die PQ-Hybrid-Signatur.',
+  'sa.query': 'Smart Accounts zur Gas-Public-Key suchen',
+  'sa.queryOk': 'Smart-Account-Abfrage: {{n}} ID(s).',
+  'sa.noneFound': '(keine für diesen Public Key indexiert)',
+  'sa.unsupported': 'RPC bietet Smart Accounts noch nicht an.',
+  'sa.error': 'Smart Account:',
+  'sa.bridgeNoPk':
+    'Smart-Account-Suche braucht Gas-Public-Key — Browser- oder Experten-/Mnemonic-Modus, nicht CLI-Bridge.',
   'gasHelp.title': 'Gas-Adresse — was ist das?',
   'gasHelp.p1':
     'Das ist Ihre <strong>normale IOTA-Wallet-Adresse</strong> aus der <strong>IOTA CLI</strong> (aktiver Keystore). Sie bezahlt Gebühren — und liefert das Geld für <strong>„Einzahlen“</strong> in den Tresor (Schritt 4).',
@@ -653,6 +672,16 @@ const es: Dict = {
   'net.status.error': 'Error al comprobar la red: {{msg}}',
   'log.vaultV1Deprecated':
     'Esta bóveda no tiene chain_id (V1). Publique V2, cree una bóveda nueva y actualice el ID — requerido para protocolo 42.',
+  'sa.title': 'Smart Account (paquete experimental)',
+  'sa.blurb':
+    'Complemento opcional (opción A: gas Smart Account). Active con ?smartAccount=1. No sustituye la firma híbrida PQ.',
+  'sa.query': 'Listar Smart Accounts de la clave pública gas',
+  'sa.queryOk': 'Consulta Smart Account: {{n}} id(s).',
+  'sa.noneFound': '(ninguno indexado para esta clave pública)',
+  'sa.unsupported': 'El RPC aún no expone Smart Accounts.',
+  'sa.error': 'Smart Account:',
+  'sa.bridgeNoPk':
+    'La búsqueda requiere la clave pública gas — use clave en navegador o mnemónico, no el bridge CLI.',
   'gasHelp.title': 'Dirección gas — ¿qué es?',
   'gasHelp.p1':
     'Su <strong>dirección normal de wallet IOTA</strong> desde la <strong>CLI IOTA</strong> (keystore activo). Paga comisiones y financia <strong>“Depósito”</strong> en la bóveda (paso 4).',

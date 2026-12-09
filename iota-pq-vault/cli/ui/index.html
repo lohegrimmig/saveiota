@@ -251,6 +251,14 @@
             <input type="url" id="rpc-url" value="https://api.testnet.iota.cafe:443" />
           </label>
           <p id="network-status" class="hint small mono" role="status"></p>
+          <details id="smart-account-pack" class="help-card hidden">
+            <summary data-i18n="sa.title">Smart Account (experimental pack)</summary>
+            <p class="hint small" data-i18n="sa.blurb"></p>
+            <button type="button" class="btn secondary" id="btn-smart-account-query" data-i18n="sa.query">
+              List Smart Accounts for gas public key
+            </button>
+            <pre id="smart-account-ids" class="mono small hint"></pre>
+          </details>
           <label class="field">
             <span data-i18n="field.package">Package ID</span>
             <input type="text" id="package-id" spellcheck="false" />

@@ -1,0 +1,12 @@
+[package]
+name = "iota_pq_vault_sa"
+edition = "2024"
+version = "0.1.0"
+
+# Optional add-on — publish separately from core `iota_pq_vault` (audit baseline).
+# Requires IOTA CLI / framework v1.38+ when Smart Account natives are enabled on your network.
+[dependencies]
+Iota = { git = "https://github.com/iotaledger/iota.git", subdir = "crates/iota-framework/packages/iota-framework", rev = "testnet" }
+
+[addresses]
+iota_pq_vault_sa = "0x0"

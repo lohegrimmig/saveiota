@@ -19,6 +19,7 @@ import {
   assertSafeRpcUrl,
   sanitizeLogLine,
 } from './security.js';
+import { initSmartAccountPanel, publicKeyHexFromEd25519Keypair } from './smart-account.js';
 import { initI18n, onLocaleChange, t } from './i18n.js';
 
 initI18n();
@@ -922,6 +923,20 @@ onLocaleChange(() => {
 $('rpc-url').addEventListener('change', () => {
   cachedChainIdByVault.clear();
   void refreshNetworkStatus();
+});
+
+initSmartAccountPanel({
+  $,
+  rpcUrl,
+  client,
+  log,
+  gasPublicKeyHex: async () => {
+    if (gasMode() === 'bridge') {
+      log(t('sa.bridgeNoPk'));
+      return null;
+    }
+    return publicKeyHexFromEd25519Keypair(gasKeypair);
+  },
 });
 
 $('package-id').value = DEFAULT_PACKAGE;

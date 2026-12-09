@@ -65,9 +65,13 @@ Werte in [GAS_BENCHMARK.md](./GAS_BENCHMARK.md) und [AUDIT_BRIEF_FOR_FIRMS.md](.
 
 ---
 
+## Smart Accounts (separates Update-Pack)
+
+Nicht Teil der Epoch-752-Regression. Architektur und Phasen: [SMART_ACCOUNTS_UPDATE_PACK.md](./SMART_ACCOUNTS_UPDATE_PACK.md).
+
 ## Bewusst **nicht** in diesem Schritt
 
-- Smart-Account-Erstellung / `ClaimAccount`  
+- Smart-Account-Erstellung / `ClaimAccount` (siehe Update-Pack oben)  
 - Einbau von `tx_context::tx_nonce` in Vault-Signaturen  
 - Mainnet  
 
