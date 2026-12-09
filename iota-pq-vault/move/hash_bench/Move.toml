@@ -1,0 +1,12 @@
+[package]
+name = "iota_pq_hash_bench"
+edition = "2024"
+version = "0.1.0"
+
+# Gas micro-benchmark: sha2_256 vs blake2b256 in the SLH-DSA `thash` pattern.
+# NOT part of the audited `iota_pq_vault` package — publish separately (testnet only).
+[dependencies]
+Iota = { git = "https://github.com/iotaledger/iota.git", subdir = "crates/iota-framework/packages/iota-framework", rev = "testnet" }
+
+[addresses]
+iota_pq_hash_bench = "0x0"

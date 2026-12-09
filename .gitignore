@@ -21,4 +21,5 @@ iota-pq-vault/cli/ui-dist/
 iota-pq-vault/move/Move.toml.publish-backup
 iota-pq-vault/move/.trace/
 .DS_Store
-Thumbs.db
+Thumbs.dbiota-pq-vault/move/hash_bench/build/
+iota-pq-vault/move/hash_bench/Move.toml.test-backup

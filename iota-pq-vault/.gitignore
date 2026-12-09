@@ -11,4 +11,5 @@ cli/ui-dist/
 !**/.env.example
 cli/.vault-mnemonic.local
 *.pqvault
-*.pqvault.*
+*.pqvault.*move/hash_bench/build/
+move/hash_bench/Move.toml.test-backup

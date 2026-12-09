@@ -1,0 +1,9 @@
+[package]
+name = "iota_pq_hash_bench"
+edition = "2024"
+version = "0.1.0"
+
+# Framework injected by the installed `iota` CLI (used by `npm run hash-bench:test`).
+
+[addresses]
+iota_pq_hash_bench = "0x0"
