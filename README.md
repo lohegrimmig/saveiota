@@ -2,9 +2,11 @@
 
 <div align="center">
 
-# saveiota
+# Sav(e)IOTA
 
-**Hybrid post-quantum cold storage for IOTA Rebased (testnet)**
+**Local-first hybrid post-quantum custody for IOTA Rebased**
+
+<sub>Repository: <a href="https://github.com/lohegrimmig/saveiota">saveiota</a> · Core package: <code>iota-pq-vault</code></sub>
 
 <br/>
 
@@ -24,15 +26,16 @@
 > **EXPERIMENTAL — NOT CRYPTOGRAPHICALLY AUDITED.**  
 > **IOTA TESTNET / RESEARCH ONLY. NO MAINNET FUNDS.**
 
-### Overview
+### What is Sav(e)IOTA?
 
-This repository contains **`iota-pq-vault`**: a non-custodial on-chain vault combining **Ed25519** with **SLH-DSA-SHA2-128s** (NIST FIPS 205). Withdrawals, staking, unstaking, and key rotation require **both** signatures over domain-separated payloads and a monotonic **nonce**.
+**Sav(e)IOTA** is an open-source product line for **self-custodied cold storage on IOTA Rebased**: your assets live in an on-chain **PQ vault** you control, while keys and signing stay **on your computer** (`127.0.0.1`) — no hosted wallets, no telemetry, no cloud custody.
 
-Everything runs **locally** on your machine (`127.0.0.1`) — no hosted keys, no telemetry, no cloud custody.
+The name reflects the goal: **save value on IOTA** with cryptography meant to stay relevant as quantum computers mature (**harvest-now, decrypt-later** awareness). The first shipping module is **`iota-pq-vault`**: **Ed25519** plus **SLH-DSA-SHA2-128s** (NIST FIPS 205). Sensitive actions need **both** signatures, domain-separated payloads, and a monotonic **nonce**.
 
 | | |
 |---|---|
-| **Target** | Research & prototype for PQ-aware self-custody on IOTA |
+| **Product** | Sav(e)IOTA — hybrid PQ vault for IOTA |
+| **Status** | Testnet PoC · reviewer baseline tag `audit-baseline-2025-12-09` (code freeze, **not** a completed audit) |
 | **Chain** | IOTA Rebased (MoveVM), testnet |
 | **License** | MIT — [iota-pq-vault/LICENSE](./iota-pq-vault/LICENSE) |
 
@@ -42,23 +45,13 @@ Everything runs **locally** on your machine (`127.0.0.1`) — no hosted keys, no
 
 - Hybrid vault object (`has key` only) — no `public_transfer`, no admin fees  
 - **Deposit** without PQ verify; **withdraw / stake / unstake / rotate_keys** with Ed25519 + SLH-DSA  
-- In-vault staking via `iota_system`; `ObjectTable` of `StakedIota`  
-- Pure-Move SLH-DSA-SHA2-128s verifier (stateless, FIPS-205 aligned)
+- **V2** payloads bind to network `chain_id`; legacy **V1** vaults can still be drained via publish-era registry  
+- In-vault staking via `iota_system`; pure-Move SLH-DSA verifier (FIPS-205 aligned)
 
-**CLI (local)**
+**CLI & local browser wizard**
 
-- Hybrid key derivation, `.pqvault` encrypted profiles (Scrypt + XChaCha20-Poly1305)  
-- Deploy, deposit, withdraw, stake, unstake; gas keystore helper scripts  
-- Move unit tests (`npm run move:test`), TS ↔ Move cross-verify  
-
-**Browser UI (local wizard)**
-
-| Step | Purpose |
-|------|---------|
-| 1 Keys | `.pqvault` profile (default), CLI-only, or expert mnemonic |
-| 2 Network | Testnet RPC allowlist, **CLI gas bridge** (key stays in IOTA CLI) |
-| 3 Vault | Use existing vault ID **or** create once on-chain |
-| 4 Operate | Deposit, withdraw, stake, unstake, gas balance, validator picker |
+- `.pqvault` encrypted profiles, deploy/deposit/withdraw/stake, cross-verify with Move  
+- Four-step UI: keys → gas/network → vault → operate (CLI gas bridge supported)
 
 ### Two keys (vault vs gas)
 
@@ -70,7 +63,7 @@ Everything runs **locally** on your machine (`127.0.0.1`) — no hosted keys, no
 
 The **vault object ID** is not a bank IBAN — deposits use the `deposit` transaction from your gas wallet.
 
-Details: [iota-pq-vault/README.md](./iota-pq-vault/README.md), [SECURITY.md](./iota-pq-vault/SECURITY.md).
+Details: [iota-pq-vault/README.md](./iota-pq-vault/README.md) · [SECURITY.md](./iota-pq-vault/SECURITY.md) · [docs/AUDIT_SCOPE.md](./iota-pq-vault/docs/AUDIT_SCOPE.md)
 
 ### Quick start
 
@@ -81,7 +74,7 @@ npm run ui:start    # UI http://127.0.0.1:5173 + bridge :39281
 ```
 
 ```bash
-cd iota-pq-vault/cli && npm install && npm run move:test
+cd iota-pq-vault/cli && npm install && npm run check:v2-ready
 ```
 
 **Never commit:** `*.pqvault`, `.vault-mnemonic.local`, `.env`, private keys.
@@ -89,12 +82,12 @@ cd iota-pq-vault/cli && npm install && npm run move:test
 ### Repository layout
 
 ```text
-saveiota/
+saveiota/                  # Sav(e)IOTA monorepo (this repo)
 ├── package.json           # npm run ui:* wrapper
-└── iota-pq-vault/         # move/ + cli/ + docs
+└── iota-pq-vault/         # Move contracts + CLI + UI + docs
 ```
 
-**Links:** [Technical README](./iota-pq-vault/README.md) · [Security](./iota-pq-vault/SECURITY.md) · https://github.com/lohegrimmig/saveiota
+**Links:** [Technical README](./iota-pq-vault/README.md) · [Security](./iota-pq-vault/SECURITY.md) · [V2 migration](./iota-pq-vault/docs/V2_MIGRATION.md) · https://github.com/lohegrimmig/saveiota
 
 ---
 
@@ -105,15 +98,16 @@ saveiota/
 > **EXPERIMENTELL — NICHT KRYPTOGRAFISCH AUDITIERT.**  
 > **NUR IOTA TESTNET / FORSCHUNG. KEIN MAINNET-GELD.**
 
-### Überblick
+### Was ist Sav(e)IOTA?
 
-Dieses Repository enthält **`iota-pq-vault`**: einen nicht-verwahrten On-Chain-Tresor mit **Ed25519** + **SLH-DSA-SHA2-128s** (NIST FIPS 205). Auszahlungen, Staking, Unstaking und Schlüssel-Rotation erfordern **beide** Signaturen über feste Payloads und eine **Nonce**.
+**Sav(e)IOTA** ist eine Open-Source-Produktlinie für **selbst verwahrte Cold Storage auf IOTA Rebased**: Vermögen liegt in einem On-Chain-**PQ-Tresor**, den nur Sie steuern; Schlüssel und Signaturen bleiben **lokal** auf Ihrem Rechner (`127.0.0.1`) — keine verwahrten Wallets, keine Telemetrie, keine Cloud.
 
-Alles läuft **lokal** auf Ihrem Rechner (`127.0.0.1`) — keine Cloud-Schlüssel, keine Telemetrie.
+Der Name steht für **Wert auf IOTA sichern** mit Verfahren, die auch im Blick auf **Quantencomputer** (Harvest-now-decrypt-later) sinnvoll bleiben sollen. Das erste Modul ist **`iota-pq-vault`**: **Ed25519** + **SLH-DSA-SHA2-128s** (NIST FIPS 205). Kritische Aktionen verlangen **beide** Signaturen, feste Payloads und eine **Nonce**.
 
 | | |
 |---|---|
-| **Ziel** | Forschung & Prototyp für PQ-resistente Self-Custody auf IOTA |
+| **Produkt** | Sav(e)IOTA — Hybrid-PQ-Vault für IOTA |
+| **Status** | Testnet-PoC · Reviewer-Baseline `audit-baseline-2025-12-09` (Code-Freeze, **kein** abgeschlossenes Audit) |
 | **Chain** | IOTA Rebased (MoveVM), Testnet |
 | **Lizenz** | MIT — [iota-pq-vault/LICENSE](./iota-pq-vault/LICENSE) |
 
@@ -121,25 +115,15 @@ Alles läuft **lokal** auf Ihrem Rechner (`127.0.0.1`) — keine Cloud-Schlüsse
 
 **On-chain (`PQVault`)**
 
-- Vault-Objekt nur `has key` — kein `public_transfer`, keine Vault-Gebühren  
-- **Einzahlung** ohne PQ-Verify; **Auszahlung / Stake / Unstake / rotate_keys** mit Hybrid-Signatur  
-- Staking im Vault über `iota_system`; `StakedIota` in `ObjectTable`  
-- SLH-DSA-Verifikation rein in Move (stateless, FIPS-205)
+- Tresor nur `has key` — kein `public_transfer`, keine Vault-Gebühren  
+- **Einzahlung** ohne PQ-Verify; **Auszahlung / Stake / Unstake / rotate_keys** hybrid signiert  
+- **V2** mit `chain_id`; alte **V1**-Vaults per Publish-Ära noch leerbar  
+- Staking über `iota_system`; SLH-DSA-Verifikation in Move (FIPS-205)
 
-**CLI (lokal)**
+**CLI & lokaler Browser-Assistent**
 
-- Hybrid-Schlüssel, verschlüsselte **`.pqvault`**-Profile (Scrypt + XChaCha20-Poly1305)  
-- Deploy, Deposit, Withdraw, Stake, Unstake; Gas-Keystore-Skripte  
-- Move-Tests (`npm run move:test`), Cross-Verify TypeScript ↔ Move  
-
-**Browser-UI (Assistent)**
-
-| Schritt | Inhalt |
-|---------|--------|
-| 1 Schlüssel | `.pqvault` (Standard), nur CLI oder Experten-Mnemonic |
-| 2 Netzwerk | Testnet-RPC (Allowlist), **CLI-Gas-Bridge** |
-| 3 Tresor | Bestehende Vault-ID **oder** einmalig neu erstellen |
-| 4 Betrieb | Ein-/Auszahlung, Stake/Unstake, Gas-Saldo, Validator-Liste |
+- `.pqvault`-Profile, Deploy/Deposit/Withdraw/Stake, Cross-Verify mit Move  
+- Vier Schritte: Schlüssel → Gas/Netz → Vault → Betrieb (CLI-Gas-Bridge)
 
 ### Zwei Schlüssel (Vault vs Gas)
 
@@ -151,7 +135,7 @@ Alles läuft **lokal** auf Ihrem Rechner (`127.0.0.1`) — keine Cloud-Schlüsse
 
 Die **Vault-Objekt-ID** ist **keine** Überweisungsadresse — Einzahlung per `deposit` aus der Gas-Wallet.
 
-Details: [iota-pq-vault/README.md](./iota-pq-vault/README.md), [SECURITY.md](./iota-pq-vault/SECURITY.md).
+Details: [iota-pq-vault/README.md](./iota-pq-vault/README.md) · [SECURITY.md](./iota-pq-vault/SECURITY.md) · [docs/AUDIT_SCOPE.md](./iota-pq-vault/docs/AUDIT_SCOPE.md)
 
 ### Schnellstart
 
@@ -162,7 +146,7 @@ npm run ui:start    # UI http://127.0.0.1:5173 + Bridge :39281
 ```
 
 ```bash
-cd iota-pq-vault/cli && npm install && npm run move:test
+cd iota-pq-vault/cli && npm install && npm run check:v2-ready
 ```
 
 **Nicht committen:** `*.pqvault`, `.vault-mnemonic.local`, `.env`, Private Keys.
@@ -170,12 +154,12 @@ cd iota-pq-vault/cli && npm install && npm run move:test
 ### Struktur
 
 ```text
-saveiota/
+saveiota/                  # Sav(e)IOTA-Monorepo
 ├── package.json           # npm run ui:* Wrapper
-└── iota-pq-vault/         # move/ + cli/ + Dokumentation
+└── iota-pq-vault/         # Move + CLI + UI + Doku
 ```
 
-**Links:** [Technische README](./iota-pq-vault/README.md) · [Sicherheit](./iota-pq-vault/SECURITY.md) · https://github.com/lohegrimmig/saveiota
+**Links:** [Technische README](./iota-pq-vault/README.md) · [Sicherheit](./iota-pq-vault/SECURITY.md) · [V2-Migration](./iota-pq-vault/docs/V2_MIGRATION.md) · https://github.com/lohegrimmig/saveiota
 
 ---
 
@@ -186,15 +170,16 @@ saveiota/
 > **EXPERIMENTAL — NO AUDITADO CRIPTOGRÁFICAMENTE.**  
 > **SOLO IOTA TESTNET / INVESTIGACIÓN. NO USE FONDOS DE MAINNET.**
 
-### Resumen
+### ¿Qué es Sav(e)IOTA?
 
-Este repositorio incluye **`iota-pq-vault`**: una bóveda on-chain no custodial que combina **Ed25519** con **SLH-DSA-SHA2-128s** (NIST FIPS 205). Retiros, staking, unstaking y rotación de claves exigen **ambas** firmas sobre payloads separados por dominio y un **nonce** creciente.
+**Sav(e)IOTA** es una línea de producto **open source** para **autocustodia en frío en IOTA Rebased**: los activos viven en una **bóveda PQ** on-chain que usted controla; las claves y firmas permanecen **en su equipo** (`127.0.0.1`) — sin custodia en la nube ni telemetría.
 
-Todo se ejecuta **en local** en su equipo (`127.0.0.1`) — sin claves en la nube ni telemetría.
+El nombre expresa **guardar valor en IOTA** con criptografía pensada también para el riesgo **harvest-now, decrypt-later**. El primer módulo es **`iota-pq-vault`**: **Ed25519** + **SLH-DSA-SHA2-128s** (NIST FIPS 205). Las acciones sensibles requieren **ambas** firmas, payloads por dominio y un **nonce** creciente.
 
 | | |
 |---|---|
-| **Objetivo** | Investigación y prototipo de autocustodia resistente a PQ en IOTA |
+| **Producto** | Sav(e)IOTA — bóveda híbrida PQ para IOTA |
+| **Estado** | PoC testnet · baseline `audit-baseline-2025-12-09` (congelación de código, **no** auditoría completada) |
 | **Cadena** | IOTA Rebased (MoveVM), testnet |
 | **Licencia** | MIT — [iota-pq-vault/LICENSE](./iota-pq-vault/LICENSE) |
 
@@ -202,25 +187,15 @@ Todo se ejecuta **en local** en su equipo (`127.0.0.1`) — sin claves en la nub
 
 **On-chain (`PQVault`)**
 
-- Objeto bóveda solo `has key` — sin `public_transfer`, sin comisiones de administrador  
-- **Depósito** sin verificación PQ; **retiro / stake / unstake / rotate_keys** con firma híbrida  
-- Staking en la bóveda vía `iota_system`; `StakedIota` en `ObjectTable`  
-- Verificador SLH-DSA en Move puro (stateless, alineado con FIPS-205)
+- Bóveda solo `has key` — sin `public_transfer` ni comisiones de administrador  
+- **Depósito** sin PQ; **retiro / stake / unstake / rotate_keys** con firma híbrida  
+- **V2** con `chain_id`; bóvedas **V1** aún vaciables vía registro de época de publicación  
+- Staking vía `iota_system`; verificador SLH-DSA en Move (FIPS-205)
 
-**CLI (local)**
+**CLI y asistente local en navegador**
 
-- Claves híbridas, perfiles **`.pqvault`** cifrados (Scrypt + XChaCha20-Poly1305)  
-- Desplegar, depositar, retirar, stake, unstake; scripts con keystore de gas  
-- Tests Move (`npm run move:test`), verificación cruzada TS ↔ Move  
-
-**UI en navegador (asistente local)**
-
-| Paso | Contenido |
-|------|-----------|
-| 1 Claves | Perfil `.pqvault` (predeterminado), solo CLI o mnemónico experto |
-| 2 Red | RPC testnet (lista permitida), **bridge de gas CLI** |
-| 3 Bóveda | ID existente **o** crear una vez on-chain |
-| 4 Operación | Depósito, retiro, stake, unstake, saldo gas, lista de validadores |
+- Perfiles `.pqvault`, deploy/deposit/withdraw/stake, verificación cruzada con Move  
+- Cuatro pasos: claves → gas/red → bóveda → operación (bridge de gas CLI)
 
 ### Dos claves (bóveda vs gas)
 
@@ -230,9 +205,9 @@ Todo se ejecuta **en local** en su equipo (`127.0.0.1`) — sin claves en la nub
 | **Pérdida** | Sin copia de seguridad, bóveda **inutilizable** | Nuevo monedero gas posible; copia de **bóveda** necesaria |
 | **Robo solo de esta clave** | Control total de la bóveda (+ gas) | Sin retiro; solo gas / depósitos |
 
-El **ID del objeto bóveda** no es una dirección bancaria — el depósito usa la transacción `deposit` desde el monedero gas.
+El **ID del objeto bóveda** no es una dirección bancaria — el depósito usa `deposit` desde el monedero gas.
 
-Detalles: [iota-pq-vault/README.md](./iota-pq-vault/README.md), [SECURITY.md](./iota-pq-vault/SECURITY.md).
+Detalles: [iota-pq-vault/README.md](./iota-pq-vault/README.md) · [SECURITY.md](./iota-pq-vault/SECURITY.md) · [docs/AUDIT_SCOPE.md](./iota-pq-vault/docs/AUDIT_SCOPE.md)
 
 ### Inicio rápido
 
@@ -243,7 +218,7 @@ npm run ui:start    # UI http://127.0.0.1:5173 + bridge :39281
 ```
 
 ```bash
-cd iota-pq-vault/cli && npm install && npm run move:test
+cd iota-pq-vault/cli && npm install && npm run check:v2-ready
 ```
 
 **No subir al repo:** `*.pqvault`, `.vault-mnemonic.local`, `.env`, claves privadas.
@@ -251,12 +226,12 @@ cd iota-pq-vault/cli && npm install && npm run move:test
 ### Estructura
 
 ```text
-saveiota/
+saveiota/                  # Monorepo Sav(e)IOTA
 ├── package.json           # envoltorio npm run ui:*
-└── iota-pq-vault/         # move/ + cli/ + documentación
+└── iota-pq-vault/         # Move + CLI + UI + documentación
 ```
 
-**Enlaces:** [README técnico](./iota-pq-vault/README.md) · [Seguridad](./iota-pq-vault/SECURITY.md) · https://github.com/lohegrimmig/saveiota
+**Enlaces:** [README técnico](./iota-pq-vault/README.md) · [Seguridad](./iota-pq-vault/SECURITY.md) · [Migración V2](./iota-pq-vault/docs/V2_MIGRATION.md) · https://github.com/lohegrimmig/saveiota
 
 ---
 

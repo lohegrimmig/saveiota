@@ -5,13 +5,13 @@ const STORAGE_KEY = 'pq_vault_ui_locale';
 type Dict = Record<string, string>;
 
 const en: Dict = {
-  'doc.title': 'IOTA PQ-Vault (local)',
-  'doc.description': 'Local IOTA PQ-Vault UI — testnet only, no servers.',
+  'doc.title': 'Sav(e)IOTA (local)',
+  'doc.description': 'Sav(e)IOTA — local hybrid PQ vault UI for IOTA testnet, no servers.',
   'banner.badge': 'Testnet PoC',
   'banner.html':
     '<strong>Not audited</strong> — research only. No mainnet. Runs only on <strong>127.0.0.1</strong>; keys never sent to third parties.',
-  'hero.title': 'IOTA PQ-Vault',
-  'hero.tagline': 'Hybrid vault with post-quantum protection — guided, local, no cloud.',
+  'hero.title': 'Sav(e)IOTA',
+  'hero.tagline': 'Hybrid post-quantum vault for IOTA — guided, local, no cloud.',
   'chip.hybrid': 'Ed25519 + SLH-DSA',
   'chip.local': 'Your PC only',
   'chip.profile': '.pqvault profile',
@@ -330,8 +330,9 @@ const en: Dict = {
 
 const de: Dict = {
   ...en,
-  'doc.title': 'IOTA PQ-Vault (lokal)',
-  'doc.description': 'Lokale IOTA PQ-Vault Oberfläche — nur Testnet, keine Server.',
+  'doc.title': 'Sav(e)IOTA (lokal)',
+  'doc.description': 'Sav(e)IOTA — lokale Hybrid-PQ-Vault-Oberfläche für IOTA Testnet, keine Server.',
+  'hero.title': 'Sav(e)IOTA',
   'banner.html':
     '<strong>Nicht auditiert</strong> — nur Forschung. Kein Mainnet. Läuft ausschließlich auf <strong>127.0.0.1</strong>; keine Schlüssel an Dritte.',
   'hero.tagline': 'Hybrid-Tresor mit Post-Quantum-Schutz — geführt, lokal, ohne Cloud.',
@@ -622,8 +623,9 @@ const de: Dict = {
 
 const es: Dict = {
   ...en,
-  'doc.title': 'IOTA PQ-Vault (local)',
-  'doc.description': 'Interfaz local de IOTA PQ-Vault — solo testnet, sin servidores.',
+  'doc.title': 'Sav(e)IOTA (local)',
+  'doc.description': 'Sav(e)IOTA — interfaz local de bóveda híbrida PQ para IOTA testnet, sin servidores.',
+  'hero.title': 'Sav(e)IOTA',
   'banner.badge': 'PoC Testnet',
   'banner.html':
     '<strong>No auditado</strong> — solo investigación. Sin mainnet. Solo en <strong>127.0.0.1</strong>; las claves no se envían a terceros.',

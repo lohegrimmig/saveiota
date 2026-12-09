@@ -1,13 +1,21 @@
-# iota-pq-vault
+# Sav(e)IOTA PQ-Vault (`iota-pq-vault`)
 
-Teil des **[saveiota](../README.md)**-Workspaces (Überblick, UI-Schnellstart, Funktionsmatrix).
+**Official on-chain and tooling package** for [Sav(e)IOTA](../README.md) — local-first hybrid post-quantum custody on **IOTA Rebased (testnet)**.
+
+| | |
+|---|---|
+| **Product** | [Sav(e)IOTA](../README.md) |
+| **This package** | Move modules `pq_vault` + `slh_dsa_sha2_128s`, CLI, local UI |
+| **Reviewer baseline** | Git tag `audit-baseline-2025-12-09` on commit `55f960b` (code freeze — **not** a completed security audit) |
+| **Testnet V2 package** | `0x0114ab53c95bc8b147b6fe5f756e85ff20febf08c47a92bd2616554c05017279` |
+| **Example V2 vault** | `0xabc10ba89c930a8f008b771e6e8ee4b4c3c890e600766450508181b061b8fbbe` |
 
 > **EXPERIMENTAL PROOF-OF-CONCEPT — NOT CRYPTOGRAPHICALLY AUDITED.**  
 > **FOR IOTA TESTNET AND RESEARCH USE ONLY. DO NOT USE WITH REAL MAINNET FUNDS.**
 
-Hybrid **Ed25519 + SLH-DSA-SHA2-128s** (NIST FIPS 205) cold-storage vault for **IOTA Rebased (MoveVM)**, with **native in-vault staking**. The outer transaction signer pays gas; **withdrawals, staking, unstaking, and key rotation** require **both** a classical Ed25519 signature and a stateless post-quantum SLH-DSA signature over domain-separated payloads.
+**Sav(e)IOTA** combines **Ed25519** with **SLH-DSA-SHA2-128s** (NIST FIPS 205) in a non-custodial on-chain vault, with **native in-vault staking**. The transaction sender pays gas; **withdrawals, staking, unstaking, and key rotation** require **both** signatures over domain-separated payloads (V2 includes per-network `chain_id`). Legacy **V1** vaults remain drainable via the [release registry](cli/src/vault-release-registry.ts).
 
-This repository is provided **gratuitously (“AS IS”)** without warranty, custody, maintenance obligations, or hosted services. You deploy and run it **solely at your own risk**. The CLI is **local-only** (no servers, telemetry, or remote key handling).
+Provided **“AS IS”** without warranty or hosted services. All tooling is **local-only** (`127.0.0.1`) — no telemetry or remote key handling.
 
 ## Architecture
 

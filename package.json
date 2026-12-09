@@ -1,7 +1,7 @@
 {
-  "name": "saviota-workspace",
+  "name": "saveiota",
   "private": true,
-  "description": "Convenience scripts — PQ-Vault UI lives in iota-pq-vault/cli",
+  "description": "Sav(e)IOTA — local-first hybrid PQ vault for IOTA Rebased (iota-pq-vault UI scripts)",
   "scripts": {
     "ui": "npm run ui --prefix iota-pq-vault/cli",
     "ui:start": "npm run ui:start --prefix iota-pq-vault/cli",
