@@ -81,6 +81,13 @@ const en: Dict = {
   'field.rpc': 'RPC (testnet)',
   'field.package': 'Package ID',
   'field.system': 'IotaSystemState (staking)',
+  'net.status.ok':
+    'Network: protocol {{proto}} (max {{max}}), chain {{chain}} — OK for v1.38.1-rc / protocol 42.',
+  'net.status.warn':
+    'Network: protocol {{proto}} (max {{max}}), chain {{chain}} — upgrade CLI/SDK before epoch 752; see docs/TESTNET_v1.38.1-rc_PREP.md.',
+  'net.status.error': 'Network check failed: {{msg}}',
+  'log.vaultV1Deprecated':
+    'This vault has no chain_id (V1). Republish V2 package, create a new vault, and update the vault ID — required for protocol 42.',
   'gasHelp.title': 'Gas address — what is it?',
   'gasHelp.p1':
     'Your <strong>normal IOTA wallet address</strong> from the <strong>IOTA CLI</strong> (active keystore). It pays fees and funds <strong>“Deposit”</strong> into the vault (step 4).',
@@ -365,6 +372,13 @@ const de: Dict = {
     '<strong>RPC &amp; Package prüfen</strong> Nur Allowlist-RPCs. UI nur aus diesem Repo auf localhost starten.',
   'field.rpc': 'RPC (Testnet)',
   'field.system': 'IotaSystemState (Staking)',
+  'net.status.ok':
+    'Netzwerk: Protokoll {{proto}} (max {{max}}), Chain {{chain}} — bereit für v1.38.1-rc / Protokoll 42.',
+  'net.status.warn':
+    'Netzwerk: Protokoll {{proto}} (max {{max}}), Chain {{chain}} — vor Epoch 752 CLI/SDK aktualisieren; siehe docs/TESTNET_v1.38.1-rc_PREP.md.',
+  'net.status.error': 'Netzwerk-Check fehlgeschlagen: {{msg}}',
+  'log.vaultV1Deprecated':
+    'Dieser Vault hat kein chain_id (V1). V2-Package publishen, neuen Vault anlegen, Vault-ID aktualisieren — nötig für Protokoll 42.',
   'gasHelp.title': 'Gas-Adresse — was ist das?',
   'gasHelp.p1':
     'Das ist Ihre <strong>normale IOTA-Wallet-Adresse</strong> aus der <strong>IOTA CLI</strong> (aktiver Keystore). Sie bezahlt Gebühren — und liefert das Geld für <strong>„Einzahlen“</strong> in den Tresor (Schritt 4).',
@@ -632,6 +646,13 @@ const es: Dict = {
     '<strong>Revise RPC y package</strong> Solo RPC en lista permitida. Inicie la UI solo desde este repo en localhost.',
   'field.rpc': 'RPC (testnet)',
   'field.system': 'IotaSystemState (staking)',
+  'net.status.ok':
+    'Red: protocolo {{proto}} (máx. {{max}}), chain {{chain}} — OK para v1.38.1-rc / protocolo 42.',
+  'net.status.warn':
+    'Red: protocolo {{proto}} (máx. {{max}}), chain {{chain}} — actualice CLI/SDK antes de epoch 752; véase docs/TESTNET_v1.38.1-rc_PREP.md.',
+  'net.status.error': 'Error al comprobar la red: {{msg}}',
+  'log.vaultV1Deprecated':
+    'Esta bóveda no tiene chain_id (V1). Publique V2, cree una bóveda nueva y actualice el ID — requerido para protocolo 42.',
   'gasHelp.title': 'Dirección gas — ¿qué es?',
   'gasHelp.p1':
     'Su <strong>dirección normal de wallet IOTA</strong> desde la <strong>CLI IOTA</strong> (keystore activo). Paga comisiones y financia <strong>“Depósito”</strong> en la bóveda (paso 4).',

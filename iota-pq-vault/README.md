@@ -117,7 +117,7 @@ Dieser Tresor nutzt **zwei getrennte Schlüssel-Welten**. Das ist absichtlich �
 
 **Empfehlung:** Gas in der **IOTA CLI** (lokal), Vault-Mnemonic **getrennt** aufbewahren; in der UI **„IOTA CLI Keystore“** + Bridge nutzen, damit der Gas-Key **nicht im Browser** liegt.
 
-Details für Entwickler: [SECURITY.md](SECURITY.md). Audit baseline: [docs/AUDIT_SCOPE.md](docs/AUDIT_SCOPE.md); testnet epoch 752: [docs/EPOCH752_REGRESSION.md](docs/EPOCH752_REGRESSION.md).
+Details für Entwickler: [SECURITY.md](SECURITY.md). Audit baseline: [docs/AUDIT_SCOPE.md](docs/AUDIT_SCOPE.md); **Testnet v1.38.1-rc / Protokoll 42:** [docs/TESTNET_v1.38.1-rc_PREP.md](docs/TESTNET_v1.38.1-rc_PREP.md); Regression: [docs/EPOCH752_REGRESSION.md](docs/EPOCH752_REGRESSION.md).
 
 ### Authenticator / Passkey statt Mnemonic?
 

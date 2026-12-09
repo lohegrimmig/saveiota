@@ -4,7 +4,8 @@ Use **before and after** IOTA testnet enables **protocol version 42** (release *
 **Target window:** protocol active no earlier than **2026-12-09 19:24 UTC** (start of epoch **752**).  
 This does **not** require integrating Smart Accounts — only **compatibility** of your **existing** PQ-Vault package and tooling.
 
-Reference: [IOTA v1.38.1-rc (testnet) release notes](https://github.com/iotaledger/iota/releases).
+Reference: [IOTA v1.38.1-rc (testnet) release notes](https://github.com/iotaledger/iota/releases/tag/v1.38.1-rc).  
+**App prep guide:** [TESTNET_v1.38.1-rc_PREP.md](./TESTNET_v1.38.1-rc_PREP.md).
 
 ---
 
@@ -59,14 +60,15 @@ Terminal B (optional): with bridge mode, trigger a **read-only** refresh of gas 
 
 ---
 
-## 3. On-chain smoke (existing package)
+## 3. On-chain smoke (**V2 package + new vault**)
 
-Use **small testnet amounts only**. Requires: CLI keystore with gas, unlocked `.pqvault` or expert mnemonic, **saved vault object ID**.
+Use **small testnet amounts only**. Requires: **IOTA CLI v1.38.1-rc**, republished **V2** `pq_vault` (with `chain_id` field), **new** vault object, CLI keystore with gas, unlocked `.pqvault` or expert mnemonic.
 
-Default package from UI (change if you republished):
+**V1 vaults / old package IDs will not withdraw** after V2 signing (missing `chain_id`).
 
-```text
-0x754fdf30eb96541af04943c4d4d5a90a4d6598b4d9a8de029e49c1b46a65bc06
+```bash
+cd iota-pq-vault/cli
+npm run check:toolchain   # protocolVersion ≥ 42 after epoch 752
 ```
 
 ### Option A — UI wizard

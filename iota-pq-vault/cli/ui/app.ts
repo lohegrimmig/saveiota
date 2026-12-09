@@ -6,6 +6,7 @@ import { wordlist } from '@scure/bip39/wordlists/english';
 import { deriveHybridKeysFromMnemonic, dualSign, IOTA_ED25519_PATH } from '@cli/keys.js';
 import { createEncryptedVaultProfile, decryptVaultProfile } from '@cli/vault-keystore.js';
 import { fetchChainIdBytes } from '@cli/chain-id.js';
+import { fetchNetworkStatus, vaultHasChainIdField } from '@cli/network-status.js';
 import { signingChainIdForVault } from '@cli/vault-chain-id.js';
 import { stakePayload, unstakePayload, withdrawPayload } from '@cli/payloads.js';
 import { signAndExecute } from './execute.js';
@@ -224,6 +225,7 @@ function showStep(n: number) {
   if (n === 4 && !validatorsLoaded) void loadValidatorList({ auto: true });
   if (n === 3 || n === 4) syncVaultIdDisplays();
   if (n === 1 || n === 4) syncProfileUnlockUi();
+  if (n === 2) void refreshNetworkStatus();
 }
 
 function parseIotaToNanos(raw: string): bigint {
@@ -519,20 +521,41 @@ function restoreSession() {
   }
 }
 
+async function refreshNetworkStatus() {
+  const el = $('network-status');
+  try {
+    const st = await fetchNetworkStatus(client());
+    const key = st.protocol42Ready ? 'net.status.ok' : 'net.status.warn';
+    el.textContent = t(key, {
+      proto: String(st.protocolVersion),
+      max: String(st.maxSupportedProtocolVersion),
+      chain: st.chainShort,
+    });
+    el.dataset.state = st.protocol42Ready ? 'ok' : 'warn';
+  } catch (e) {
+    el.textContent = t('net.status.error', { msg: (e as Error).message });
+    el.dataset.state = 'error';
+  }
+}
+
 async function refreshVault() {
   if (!$('vault-id').value.trim().startsWith('0x')) return;
   const vaultId = assertObjectId($('vault-id').value.trim(), t('label.vaultId'));
   const obj = await client().getObject({ id: vaultId, options: { showContent: true } });
   const f = (obj.data?.content as {
-    fields?: {
+    fields?: Record<string, unknown> & {
       balance?: string;
       nonce?: string;
       staked_positions?: { fields?: { size?: string } };
     };
   })?.fields;
-  const bal = BigInt(f?.balance ?? '0');
+  if (f && !vaultHasChainIdField(f)) {
+    log(t('log.vaultV1Deprecated'));
+  }
+  cachedChainIdByVault.delete(vaultId);
+  const bal = BigInt((f?.balance as string) ?? '0');
   $('vault-balance').textContent = (Number(bal) / 1e9).toFixed(4);
-  $('vault-nonce').textContent = f?.nonce ?? '—';
+  $('vault-nonce').textContent = (f?.nonce as string) ?? '—';
   $('staked-count').textContent = f?.staked_positions?.fields?.size ?? '0';
 }
 
@@ -893,6 +916,12 @@ onLocaleChange(() => {
   syncStatusBoard();
   syncValidatorPlaceholder();
   syncProfileUnlockUi();
+  void refreshNetworkStatus();
+});
+
+$('rpc-url').addEventListener('change', () => {
+  cachedChainIdByVault.clear();
+  void refreshNetworkStatus();
 });
 
 $('package-id').value = DEFAULT_PACKAGE;

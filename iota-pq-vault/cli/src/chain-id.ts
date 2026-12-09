@@ -31,10 +31,11 @@ export async function fetchChainIdBytes(client: IotaClient): Promise<Uint8Array>
     client.getChainIdentifier(),
   ]);
   const bytes = chainIdBytesFromCheckpointDigestBase58(checkpoint.digest);
-  const prefix = toHex(bytes).slice(2, 2 + shortId.length);
-  if (prefix.toLowerCase() !== shortId.toLowerCase()) {
+  const normShort = shortId.replace(/^0x/i, '').toLowerCase();
+  const normFull = toHex(bytes).replace(/^0x/i, '').toLowerCase();
+  if (!normFull.startsWith(normShort)) {
     throw new Error(
-      `Chain id prefix mismatch: checkpoint digest 0x${toHex(bytes)} vs RPC short ${shortId}`,
+      `Chain id prefix mismatch: checkpoint digest 0x${normFull} vs RPC short ${normShort}`,
     );
   }
   return bytes;
