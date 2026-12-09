@@ -1,0 +1,24 @@
+# Local reference clones (not part of the product)
+_ref_iota/
+_ref_sui_pq/
+_iota_ref/
+
+# Dependencies & build artifacts
+**/node_modules/
+iota-pq-vault/move/build/
+iota-pq-vault/cli/dist/
+iota-pq-vault/cli/ui-dist/
+
+# Secrets & vault material — never commit
+.env
+.env.*
+**/.vault-mnemonic.local
+**/*.pqvault
+**/*.pqvault.*
+
+# Tooling noise
+*.log
+iota-pq-vault/move/Move.toml.publish-backup
+iota-pq-vault/move/.trace/
+.DS_Store
+Thumbs.db

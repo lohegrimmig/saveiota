@@ -1,0 +1,9 @@
+[package]
+name = "iota_pq_vault"
+edition = "2024"
+version = "0.1.0"
+
+# Framework injected by the installed `iota` CLI (use with `npm run move:test`).
+
+[addresses]
+iota_pq_vault = "0x0"

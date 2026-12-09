@@ -1,0 +1,14 @@
+[package]
+name = "iota_pq_vault"
+edition = "2024"
+version = "0.1.0"
+
+# IOTA Rebased framework (testnet). Pin explicit git deps for reproducible `iota move publish`.
+# IMPORTANT: `iota move test` requires an `iota` CLI built from the same `rev` (or omit the block
+# below so the CLI injects its bundled framework — see README).
+[dependencies]
+Iota = { git = "https://github.com/iotaledger/iota.git", subdir = "crates/iota-framework/packages/iota-framework", rev = "testnet" }
+IotaSystem = { git = "https://github.com/iotaledger/iota.git", subdir = "crates/iota-framework/packages/iota-system", rev = "testnet" }
+
+[addresses]
+iota_pq_vault = "0x0"

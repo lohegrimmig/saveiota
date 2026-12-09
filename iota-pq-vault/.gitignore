@@ -1,0 +1,12 @@
+move/build/
+move/Move.toml.publish-backup
+move/.trace/
+cli/node_modules/
+cli/dist/
+cli/ui-dist/
+*.log
+.env
+.env.*
+cli/.vault-mnemonic.local
+*.pqvault
+*.pqvault.*
