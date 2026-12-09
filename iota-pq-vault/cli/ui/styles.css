@@ -302,6 +302,86 @@ body::before {
   display: none;
 }
 
+.panel-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.65rem;
+  margin-bottom: 0.35rem;
+}
+
+.panel-title-row h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.help-qmark {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.help-qmark > summary {
+  list-style: none;
+  cursor: pointer;
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent);
+  border: 1px solid rgba(45, 212, 191, 0.45);
+  background: var(--accent-glow);
+  user-select: none;
+}
+
+.help-qmark > summary::-webkit-details-marker {
+  display: none;
+}
+
+.help-qmark > summary:hover {
+  border-color: var(--accent-strong);
+  color: var(--text);
+}
+
+.help-qmark-panel {
+  position: absolute;
+  z-index: 20;
+  right: 0;
+  top: calc(100% + 0.35rem);
+  width: min(22rem, calc(100vw - 2.5rem));
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow);
+}
+
+.help-qmark-title {
+  margin: 0 0 0.5rem;
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.help-qmark-panel p {
+  margin: 0 0 0.55rem;
+}
+
+.help-qmark-panel p:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 480px) {
+  .help-qmark-panel {
+    right: auto;
+    left: 0;
+  }
+}
+
 .panel-head {
   margin-bottom: 1.25rem;
   padding-bottom: 1rem;

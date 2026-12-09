@@ -287,6 +287,10 @@ const en: Dict = {
   'steps.4': 'Manage IOTA',
   'profile.pass': 'Passphrase (at least 10 characters)',
   'profile.create': 'Create & download access file',
+  'hybridHelp.aria': 'Help: hybrid vault key and rotation',
+  'hybridHelp.title': 'Hybrid key in the PQ vault profile',
+  'hybridHelp.body':
+    '<p>Your <code>.pqvault</code> file stores the <strong>hybrid private keys</strong> (Ed25519 + SLH-DSA). When you create a vault, the matching <strong>public keys</strong> are stored on-chain in your <code>PQVault</code> object.</p><p>With <code>rotate_keys</code> you can <strong>keep the same vault</strong> (same object ID, balance, stakes) but <strong>move to a new hybrid key pair</strong>. You must sign once with the <em>old</em> keys — afterwards only the <em>new</em> profile works.</p><p><strong>After rotation:</strong> back up the new file, unlock it in step 1, and <strong>securely delete the old file</strong> so it is not reused by mistake. Your gas wallet stays separate. Key rotation is available via CLI today, not in this wizard.</p>',
   'p1.title': 'First, secure your access',
   'p1.hint': 'Create an encrypted access file and keep a backup. You will need the file and your passphrase to access your vault.',
   'p1.next': 'Continue to wallet →',
@@ -542,6 +546,10 @@ const de: Dict = {
   'steps.4': 'IOTA verwalten',
   'profile.pass': 'Passphrase (mindestens 10 Zeichen)',
   'profile.create': 'Zugangsdatei erstellen & herunterladen',
+  'hybridHelp.aria': 'Hilfe: Hybrid-Schlüssel und Rotation',
+  'hybridHelp.title': 'Hybrid-Schlüssel im PQ-Vault-Profil',
+  'hybridHelp.body':
+    '<p>In der Datei <code>.pqvault</code> liegt Ihr <strong>Hybrid-Geheimschlüssel</strong> (Ed25519 + SLH-DSA). Beim Erstellen des Tresors werden die passenden <strong>öffentlichen Schlüssel</strong> on-chain im <code>PQVault</code>-Objekt gespeichert.</p><p>Mit <code>rotate_keys</code> können Sie <strong>dasselbe Vault</strong> (gleiche Objekt-ID, Saldo, Stakes) auf ein <strong>neues Hybrid-Schlüsselpaar umziehen</strong>. Dafür einmal mit den <em>alten</em> Schlüsseln signieren — danach gilt nur noch das <em>neue</em> Profil.</p><p><strong>Nach der Rotation:</strong> neues Profil sichern, in Schritt 1 entsperren und die <strong>alte Datei am besten löschen</strong> (sicher vernichten), damit keine Verwechslung oder Leak entsteht. Die Gas-Wallet bleibt getrennt. Schlüssel-Rotation derzeit über die CLI, nicht in diesem Assistenten.</p>',
   'p1.title': 'Sichere zuerst deinen Zugang',
   'p1.hint': 'Erstelle eine verschlüsselte Zugangsdatei und bewahre eine Sicherung auf. Für deinen Tresor brauchst du die Datei und deine Passphrase.',
   'p1.next': 'Weiter zur Wallet →',
@@ -802,6 +810,10 @@ const es: Dict = {
   'steps.4': 'Gestionar IOTA',
   'profile.pass': 'Contraseña (al menos 10 caracteres)',
   'profile.create': 'Crear y descargar archivo de acceso',
+  'hybridHelp.aria': 'Ayuda: clave híbrida y rotación',
+  'hybridHelp.title': 'Clave híbrida en el perfil PQ vault',
+  'hybridHelp.body':
+    '<p>El archivo <code>.pqvault</code> guarda las <strong>claves privadas híbridas</strong> (Ed25519 + SLH-DSA). Al crear la bóveda, las <strong>claves públicas</strong> correspondientes quedan on-chain en su objeto <code>PQVault</code>.</p><p>Con <code>rotate_keys</code> puede <strong>mantener la misma bóveda</strong> (mismo ID, saldo, stakes) y <strong>migrar a un nuevo par híbrido</strong>. Debe firmar una vez con las claves <em>antiguas</em>; después solo vale el perfil <em>nuevo</em>.</p><p><strong>Tras la rotación:</strong> guarde el archivo nuevo, ábralo en el paso 1 y <strong>elimine el archivo antiguo</strong> de forma segura para evitar confusiones o fugas. La wallet gas sigue separada. La rotación hoy es por CLI, no en este asistente.</p>',
   'p1.title': 'Primero, protege tu acceso',
   'p1.hint': 'Crea un archivo de acceso cifrado y guarda una copia. Necesitarás el archivo y la contraseña para acceder a tu bóveda.',
   'p1.next': 'Continuar a la cartera →',
