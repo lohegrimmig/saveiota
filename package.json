@@ -1,7 +1,7 @@
 {
   "name": "saveiota",
   "private": true,
-  "description": "Sav(e)IOTA — local-first hybrid PQ vault for IOTA Rebased (iota-pq-vault UI scripts)",
+  "description": "Sav(e)IOTA — hybrid vault for IOTA: Ed25519 + post-quantum, local. Testnet first — mainnet after audit.",
   "scripts": {
     "ui": "npm run ui --prefix iota-pq-vault/cli",
     "ui:start": "npm run ui:start --prefix iota-pq-vault/cli",

@@ -1,6 +1,8 @@
 # @lohegrimmig/saveiota-cli
 
-**Sav(e)IOTA** command-line tools (hybrid Ed25519 + SLH-DSA vault on IOTA testnet).  
+**Sav(e)IOTA — hybrid vault for IOTA: Ed25519 + post-quantum, local. Testnet first — mainnet after audit.**
+
+Command-line tools (hybrid Ed25519 + SLH-DSA vault).  
 Full product docs: [saveiota README](../../README.md) · [technical package README](../README.md).
 
 > Experimental, not audited. Testnet only.

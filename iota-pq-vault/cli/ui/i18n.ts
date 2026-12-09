@@ -6,12 +6,14 @@ type Dict = Record<string, string>;
 
 const en: Dict = {
   'doc.title': 'Sav(e)IOTA (local)',
-  'doc.description': 'Sav(e)IOTA — local hybrid PQ vault UI for IOTA testnet, no servers.',
+  'doc.description':
+    'Sav(e)IOTA — hybrid vault for IOTA: Ed25519 + post-quantum, local. Testnet first — mainnet after audit.',
   'banner.badge': 'Testnet PoC',
   'banner.html':
     '<strong>Not audited</strong> — research only. No mainnet. Runs only on <strong>127.0.0.1</strong>; keys never sent to third parties.',
   'hero.title': 'Sav(e)IOTA',
-  'hero.tagline': 'Hybrid post-quantum vault for IOTA — guided, local, no cloud.',
+  'hero.tagline':
+    'Sav(e)IOTA — hybrid vault for IOTA: Ed25519 + post-quantum, local. Testnet first — mainnet after audit.',
   'chip.hybrid': 'Ed25519 + SLH-DSA',
   'chip.local': 'Your PC only',
   'chip.profile': '.pqvault profile',
@@ -331,11 +333,13 @@ const en: Dict = {
 const de: Dict = {
   ...en,
   'doc.title': 'Sav(e)IOTA (lokal)',
-  'doc.description': 'Sav(e)IOTA — lokale Hybrid-PQ-Vault-Oberfläche für IOTA Testnet, keine Server.',
+  'doc.description':
+    'Sav(e)IOTA — Hybrid-Tresor für IOTA: Ed25519 + Post-Quantum, lokal. Zunächst Testnet — Mainnet nach Audit.',
   'hero.title': 'Sav(e)IOTA',
   'banner.html':
     '<strong>Nicht auditiert</strong> — nur Forschung. Kein Mainnet. Läuft ausschließlich auf <strong>127.0.0.1</strong>; keine Schlüssel an Dritte.',
-  'hero.tagline': 'Hybrid-Tresor mit Post-Quantum-Schutz — geführt, lokal, ohne Cloud.',
+  'hero.tagline':
+    'Sav(e)IOTA — Hybrid-Tresor für IOTA: Ed25519 + Post-Quantum, lokal. Zunächst Testnet — Mainnet nach Audit.',
   'chip.local': 'Nur Ihr PC',
   'chip.profile': '.pqvault-Profil',
   'steps.aria': 'Fortschritt',
@@ -624,12 +628,14 @@ const de: Dict = {
 const es: Dict = {
   ...en,
   'doc.title': 'Sav(e)IOTA (local)',
-  'doc.description': 'Sav(e)IOTA — interfaz local de bóveda híbrida PQ para IOTA testnet, sin servidores.',
+  'doc.description':
+    'Sav(e)IOTA — hybrid vault for IOTA: Ed25519 + post-quantum, local. Testnet first — mainnet after audit.',
   'hero.title': 'Sav(e)IOTA',
   'banner.badge': 'PoC Testnet',
   'banner.html':
     '<strong>No auditado</strong> — solo investigación. Sin mainnet. Solo en <strong>127.0.0.1</strong>; las claves no se envían a terceros.',
-  'hero.tagline': 'Bóveda híbrida con protección post-cuántica — guiada, local, sin nube.',
+  'hero.tagline':
+    'Sav(e)IOTA — hybrid vault for IOTA: Ed25519 + post-quantum, local. Testnet first — mainnet after audit.',
   'chip.local': 'Solo su PC',
   'chip.profile': 'Perfil .pqvault',
   'lang.label': 'Idioma',

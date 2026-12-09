@@ -4,7 +4,7 @@
 
 # Sav(e)IOTA
 
-**Local-first hybrid post-quantum custody for IOTA Rebased**
+**Hybrid vault for IOTA: Ed25519 + post-quantum, local. Testnet first — mainnet after audit.**
 
 <sub>Repository: <a href="https://github.com/lohegrimmig/saveiota">saveiota</a> · Core package: <code>iota-pq-vault</code></sub>
 
@@ -27,6 +27,8 @@
 > **IOTA TESTNET / RESEARCH ONLY. NO MAINNET FUNDS.**
 
 ### What is Sav(e)IOTA?
+
+**Sav(e)IOTA — hybrid vault for IOTA: Ed25519 + post-quantum, local. Testnet first — mainnet after audit.**
 
 **Sav(e)IOTA** is an open-source product line for **self-custodied cold storage on IOTA Rebased**: your assets live in an on-chain **PQ vault** you control, while keys and signing stay **on your computer** (`127.0.0.1`) — no hosted wallets, no telemetry, no cloud custody.
 
@@ -65,6 +67,14 @@ The **vault object ID** is not a bank IBAN — deposits use the `deposit` transa
 
 Details: [iota-pq-vault/README.md](./iota-pq-vault/README.md) · [SECURITY.md](./iota-pq-vault/SECURITY.md) · [docs/AUDIT_SCOPE.md](./iota-pq-vault/docs/AUDIT_SCOPE.md)
 
+### UI preview (no install)
+
+Local wizard — **screenshots** from the app ([full set](./iota-pq-vault/docs/screenshots/README.md)):
+
+| Keys | Network | Vault | Operate |
+|:---:|:---:|:---:|:---:|
+| ![Step 1 Keys](./iota-pq-vault/docs/screenshots/ui-overview-step-01-keys-en.png) | ![Step 2 Network](./iota-pq-vault/docs/screenshots/ui-step-02-network-en.png) | ![Step 3 Vault](./iota-pq-vault/docs/screenshots/ui-step-03-vault-en.png) | ![Step 4 Operate](./iota-pq-vault/docs/screenshots/ui-step-04-operate-en.png) |
+
 ### Quick start
 
 ```bash
@@ -101,6 +111,8 @@ saveiota/                  # Sav(e)IOTA monorepo (this repo)
 > **NUR IOTA TESTNET / FORSCHUNG. KEIN MAINNET-GELD.**
 
 ### Was ist Sav(e)IOTA?
+
+**Sav(e)IOTA — hybrid vault for IOTA: Ed25519 + post-quantum, local. Testnet first — mainnet after audit.**
 
 **Sav(e)IOTA** ist eine Open-Source-Produktlinie für **selbst verwahrte Cold Storage auf IOTA Rebased**: Vermögen liegt in einem On-Chain-**PQ-Tresor**, den nur Sie steuern; Schlüssel und Signaturen bleiben **lokal** auf Ihrem Rechner (`127.0.0.1`) — keine verwahrten Wallets, keine Telemetrie, keine Cloud.
 
@@ -139,6 +151,10 @@ Die **Vault-Objekt-ID** ist **keine** Überweisungsadresse — Einzahlung per `d
 
 Details: [iota-pq-vault/README.md](./iota-pq-vault/README.md) · [SECURITY.md](./iota-pq-vault/SECURITY.md) · [docs/AUDIT_SCOPE.md](./iota-pq-vault/docs/AUDIT_SCOPE.md)
 
+### UI-Vorschau (ohne Installation)
+
+Screenshots des lokalen Assistenten ([alle Bilder](./iota-pq-vault/docs/screenshots/README.md)) — siehe englischer Abschnitt oben.
+
 ### Schnellstart
 
 ```bash
@@ -176,6 +192,8 @@ saveiota/                  # Sav(e)IOTA-Monorepo
 
 ### ¿Qué es Sav(e)IOTA?
 
+**Sav(e)IOTA — hybrid vault for IOTA: Ed25519 + post-quantum, local. Testnet first — mainnet after audit.**
+
 **Sav(e)IOTA** es una línea de producto **open source** para **autocustodia en frío en IOTA Rebased**: los activos viven en una **bóveda PQ** on-chain que usted controla; las claves y firmas permanecen **en su equipo** (`127.0.0.1`) — sin custodia en la nube ni telemetría.
 
 El nombre expresa **guardar valor en IOTA** con criptografía pensada también para el riesgo **harvest-now, decrypt-later**. El primer módulo es **`iota-pq-vault`**: **Ed25519** + **SLH-DSA-SHA2-128s** (NIST FIPS 205). Las acciones sensibles requieren **ambas** firmas, payloads por dominio y un **nonce** creciente.
@@ -212,6 +230,10 @@ El nombre expresa **guardar valor en IOTA** con criptografía pensada también p
 El **ID del objeto bóveda** no es una dirección bancaria — el depósito usa `deposit` desde el monedero gas.
 
 Detalles: [iota-pq-vault/README.md](./iota-pq-vault/README.md) · [SECURITY.md](./iota-pq-vault/SECURITY.md) · [docs/AUDIT_SCOPE.md](./iota-pq-vault/docs/AUDIT_SCOPE.md)
+
+### Vista previa de la UI (sin instalar)
+
+Capturas del asistente local ([galería](./iota-pq-vault/docs/screenshots/README.md)) — ver tabla en la sección en inglés.
 
 ### Inicio rápido
 

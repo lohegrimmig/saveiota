@@ -1,6 +1,8 @@
 # Sav(e)IOTA PQ-Vault (`iota-pq-vault`)
 
-**Official on-chain and tooling package** for [Sav(e)IOTA](../README.md) — local-first hybrid post-quantum custody on **IOTA Rebased (testnet)**.
+**Sav(e)IOTA — hybrid vault for IOTA: Ed25519 + post-quantum, local. Testnet first — mainnet after audit.**
+
+Official on-chain and tooling package for [Sav(e)IOTA](../README.md).
 
 | | |
 |---|---|
@@ -57,6 +59,10 @@ SLH-DSA verification tests are gas-heavy; the helper passes `-i 500000000`.
 | `deposit` | Balance join only | No PQ verify |
 
 Exact gas depends on IOTA protocol config and compiler version; treat numbers as **order-of-magnitude** for testnet budgeting.
+
+## UI preview (screenshots)
+
+No local install needed to see the wizard layout — [docs/screenshots/](docs/screenshots/README.md) (English + Deutsch step 1, steps 2–4 EN).
 
 ## Lokale Oberfläche (ohne Terminal)
 
