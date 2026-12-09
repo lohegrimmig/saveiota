@@ -220,6 +220,7 @@ function showStep(n: number) {
   void refreshGasAddressDisplay();
   if (n === 4 && !validatorsLoaded) void loadValidatorList({ auto: true });
   if (n === 3 || n === 4) syncVaultIdDisplays();
+  if (n === 1 || n === 4) syncProfileUnlockUi();
 }
 
 function parseIotaToNanos(raw: string): bigint {
@@ -280,14 +281,61 @@ function mnemonicValue(): string {
   return m;
 }
 
-function hybridKeys() {
+async function readProfileBlobFromUi(): Promise<Uint8Array | null> {
+  const fileInput = $('profile-file') as HTMLInputElement;
+  if (fileInput.files?.length) {
+    const blob = new Uint8Array(await fileInput.files[0].arrayBuffer());
+    loadedProfileBlob = blob;
+    return blob;
+  }
+  return loadedProfileBlob;
+}
+
+function profileUnlockPassphrase(): string {
+  return (
+    ($('profile-pass-unlock') as HTMLInputElement | null)?.value?.trim() ||
+    $('profile-pass').value.trim() ||
+    ''
+  );
+}
+
+async function tryUnlockProfileFromForm(): Promise<boolean> {
+  if (sessionKeys) return true;
+  if (vaultKeyMode() !== 'profile') return false;
+  const pass = profileUnlockPassphrase();
+  if (!pass) return false;
+  const blob = await readProfileBlobFromUi();
+  if (!blob) return false;
+  try {
+    sessionKeys = decryptVaultProfile(blob, pass);
+    setKeyReadyHint(sessionKeys);
+    persistSession();
+    syncProfileUnlockUi();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function syncProfileUnlockUi() {
+  const locked =
+    vaultKeyMode() === 'profile' && !sessionKeys;
+  $('warn-profile-locked').classList.toggle('hidden', !locked);
+  syncStatusBoard();
+}
+
+async function ensureHybridKeys() {
   const mode = vaultKeyMode();
   if (mode === 'cli') {
     throw new Error(t('errors.vaultSignCli'));
   }
   if (mode === 'profile') {
     if (!sessionKeys) {
-      throw new Error(t('errors.profileLocked'));
+      await tryUnlockProfileFromForm();
+    }
+    if (!sessionKeys) {
+      syncProfileUnlockUi();
+      throw new Error(t('errors.profileLockedStep'));
     }
     return sessionKeys;
   }
@@ -454,6 +502,7 @@ function restoreSession() {
     if (d.profileBlob && d.vaultKeyMode === 'profile') {
       $('key-hint').textContent = t('hint.profileSession');
     }
+    syncProfileUnlockUi();
   } catch {
     /* ignore */
   }
@@ -487,8 +536,9 @@ document.querySelectorAll('.btn-next-step, .btn-prev-step').forEach((btn) => {
 document.querySelectorAll('input[name="vault-key-mode"]').forEach((r) => {
   r.addEventListener('change', () => {
     sessionKeys = null;
+    $('key-hint').textContent = '';
     syncVaultKeyPanels();
-    syncStatusBoard();
+    syncProfileUnlockUi();
     persistSession();
     if (vaultKeyMode() === 'expert') {
       log(t('log.expertWarn'));
@@ -509,6 +559,7 @@ $('btn-create-profile').addEventListener('click', () => {
     $('profile-pass').value = '';
     $('profile-pass2').value = '';
     persistSession();
+    syncProfileUnlockUi();
     log(t('log.profileCreated'));
   } catch (e) {
     log(`${t('log.profilePrefix')} ${(e as Error).message}`);
@@ -533,9 +584,18 @@ $('btn-unlock-profile').addEventListener('click', async () => {
     $('profile-pass-unlock').value = '';
     persistSession();
     log(t('log.unlocked'));
+    syncProfileUnlockUi();
   } catch (e) {
     log(`${t('log.unlockPrefix')} ${(e as Error).message}`);
+    syncProfileUnlockUi();
   }
+});
+
+$('profile-file').addEventListener('change', () => {
+  sessionKeys = null;
+  $('key-hint').textContent = '';
+  syncProfileUnlockUi();
+  persistSession();
 });
 
 $('btn-gen-mnemonic').addEventListener('click', () => {
@@ -625,7 +685,7 @@ $('btn-create-vault').addEventListener('click', async () => {
   const btn = $('btn-create-vault');
   btn.disabled = true;
   try {
-    const hybrid = hybridKeys();
+    const hybrid = await ensureHybridKeys();
     const packageId = assertPackageId($('package-id').value.trim());
     const tx = new Transaction();
     tx.moveCall({
@@ -690,7 +750,7 @@ $('btn-withdraw').addEventListener('click', async () => {
   const btn = $('btn-withdraw');
   btn.disabled = true;
   try {
-    const keys = hybridKeys();
+    const keys = await ensureHybridKeys();
     const vaultId = assertObjectId($('vault-id').value.trim(), t('label.vaultId'));
     const packageId = assertPackageId($('package-id').value.trim());
     const recipient = assertIotaAddress($('withdraw-recipient').value, t('label.recipient'));
@@ -725,7 +785,7 @@ $('btn-stake').addEventListener('click', async () => {
   const btn = $('btn-stake');
   btn.disabled = true;
   try {
-    const keys = hybridKeys();
+    const keys = await ensureHybridKeys();
     const vaultId = assertObjectId($('vault-id').value.trim(), t('label.vaultId'));
     const packageId = assertPackageId($('package-id').value.trim());
     const validator = assertIotaAddress($('validator-address').value, t('label.validator'));
@@ -761,7 +821,7 @@ $('btn-unstake').addEventListener('click', async () => {
   const btn = $('btn-unstake');
   btn.disabled = true;
   try {
-    const keys = hybridKeys();
+    const keys = await ensureHybridKeys();
     const vaultId = assertObjectId($('vault-id').value.trim(), t('label.vaultId'));
     const packageId = assertPackageId($('package-id').value.trim());
     const stakedId = assertObjectId($('staked-iota-id').value.trim(), t('label.stakedIota'));
@@ -812,12 +872,14 @@ $('btn-clear-session').addEventListener('click', () => {
   setGasAddressDisplay(null);
   $('key-hint').textContent = '';
   syncStatusBoard();
+  syncProfileUnlockUi();
   log(t('log.sessionCleared'));
 });
 
 onLocaleChange(() => {
   syncStatusBoard();
   syncValidatorPlaceholder();
+  syncProfileUnlockUi();
 });
 
 $('package-id').value = DEFAULT_PACKAGE;
@@ -831,4 +893,5 @@ syncGasWarnings();
 syncStatusBoard();
 syncValidatorPlaceholder();
 syncVaultIdDisplays();
+syncProfileUnlockUi();
 log(t('log.ready'));

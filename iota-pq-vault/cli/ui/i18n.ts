@@ -219,6 +219,10 @@ const en: Dict = {
   'errors.mnemonicInvalid': 'Invalid mnemonic.',
   'errors.vaultSignCli': 'Vault signing only in CLI — step 1: profile or expert mode.',
   'errors.profileLocked': 'Profile not unlocked — load file and “Unlock profile”.',
+  'errors.profileLockedStep':
+    'Vault signing needs an unlocked profile. In step 1 choose your .pqvault, enter the passphrase, and click “Unlock profile”. (Reloading the page clears keys from memory.)',
+  'warn.profileLockedStep4.html':
+    '<strong>Profile not unlocked in this tab</strong> Stake, withdraw, and unstake need hybrid signatures from step 1: select <code>.pqvault</code>, passphrase, then <strong>Unlock profile</strong>. A saved vault ID alone is not enough.',
   'errors.passMismatch': 'Passphrases do not match.',
   'errors.passRequired': 'Enter passphrase.',
   'errors.noProfileFile': 'No profile file — create or choose file.',
@@ -486,6 +490,10 @@ const de: Dict = {
   'errors.mnemonicInvalid': 'Ungültige Mnemonic.',
   'errors.vaultSignCli': 'Vault-Signatur nur in der CLI — Schritt 1: Profil oder Expertenmodus wählen.',
   'errors.profileLocked': 'Profil noch nicht entsperrt — Datei laden und „Profil entsperren“.',
+  'errors.profileLockedStep':
+    'Tresor-Signatur braucht ein entsperrtes Profil. In Schritt 1: <code>.pqvault</code> wählen, Passphrase, dann <strong>Profil entsperren</strong>. (Seite neu laden löscht Schlüssel aus dem Speicher.)',
+  'warn.profileLockedStep4.html':
+    '<strong>Profil in diesem Tab nicht entsperrt</strong> Stake, Auszahlung und Unstake brauchen Hybrid-Signaturen aus Schritt 1: <code>.pqvault</code>, Passphrase, dann <strong>Profil entsperren</strong>. Nur die Vault-ID reicht nicht.',
   'errors.passMismatch': 'Passphrasen stimmen nicht überein.',
   'errors.passRequired': 'Passphrase eingeben.',
   'errors.noProfileFile': 'Keine Profil-Datei — erst anlegen oder Datei wählen.',
@@ -749,6 +757,10 @@ const es: Dict = {
   'errors.mnemonicInvalid': 'Mnemónico inválido.',
   'errors.vaultSignCli': 'Firma de bóveda solo en CLI — paso 1: perfil o modo experto.',
   'errors.profileLocked': 'Perfil no desbloqueado — cargue archivo y “Desbloquear perfil”.',
+  'errors.profileLockedStep':
+    'Firmar en la bóveda requiere perfil desbloqueado. Paso 1: elija <code>.pqvault</code>, contraseña, luego <strong>Desbloquear perfil</strong>. (Recargar la página borra las claves de memoria.)',
+  'warn.profileLockedStep4.html':
+    '<strong>Perfil no desbloqueado en esta pestaña</strong> Stake, retiro y unstake requieren firmas del paso 1: <code>.pqvault</code>, contraseña, <strong>Desbloquear perfil</strong>. Solo el ID de bóveda no basta.',
   'errors.passMismatch': 'Las frases de paso no coinciden.',
   'errors.passRequired': 'Introduzca frase de paso.',
   'errors.noProfileFile': 'Sin archivo de perfil — cree o elija archivo.',
