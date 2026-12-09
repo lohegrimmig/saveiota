@@ -41,63 +41,85 @@ npm run benchmark:withdraw-gas
 - Compare dry-run vs executed `computationCost`; they should be close for the same bytecode.
 ---
 
-# Hash gas benchmark: `sha2_256` vs `blake2b256`
+# Hash gas benchmark: `sha2_256` vs `blake2b256` and bytecode overhead
 
-Answers the question of whether switching the SLH-DSA tweakable hash from SHA-256 to IOTA's native BLAKE2b-256 would make a hybrid withdraw significantly cheaper.
+Two questions:
+
+1. Would switching the SLH-DSA tweakable hash from SHA-256 to IOTA's native BLAKE2b-256 make a hybrid withdraw significantly cheaper? (Round 1: **no, ~1 %**.)
+2. How much of the verify cost is Move bytecode around the hash, and how much do FIPS 205-compliant optimizations save? (Round 2.)
 
 Package: [`move/hash_bench`](../move/hash_bench), a **standalone** package that is not part of the audited `iota_pq_vault`.
 
+Every `thash_*` function replays the hot loop of `slh_dsa_sha2_128s::chain`. It runs `chains` chains of 15 steps. Each step builds a 102-byte input `prefix ‖ adrs ‖ tmp`, hashes it and truncates the result to 16 bytes. `chains = 140` gives 2,100 thash calls, about one SLH-DSA-SHA2-128s verify.
+
 | Function | What it measures |
 |----------|------------------|
-| `thash_sha2(n)` | Replays the verifier hot loop (`slh_dsa_sha2_128s::chain`): 102-byte input `prefix ‖ adrs ‖ tmp`, truncate to 16 bytes |
-| `thash_blake2b(n)` | Same loop, hash swapped for `iota::hash::blake2b256` |
-| `thash_baseline(n)` | Same loop **without** hashing: buffer-building overhead only |
-| `raw_sha2 / raw_blake2b / raw_baseline(n, len)` | Plain hashing of a `len`-byte input (32 / 102 / 224 / 624 B) |
+| `thash_baseline` | Same loop, hash replaced by a 32-byte constant: bytecode overhead only |
+| `thash_sha2` | Current verifier pattern |
+| `thash_sha2_unrolled` | + truncation as 16 straight-line `pop_back` (no loop counter) |
+| `thash_sha2_opt` | + `prefix ‖ adrs` built once per chain; per step only ADRS byte 21 written |
+| `thash_blake2b` / `thash_blake2b_opt` | Current / optimized pattern with BLAKE2b-256 |
+| `raw_sha2 / raw_blake2b / raw_baseline(n, len)` | Plain hashing of a `len`-byte input |
 
-`n = 2099` corresponds to the number of `thash` calls in one SLH-DSA-SHA2-128s verify.
+A unit test (`optimized_variants_match_reference`) checks that all SHA-256 variants return byte-identical results.
 
 ## Run
 
 ```bash
 cd cli
-npm run hash-bench:test       # local: known-answer tests + `--statistics` gas table
-npm run hash-bench:publish    # testnet publish (~0.0x IOTA), prints IOTA_HASH_BENCH_PACKAGE_ID
+npm run hash-bench:test       # local: known-answer + equality tests, `--statistics` gas table
+npm run hash-bench:publish    # testnet publish, prints IOTA_HASH_BENCH_PACKAGE_ID
 IOTA_HASH_BENCH_PACKAGE_ID=0x… npm run benchmark:hash-gas
 ```
 
-`benchmark:hash-gas` uses **devInspect**: it needs no signature or keys and spends no gas. Options: `BENCH_ITERS`, `BENCH_RAW_ITERS`, `BENCH_RAW_LENS`, `IOTA_RPC_URL`.
+`benchmark:hash-gas` uses **devInspect**: no keys, no gas spent. Options: `BENCH_CHAINS`, `BENCH_SCALING`, `BENCH_RAW_ITERS`, `BENCH_RAW_LENS`, `IOTA_RPC_URL`.
 
-## How to read the result
+Local `--statistics` "Gas Used" equals devInspect `computationCost` / reference gas price (1000). Both reflect the same metering.
 
-- `sha2 − blake2b` estimates the savings **per verify** from switching hashes.
-- `thash_X − baseline` is the share of the native hash itself. If `baseline` dominates, the cost lies in vector/buffer handling in Move, and switching the hash barely helps.
-- Computation gas is charged in buckets. If values look identical, raise the iteration count.
-- **Caveat:** BLAKE2b would no longer be FIPS 205 (only SHA2/SHAKE are standardized). Cross-verification against `@noble/post-quantum` and the "NIST-compliant" claim would be lost.
-
-## Results
+## Round 1 results (2026-12-09)
 
 | Field | Value |
 |-------|-------|
-| Date (UTC) | 2026-12-09 |
 | RPC | `https://api.testnet.iota.cafe` |
 | Protocol version | **42** |
 | `iota` CLI version | `iota 1.38.1-rc-a02c80c2f8c2` |
 | Package ID | `0x4c195dc1253fef33cf4367900c361f0c310787e40c86c0f364d9348c8476e385` |
 | Publish tx digest | `5QkKnFS62iYY9gPfLBbHpUWh6vBq914pQGfiKe7w1ZFy` |
-| thash baseline × 2099 (`computationCost`) | `2662000000` |
+| thash baseline × 2099 (`computationCost`) | `2662000000` — **invalid, see note** |
 | thash sha2_256 × 2099 (`computationCost`) | `1874000000` |
 | thash blake2b256 × 2099 (`computationCost`) | `1848000000` |
 | Savings per verify (sha2 − blake2b) | `26000000` (~1.0 % of measured withdraw `computationCost` 2576000000) |
 
-Values from `npm run benchmark:hash-gas` (devInspect). Gas is bucketed; `thash` rows above are not directly comparable to local `--statistics` unit-test gas (see table below).
-
-### Local `iota move test --statistics` (one `thash` iteration)
+Local `iota move test --statistics` (gas units; × 1000 = devInspect nanos):
 
 | Test | Gas used |
 |------|----------|
-| `bench_thash_baseline_one_verify` | 2661732 |
-| `bench_thash_sha2_one_verify` | 1873706 |
-| `bench_thash_blake2b_one_verify` | 1847931 |
-| `bench_raw_baseline_624b` | 178 |
-| `bench_raw_blake2b_624b` | 314 |
-| `bench_raw_sha2_624b` | 315 |
+| `bench_thash_baseline_one_verify` (2099 steps) | 2661732 |
+| `bench_thash_sha2_one_verify` (2099 steps) | 1873706 |
+| `bench_thash_blake2b_one_verify` (2099 steps) | 1847931 |
+| `bench_raw_baseline_624b` (100 iterations) | 178 |
+| `bench_raw_blake2b_624b` (100 iterations) | 314 |
+| `bench_raw_sha2_624b` (100 iterations) | 315 |
+
+**Note on the round 1 baseline:** It was more expensive than the hashing variants. That was **not** gas bucketing: local unit-test gas shows the same ordering. The round 1 baseline removed 70 bytes per step with individual `pop_back` calls in a loop. Those ~147,000 extra instructions cost more than 2,099 native SHA-256 calls. Round 2 replaces it with a constant digest.
+
+Round 1 still shows the main points:
+
+- BLAKE2b instead of SHA-256 saves **~1.4 %** of the loop and **~1 %** of a withdraw. That is not worth giving up FIPS 205 compliance.
+- Native hashing is cheap: 100 SHA-256 calls over 624 B cost ~137 gas units locally. The cost of the verifier is dominated by **Move bytecode** (loops, `pop_back`, `borrow_mut`, vector copies).
+- The thash loop costs ~893 units per step, while a raw hash step costs ~3. That gap is far larger than the instruction count difference, which suggests that per-instruction pricing rises with the number of instructions executed in a transaction. The round 2 scaling series checks this.
+
+## Round 2 results
+
+| Field | Value |
+|-------|-------|
+| Date (UTC) | _tbd_ |
+| Protocol version | _tbd_ |
+| Package ID | _tbd_ |
+| thash_baseline × 2100 | _tbd_ |
+| thash_sha2 × 2100 | _tbd_ |
+| thash_sha2_unrolled × 2100 | _tbd_ |
+| thash_sha2_opt × 2100 | _tbd_ |
+| thash_blake2b × 2100 | _tbd_ |
+| thash_blake2b_opt × 2100 | _tbd_ |
+| Scaling (cost per hash at 150 / 525 / 1050 / 2100 / 4200 hashes) | _tbd_ |

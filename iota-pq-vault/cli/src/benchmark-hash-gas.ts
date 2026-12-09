@@ -1,21 +1,27 @@
 #!/usr/bin/env node
 /**
- * Gas benchmark: SHA-256 vs BLAKE2b-256 inside Move on IOTA Rebased.
+ * Gas benchmark for the SLH-DSA thash hot loop in Move on IOTA Rebased.
  *
  * Calls the standalone `hash_bench` package via devInspect (read-only, no signing,
  * no gas spent) and reports computationCost per variant:
  *
- *   thash_*   — the SLH-DSA verifier hot loop (102-byte input, truncate to 16),
- *               default 2,099 iterations ≈ one SLH-DSA-SHA2-128s verify
- *   raw_*     — plain hashing of a fixed-size input (scaling with length)
- *   *_baseline — same loop without the hash → isolates the native hash cost
+ *   thash_baseline       loop without hash → isolates the native hash cost
+ *   thash_sha2           current verifier pattern
+ *   thash_sha2_unrolled  + unrolled truncation
+ *   thash_sha2_opt       + prefix‖adrs once per chain, 1-byte address write
+ *   thash_blake2b(_opt)  same with BLAKE2b-256
+ *   scaling              thash_sha2 at several sizes → is cost per hash constant?
+ *   raw_*                plain hashing of a fixed-size input
+ *
+ * `chains` × 15 steps; default 140 chains = 2,100 thash ≈ one SLH-DSA-128s verify.
  *
  * Env:
  *   IOTA_HASH_BENCH_PACKAGE_ID  (required; from `npm run hash-bench:publish`)
  *   IOTA_RPC_URL                (optional; default: active iota client env / testnet)
  *   BENCH_SENDER                (optional; any address, devInspect does not sign)
- *   BENCH_ITERS                 (optional; default 2099)
- *   BENCH_RAW_ITERS             (optional; default 200)
+ *   BENCH_CHAINS                (optional; default 140)
+ *   BENCH_SCALING               (optional; default "10,35,70,140,280")
+ *   BENCH_RAW_ITERS             (optional; default 5000)
  *   BENCH_RAW_LENS              (optional; default "32,102,224,624")
  *   WITHDRAW_COMPUTATION_COST   (optional; reference, default 2576000000 from GAS_BENCHMARK.md)
  */
@@ -83,10 +89,12 @@ const pct = (a: bigint, b: bigint) => (b === 0n ? 'n/a' : `${((Number(a) / Numbe
 async function main() {
   const packageId = requireEnv('IOTA_HASH_BENCH_PACKAGE_ID');
   const sender = process.env.BENCH_SENDER ?? `0x${'0'.repeat(63)}1`;
-  const iters = BigInt(process.env.BENCH_ITERS ?? '2099');
-  const rawIters = BigInt(process.env.BENCH_RAW_ITERS ?? '200');
+  const chains = BigInt(process.env.BENCH_CHAINS ?? '140');
+  const scaling = (process.env.BENCH_SCALING ?? '10,35,70,140,280').split(',').map((s) => BigInt(s.trim()));
+  const rawIters = BigInt(process.env.BENCH_RAW_ITERS ?? '5000');
   const rawLens = (process.env.BENCH_RAW_LENS ?? '32,102,224,624').split(',').map((s) => BigInt(s.trim()));
   const withdrawCost = BigInt(process.env.WITHDRAW_COMPUTATION_COST ?? '2576000000');
+  const STEPS = 15n;
 
   const rpcUrl = iotaClientUrl();
   const client = new IotaClient({ url: rpcUrl });
@@ -96,52 +104,85 @@ async function main() {
     client.getReferenceGasPrice(),
   ]);
 
-  // Fixed per-tx overhead (call with 0 iterations) so it can be subtracted.
+  const tryInspect = async (fn: string, args: bigint[]) => {
+    try {
+      return await inspect(client, sender, packageId, fn, args);
+    } catch (e) {
+      console.error(`  ! ${(e as Error).message}`);
+      return undefined;
+    }
+  };
+
   const empty = await inspect(client, sender, packageId, 'thash_baseline', [0n]);
-
-  const thash: Record<string, { gas: Gas; digest: string }> = {};
-  for (const v of ['thash_baseline', 'thash_sha2', 'thash_blake2b']) {
-    thash[v] = await inspect(client, sender, packageId, v, [iters]);
-  }
-
-  const raw: Array<{ len: bigint; base: bigint; sha2: bigint; blake2b: bigint }> = [];
-  for (const len of rawLens) {
-    const [b, s, k] = [
-      await inspect(client, sender, packageId, 'raw_baseline', [rawIters, len]),
-      await inspect(client, sender, packageId, 'raw_sha2', [rawIters, len]),
-      await inspect(client, sender, packageId, 'raw_blake2b', [rawIters, len]),
-    ];
-    raw.push({ len, base: b.gas.computationCost, sha2: s.gas.computationCost, blake2b: k.gas.computationCost });
-  }
-
-  const c = (v: string) => thash[v].gas.computationCost;
   const fixed = empty.gas.computationCost;
+
+  const variants = [
+    'thash_baseline',
+    'thash_sha2',
+    'thash_sha2_unrolled',
+    'thash_sha2_opt',
+    'thash_blake2b',
+    'thash_blake2b_opt',
+  ] as const;
+  const thash: Record<string, { gas: Gas; digest: string }> = {};
+  for (const v of variants) thash[v] = await inspect(client, sender, packageId, v, [chains]);
+  const c = (v: string) => thash[v].gas.computationCost;
+
+  const scale: Array<{ chains: bigint; cost?: bigint }> = [];
+  for (const n of scaling) {
+    const r = await tryInspect('thash_sha2', [n]);
+    scale.push({ chains: n, cost: r?.gas.computationCost });
+  }
+
+  const raw: Array<{ len: bigint; base?: bigint; sha2?: bigint; blake2b?: bigint }> = [];
+  for (const len of rawLens) {
+    raw.push({
+      len,
+      base: (await tryInspect('raw_baseline', [rawIters, len]))?.gas.computationCost,
+      sha2: (await tryInspect('raw_sha2', [rawIters, len]))?.gas.computationCost,
+      blake2b: (await tryInspect('raw_blake2b', [rawIters, len]))?.gas.computationCost,
+    });
+  }
+
   const sha2 = c('thash_sha2');
-  const blake = c('thash_blake2b');
   const base = c('thash_baseline');
-  const savings = sha2 - blake;
+  const hashes = chains * STEPS;
+  const o = (v?: bigint) => (v === undefined ? 'error' : fmt(v));
 
   console.log(`\nRPC ${rpcUrl} · chain ${chain} · protocol ${protocol.protocolVersion} · RGP ${refGasPrice}`);
   console.log(`package ${packageId}\n`);
-  console.log(`thash loop × ${iters} (≈ one SLH-DSA-128s verify) — computationCost in nanos`);
-  console.log(`  empty call (fixed overhead)   ${fmt(fixed)}`);
-  console.log(`  baseline (no hash)            ${fmt(base)}`);
-  console.log(`  sha2_256                      ${fmt(sha2)}   hash share ${fmt(sha2 - base)}`);
-  console.log(`  blake2b256                    ${fmt(blake)}   hash share ${fmt(blake - base)}`);
-  console.log(`  sha2 − blake2b                ${fmt(savings)}   (${pct(savings, sha2)} of the sha2 loop)`);
-  console.log(`  sha2 loop vs. measured withdraw (${fmt(withdrawCost)}): ${pct(sha2 - fixed, withdrawCost)}`);
-  console.log(`  est. withdraw with blake2b: ${fmt(withdrawCost - savings)}  (${pct(savings, withdrawCost)} saved)\n`);
+  console.log(`thash × ${hashes} (${chains} chains × ${STEPS}) — computationCost in nanos`);
+  console.log(`  empty call (fixed overhead)  ${fmt(fixed)}`);
+  console.log('  variant                computationCost     vs sha2       est. withdraw');
+  for (const v of variants) {
+    const cost = c(v);
+    const delta = cost - sha2;
+    const sign = delta > 0n ? '+' : '';
+    const est = v === 'thash_baseline' ? '' : fmt(withdrawCost + delta);
+    console.log(
+      `  ${v.padEnd(21)}  ${fmt(cost).padEnd(18)}  ${(sign + pct(delta, sha2)).padEnd(12)}  ${est}`,
+    );
+  }
+  console.log(`  native SHA-256 share  (sha2 − baseline):   ${fmt(sha2 - base)}  (${pct(sha2 - base, sha2)})`);
+  console.log(`  bytecode share        (baseline):          ${fmt(base)}  (${pct(base, sha2)})`);
+  console.log(`  sha2 loop vs. measured withdraw (${fmt(withdrawCost)}): ${pct(sha2 - fixed, withdrawCost)}\n`);
+
+  console.log('scaling: thash_sha2 — is the cost per hash constant?');
+  console.log('  hashes   computationCost     per hash');
+  for (const r of scale) {
+    const h = r.chains * STEPS;
+    console.log(`  ${h.toString().padEnd(7)}  ${o(r.cost).padEnd(18)}  ${r.cost === undefined ? '' : fmt(r.cost / h)}`);
+  }
+  console.log('');
 
   console.log(`raw hash × ${rawIters} — computationCost in nanos`);
-  console.log('  len B   baseline        sha2_256        blake2b256      sha2−base       blake−base');
+  console.log('  len B   baseline        sha2_256        blake2b256');
   for (const r of raw) {
-    console.log(
-      `  ${r.len.toString().padEnd(6)}  ${fmt(r.base).padEnd(14)}  ${fmt(r.sha2).padEnd(14)}  ${fmt(r.blake2b).padEnd(14)}  ${fmt(r.sha2 - r.base).padEnd(14)}  ${fmt(r.blake2b - r.base)}`,
-    );
+    console.log(`  ${r.len.toString().padEnd(6)}  ${o(r.base).padEnd(14)}  ${o(r.sha2).padEnd(14)}  ${o(r.blake2b)}`);
   }
   console.log(
     '\nNote: computation gas is charged in buckets; differences smaller than one bucket ' +
-      'can show as 0. Raise BENCH_ITERS / BENCH_RAW_ITERS if values look identical.\n',
+      'can show as 0.\n',
   );
 
   const report = {
@@ -151,24 +192,29 @@ async function main() {
     protocolVersion: String(protocol.protocolVersion ?? ''),
     referenceGasPrice: String(refGasPrice),
     packageId,
-    thashIterations: iters.toString(),
+    chains: chains.toString(),
+    thashCalls: hashes.toString(),
     computationCost: {
       emptyCall: fixed.toString(),
-      thashBaseline: base.toString(),
-      thashSha2: sha2.toString(),
-      thashBlake2b: blake.toString(),
-      sha2MinusBlake2b: savings.toString(),
+      ...Object.fromEntries(variants.map((v) => [v, c(v).toString()])),
     },
-    finalDigests: Object.fromEntries(Object.entries(thash).map(([k, v]) => [k, v.digest])),
+    digestsMatch: thash.thash_sha2.digest === thash.thash_sha2_unrolled.digest &&
+      thash.thash_sha2.digest === thash.thash_sha2_opt.digest &&
+      thash.thash_blake2b.digest === thash.thash_blake2b_opt.digest,
+    scaling: scale.map((r) => ({ hashes: (r.chains * STEPS).toString(), computationCost: r.cost?.toString() })),
     raw: raw.map((r) => ({
       len: r.len.toString(),
       iterations: rawIters.toString(),
-      baseline: r.base.toString(),
-      sha2: r.sha2.toString(),
-      blake2b: r.blake2b.toString(),
+      baseline: r.base?.toString(),
+      sha2: r.sha2?.toString(),
+      blake2b: r.blake2b?.toString(),
     })),
   };
   console.log(JSON.stringify(report, null, 2));
+  if (!report.digestsMatch) {
+    console.error('ERROR: optimized variants returned different digests than the reference.');
+    process.exit(1);
+  }
 }
 
 main().catch((e) => {
