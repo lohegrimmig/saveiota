@@ -14,8 +14,7 @@
 ///   thash_baseline       loop without hashing (fake 32-byte digest constant)
 ///   thash_sha2           current verifier pattern
 ///   thash_sha2_unrolled  + truncation as 16 straight-line pops (no loop counter)
-///   thash_sha2_opt       + prefix‖adrs built once per chain, only ADRS byte 21
-///                          written per step (valid: hash index < 16 in WOTS chains)
+///   thash_sha2_opt       + prefix‖adrs built once per chain; `tree_index` synced per step
 ///   thash_blake2b        current pattern, BLAKE2b-256
 ///   thash_blake2b_opt    optimized pattern, BLAKE2b-256
 ///
@@ -30,8 +29,8 @@ const PREFIX_LEN: u64 = 64; // pk_seed(16) || toByte(0, 48)
 const ADRS_LEN: u64 = 22;   // compressed ADRS (SHA2 variants)
 const N: u64 = 16;          // SLH-DSA-128 security parameter
 const STEPS: u64 = 15;      // w - 1: max WOTS+ chain length
-/// Offset of ADRS byte 21 (low byte of hash address) inside prefix ‖ adrs.
-const HASH_ADDR_LOW: u64 = 64 + 21;
+/// `tree_index` field (4-byte BE u32) starts at byte 18 inside `adrs_c`.
+const TREE_INDEX_OFF: u64 = 18;
 
 /// `chains` argument that mirrors one SLH-DSA-SHA2-128s verify (140 × 15 = 2,100).
 const CHAINS_PER_VERIFY: u64 = 140;
@@ -191,8 +190,9 @@ public fun thash_sha2_opt(chains: u64): vector<u8> {
         pa.append(adrs);
         let mut j: u64 = 0;
         while (j < STEPS) {
+            write_u32_be(&mut adrs, TREE_INDEX_OFF, (j as u32));
             let mut buf = pa;
-            *buf.borrow_mut(HASH_ADDR_LOW) = (j as u8);
+            write_u32_be(&mut buf, PREFIX_LEN + TREE_INDEX_OFF, (j as u32));
             buf.append(tmp);
             let mut h = std_hash::sha2_256(buf);
             truncate_unrolled(&mut h);
@@ -216,8 +216,9 @@ public fun thash_blake2b_opt(chains: u64): vector<u8> {
         pa.append(adrs);
         let mut j: u64 = 0;
         while (j < STEPS) {
+            write_u32_be(&mut adrs, TREE_INDEX_OFF, (j as u32));
             let mut buf = pa;
-            *buf.borrow_mut(HASH_ADDR_LOW) = (j as u8);
+            write_u32_be(&mut buf, PREFIX_LEN + TREE_INDEX_OFF, (j as u32));
             buf.append(tmp);
             let mut h = iota_hash::blake2b256(&buf);
             truncate_unrolled(&mut h);

@@ -113,13 +113,28 @@ Round 1 still shows the main points:
 
 | Field | Value |
 |-------|-------|
-| Date (UTC) | _tbd_ |
-| Protocol version | _tbd_ |
-| Package ID | _tbd_ |
-| thash_baseline × 2100 | _tbd_ |
-| thash_sha2 × 2100 | _tbd_ |
-| thash_sha2_unrolled × 2100 | _tbd_ |
-| thash_sha2_opt × 2100 | _tbd_ |
-| thash_blake2b × 2100 | _tbd_ |
-| thash_blake2b_opt × 2100 | _tbd_ |
-| Scaling (cost per hash at 150 / 525 / 1050 / 2100 / 4200 hashes) | _tbd_ |
+| Date (UTC) | 2026-12-09 |
+| Protocol version | 42 |
+| Package ID | `0xa77f06f57c30217e325be5288834a1c1f66c8450277368a7b5599955c2aaaee7` |
+| Publish tx digest | `2G3yPRDjXqcaHVTSvn6YrrJu3jpNrAk2esi579AWQ3K3` |
+| thash_baseline × 2100 (`computationCost`) | `1844000000` |
+| thash_sha2 × 2100 (`computationCost`) | `1880000000` |
+| thash_sha2_unrolled × 2100 (`computationCost`) | `1676000000` |
+| thash_sha2_opt × 2100 (`computationCost`) | `923000000` |
+| thash_blake2b × 2100 (`computationCost`) | `1854000000` |
+| thash_blake2b_opt × 2100 (`computationCost`) | `897000000` |
+| Scaling (cost per hash at 150 / 525 / 1050 / 2100 / 4200 hashes) | `193333` / `720000` / `834285` / `895238` / `925714` |
+
+### Local `iota move test --statistics` (140 chains × 15 steps)
+
+| Test | Gas used |
+|------|----------|
+| `bench_thash_baseline_one_verify` | 1843139 |
+| `bench_thash_sha2_one_verify` | 1879349 |
+| `bench_thash_sha2_unrolled_one_verify` | 1675515 |
+| `bench_thash_sha2_opt_one_verify` | 922574 |
+| `bench_thash_blake2b_one_verify` | 1853561 |
+| `bench_thash_blake2b_opt_one_verify` | 896787 |
+| `bench_raw_baseline_624b` (100 iterations) | 178 |
+| `bench_raw_blake2b_624b` (100 iterations) | 314 |
+| `bench_raw_sha2_624b` (100 iterations) | 315 |
