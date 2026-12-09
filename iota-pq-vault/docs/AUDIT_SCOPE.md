@@ -81,4 +81,12 @@ Nicht-verwahrter On-Chain-Tresor: **Hybrid-Autorisierung** (Ed25519 + SLH-DSA-SH
 
 ### Review-Baseline
 
-Tag the commit under review (e.g. `audit-baseline-YYYY-MM-DD`) and record: **package ID**, **example vault ID** (if any), **IOTA CLI version**, **`@iota/iota-sdk` version** from lockfile.
+| Field | Value (2025-12-09) |
+|--------|---------------------|
+| Git tag | `audit-baseline-2025-12-09` → commit `55f960b` |
+| Meaning | **Code freeze for external review** — not evidence of a completed audit |
+| Testnet package (V2) | `0x0114ab53c95bc8b147b6fe5f756e85ff20febf08c47a92bd2616554c05017279` |
+| Example vault (V2) | `0xabc10ba89c930a8f008b771e6e8ee4b4c3c890e600766450508181b061b8fbbe` |
+| IOTA CLI | `iota 1.38.1-rc` (testnet publish line) |
+| `@iota/iota-sdk` | `1.17.0` (`cli/package-lock.json`) |
+| Post–epoch 752 regression | Pending until RPC `protocolVersion` ≥ 42 — `docs/EPOCH752_REGRESSION.md` §1b |

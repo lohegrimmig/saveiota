@@ -42,6 +42,34 @@ npm run typecheck
 
 **If `move:test` fails with `protocol_config` / framework errors:** align CLI with `move/Move.toml` (`rev = "testnet"`) or use `npm run move:test` (implicit framework via `move-test.mjs`) per README.
 
+### 1a. Pre–epoch 752 run (2025-12-09 UTC)
+
+| Step | Result |
+|------|--------|
+| `npm run typecheck` | PASS |
+| `npm run move:test` | PASS (11/11) |
+| `npm run cross-verify` | PASS |
+| `npm run check:v2-ready` | PASS (toolchain exit 2 expected; RPC still on protocol **41**, not 42) |
+| `npm run check:toolchain` | WARN — `protocol42Ready: false` until validators ship epoch **752** |
+
+### 1b. Post–epoch 752 (protocol ≥ 42) — **pending network**
+
+Re-run when RPC reports `protocolVersion` **≥ 42** (after **2025-12-09 ~19:24 UTC**):
+
+```bash
+cd iota-pq-vault/cli
+npm run check:toolchain          # expect protocol42Ready: true
+npm run check:v2-ready
+```
+
+Record in §0 post-upgrade block:
+
+```text
+protocolVersion (RPC)       → __________________  (target: ≥ 42)
+check:toolchain exit code     → __________________  (target: 0)
+Date/time of post-752 check   → __________________
+```
+
 ---
 
 ## 2. Local UI + bridge (no chain)
@@ -66,7 +94,7 @@ Terminal B (optional): with bridge mode, trigger a **read-only** refresh of gas 
 
 Use **small testnet amounts only**. Requires: **IOTA CLI v1.38.1-rc**, republished **V2** `pq_vault` (with `chain_id` field), **new** vault object, CLI keystore with gas, unlocked `.pqvault` or expert mnemonic.
 
-**V1 vaults / old package IDs will not withdraw** after V2 signing (missing `chain_id`).
+**V1 vaults:** use publish era + legacy V1 payloads (see `VAULT_RELEASE_REGISTRY.md`); **V2 vaults** need the V2 package ID.
 
 ```bash
 cd iota-pq-vault/cli
@@ -123,14 +151,19 @@ npm run deposit
 
 ## 6. Sign-off
 
+**Pre–epoch 752 smoke (2025-12-09, `audit-baseline-2025-12-09` / `55f960b`):**
+
 ```text
-Tester: ________________  Date (UTC): ________________
-CLI version post-upgrade: ________________
-SDK version: ________________
-Epoch / block height during test: ________________
-Deposit digest: ________________
-Withdraw digest (if run): ________________
-Notes: _______________________________________________
+Tester: maintainer automated + UI/CLI smoke
+Date (UTC): 2025-12-09
+CLI: iota 1.38.1-rc-a02c80c2f8c2
+SDK: 1.17.0
+RPC protocol during test: 41 (epoch 752 not active yet)
+V2 package / vault: see §0
+Deposit digest (0.1 IOTA test): 8Fby1W1N94ZAfbyfiyzSWMd2ZroWu5equPKfDDxzH7Xq
+Withdraw digest (benchmark): CELkhz7FJj1mPY4qLVCw3HBXstimxEsgB9idxyu5Jrj8
+Post–epoch 752 re-check: PENDING (fill §1b when protocol ≥ 42)
+Notes: Tag = reviewer code freeze only; not a completed security audit.
 ```
 
-**Audit note:** Record this sign-off beside the git tag in `docs/AUDIT_SCOPE.md`. No Smart Account integration required for protocol-42 sign-off.
+**Audit note:** Baseline recorded in `docs/AUDIT_SCOPE.md`. No Smart Account integration required for protocol-42 sign-off.
