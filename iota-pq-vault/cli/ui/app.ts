@@ -132,6 +132,30 @@ function copyGasAddress() {
   );
 }
 
+function vaultIdValue(): string {
+  return $('vault-id').value.trim();
+}
+
+function syncVaultIdDisplays() {
+  const id = vaultIdValue();
+  const show = id.startsWith('0x') && id.length > 10;
+  const display = show ? id : '—';
+  $('vault-id-display-step4').textContent = display;
+  $('vault-id-reminder-box').classList.toggle('hidden', !show);
+}
+
+function copyVaultId() {
+  const text = vaultIdValue();
+  if (!text.startsWith('0x') || text.length <= 10) {
+    log(t('log.vaultIdCopyEmpty'));
+    return;
+  }
+  void navigator.clipboard.writeText(text).then(
+    () => log(t('log.vaultIdCopied')),
+    () => log(t('log.copyFailed')),
+  );
+}
+
 function syncValidatorPlaceholder() {
   const sel = $('validator-select') as HTMLSelectElement;
   if (sel.options.length > 0 && sel.options[0]!.value === '') {
@@ -195,6 +219,7 @@ function showStep(n: number) {
   document.querySelector<HTMLElement>(`[data-panel="${n}"] .panel-head`)?.focus({ preventScroll: true });
   void refreshGasAddressDisplay();
   if (n === 4 && !validatorsLoaded) void loadValidatorList({ auto: true });
+  if (n === 3 || n === 4) syncVaultIdDisplays();
 }
 
 function parseIotaToNanos(raw: string): bigint {
@@ -221,6 +246,7 @@ function syncRememberWarning() {
 function syncGasWarnings() {
   const mode = gasMode();
   $('warn-gas-separate').classList.toggle('hidden', mode !== 'separate');
+  $('gas-cli-help').classList.toggle('hidden', mode !== 'bridge');
 }
 
 function syncVaultKeyPanels() {
@@ -418,7 +444,10 @@ function restoreSession() {
     if (d.profileBlob) loadedProfileBlob = base64ToBytes(d.profileBlob);
     if (d.rpc) $('rpc-url').value = d.rpc;
     if (d.packageId) $('package-id').value = d.packageId;
-    if (d.vaultId) $('vault-id').value = d.vaultId;
+    if (d.vaultId) {
+      $('vault-id').value = d.vaultId;
+      syncVaultIdDisplays();
+    }
     if (d.systemState) $('system-state-id').value = d.systemState;
     $('remember-session').checked = true;
     syncVaultKeyPanels();
@@ -534,6 +563,8 @@ document.querySelectorAll('input[name="gas-mode"]').forEach((r) => {
 
 $('btn-copy-gas-address').addEventListener('click', copyGasAddress);
 $('btn-copy-gas-address-step4').addEventListener('click', copyGasAddress);
+$('btn-copy-vault-id').addEventListener('click', copyVaultId);
+$('btn-copy-vault-id-step4').addEventListener('click', copyVaultId);
 
 $('btn-refresh-gas-balance').addEventListener('click', () => void refreshGasWalletBalance());
 $('btn-refresh-gas-balance-step4').addEventListener('click', () => void refreshGasWalletBalance());
@@ -550,6 +581,7 @@ $('gas-key').addEventListener('input', () => {
 });
 $('vault-id').addEventListener('input', () => {
   syncStatusBoard();
+  syncVaultIdDisplays();
   persistSession();
 });
 $('mnemonic').addEventListener('input', () => {
@@ -618,6 +650,8 @@ $('btn-create-vault').addEventListener('click', async () => {
       persistSession();
     }
     log(t('log.vaultCreated', { digest }));
+    log(t('log.vaultIdSave'));
+    syncVaultIdDisplays();
     await refreshVault();
     showStep(4);
   } catch (e) {
@@ -796,4 +830,5 @@ syncRememberWarning();
 syncGasWarnings();
 syncStatusBoard();
 syncValidatorPlaceholder();
+syncVaultIdDisplays();
 log(t('log.ready'));

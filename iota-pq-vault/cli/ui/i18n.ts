@@ -96,6 +96,9 @@ const en: Dict = {
   'gas.same': 'Same mnemonic (expert mode)',
   'gas.separate': 'Private key in browser (<code>iotaprivkey1…</code>)',
   'gas.bridge': '<strong>IOTA CLI keystore</strong> — key stays in CLI',
+  'gasCliReq.title': 'IOTA CLI on this computer',
+  'gasCliReq.body':
+    '<strong>Bridge mode works because the official IOTA CLI is installed here</strong> (<code>iota</code> in PATH; keystore typically under <code>~/.iota</code>). On another PC you must install and configure the CLI first (testnet, key, faucet), or choose <strong>private key in browser</strong> for small testnet amounts only. Your <code>.pqvault</code> travels with you; the gas wallet is per machine (CLI keystore or an exported gas key).',
   'field.gasKey': 'Gas private key',
   'btn.loadGas': 'Load gas address from CLI',
   'warn.gasBrowser.html':
@@ -118,8 +121,17 @@ const en: Dict = {
     'Paste <strong>vault object ID</strong> below → <strong>“Next: Operate”</strong>. Do <em>not</em> click “Create new vault”.',
   'p3.first.key': 'First time',
   'p3.first.val':
-    'Once <strong>“Create new vault”</strong> — then reuse the same ID (even after browser restart).',
+    'Once <strong>“Create new vault”</strong> — then <strong>copy and save</strong> the <code>0x…</code> ID offline. Next time you must paste it again here.',
   'field.vaultId': 'Vault object ID (existing or after creation)',
+  'warn.saveVaultId.html':
+    '<strong>Save the vault ID</strong> The app does <em>not</em> store the object ID permanently. On the next start (new tab, closed tab, cleared session, or without <strong>remember for this session</strong>) this field is empty. <strong>Copy the ID now</strong> and keep it with your <code>.pqvault</code> backup.',
+  'warn.saveVaultIdStep4.html':
+    '<strong>Your vault ID</strong> — save it; after the next start you must enter it again in step 3.',
+  'btn.copyVaultId': 'Copy vault ID',
+  'log.vaultIdCopied': 'Vault ID copied to clipboard.',
+  'log.vaultIdCopyEmpty': 'No vault ID — enter or create one in step 3.',
+  'log.vaultIdSave':
+    'Important: copy and save the vault object ID (step 3) — it will not reappear automatically next time.',
   'warn.sameKey.html':
     '<strong>Same vault key</strong> Withdraw only with the profile/mnemonic used when <em>creating</em> this vault. New vault = new object, empty balance.',
   'p3.idNotAddr.title': 'Vault ID ≠ wallet address',
@@ -127,7 +139,7 @@ const en: Dict = {
     'The ID identifies the object in explorer and app — not a receive address for simple transfers.',
   'p3.create.summary': 'First time: create new vault on-chain',
   'p3.create.hint':
-    'Only if you have <strong>no</strong> vault ID yet. Creates empty <code>PQVault</code>; ID appears in the field above.',
+    'Only if you have <strong>no</strong> vault ID yet. Creates empty <code>PQVault</code>; ID appears above — <strong>copy and save it immediately</strong>.',
   'btn.createVault': 'Create new vault',
   'p3.prev': '← Network',
   'p3.next': 'Next: Operate →',
@@ -360,6 +372,9 @@ const de: Dict = {
   'gas.same': 'Dieselbe Mnemonic (Expertenmodus)',
   'gas.separate': 'Privatschlüssel im Browser (<code>iotaprivkey1…</code>)',
   'gas.bridge': '<strong>IOTA CLI Keystore</strong> — Schlüssel bleibt in der CLI',
+  'gasCliReq.title': 'IOTA CLI auf diesem Rechner',
+  'gasCliReq.body':
+    '<strong>Der Bridge-Modus funktioniert, weil die IOTA CLI hier installiert ist</strong> (<code>iota</code> im PATH; Keystore z. B. unter <code>%USERPROFILE%\\.iota</code>). Auf jedem anderen Rechner müssen Sie die CLI zuerst installieren und einrichten (Testnet, Key, Faucet) — oder <strong>Privatschlüssel im Browser</strong> nur für wenig Testnet-IOTA wählen. Das <code>.pqvault</code>-Profil ist portabel; die Gas-Wallet gilt pro Rechner (CLI-Keystore oder exportierter Gas-Key).',
   'field.gasKey': 'Gas-Privatschlüssel',
   'btn.loadGas': 'Gas-Adresse von CLI laden',
   'warn.gasBrowser.html':
@@ -382,8 +397,17 @@ const de: Dict = {
     '<strong>Vault-Objekt-ID</strong> unten einfügen → <strong>„Weiter: Betrieb“</strong>. Button „Neuen Tresor erstellen“ <em>nicht</em> klicken.',
   'p3.first.key': 'Erstes Mal',
   'p3.first.val':
-    'Einmal <strong>„Neuen Tresor erstellen“</strong> — danach dieselbe ID immer wieder nutzen (auch nach Browser-Neustart).',
+    'Einmal <strong>„Neuen Tresor erstellen“</strong> — danach <strong>ID kopieren und sichern</strong> (<code>0x…</code>). Beim nächsten Mal hier wieder eintragen.',
   'field.vaultId': 'Vault-Objekt-ID (bestehend oder nach Erstellung)',
+  'warn.saveVaultId.html':
+    '<strong>Vault-ID sichern</strong> Die App speichert die Objekt-ID <em>nicht dauerhaft</em>. Beim nächsten Start (neuer Tab, Tab zu, Sitzung löschen oder ohne <strong>Für diese Sitzung merken</strong>) ist das Feld leer. <strong>ID jetzt kopieren</strong> und mit dem <code>.pqvault</code>-Backup aufbewahren.',
+  'warn.saveVaultIdStep4.html':
+    '<strong>Ihre Vault-ID</strong> — unbedingt notieren; beim nächsten Start in Schritt 3 wieder eintragen.',
+  'btn.copyVaultId': 'Vault-ID kopieren',
+  'log.vaultIdCopied': 'Vault-ID in Zwischenablage kopiert.',
+  'log.vaultIdCopyEmpty': 'Keine Vault-ID — in Schritt 3 eintragen oder erstellen.',
+  'log.vaultIdSave':
+    'Wichtig: Vault-Objekt-ID kopieren und sichern (Schritt 3) — sie erscheint beim nächsten Start nicht von selbst.',
   'warn.sameKey.html':
     '<strong>Derselbe Vault-Schlüssel</strong> Auszahlung geht nur mit dem Profil/Mnemonic, das beim <em>Erstellen</em> dieses Tresors verwendet wurde. Neuer Tresor = neues Objekt, leerer Saldo.',
   'p3.idNotAddr.title': 'Vault-ID ≠ Wallet-Adresse',
@@ -391,7 +415,7 @@ const de: Dict = {
     'Die ID identifiziert das Objekt in Explorer und App — keine Empfangsadresse für einfache Überweisungen.',
   'p3.create.summary': 'Erstes Mal: neuen Tresor on-chain anlegen',
   'p3.create.hint':
-    'Nur wenn Sie noch <strong>keine</strong> Vault-ID haben. Erzeugt ein neues leeres <code>PQVault</code>; die ID erscheint danach im Feld oben.',
+    'Nur wenn Sie noch <strong>keine</strong> Vault-ID haben. Erzeugt ein neues leeres <code>PQVault</code>; die ID erscheint oben — <strong>sofort kopieren und sichern</strong>.',
   'btn.createVault': 'Neuen Tresor erstellen',
   'p3.prev': '← Netzwerk',
   'p3.next': 'Weiter: Betrieb →',
@@ -607,6 +631,9 @@ const es: Dict = {
   'gas.same': 'Mismo mnemónico (modo experto)',
   'gas.separate': 'Clave privada en el navegador (<code>iotaprivkey1…</code>)',
   'gas.bridge': '<strong>Keystore CLI IOTA</strong> — la clave permanece en la CLI',
+  'gasCliReq.title': 'CLI IOTA en este equipo',
+  'gasCliReq.body':
+    '<strong>El modo bridge funciona porque la CLI oficial de IOTA está instalada aquí</strong> (<code>iota</code> en el PATH; keystore suele estar en <code>~/.iota</code>). En otro PC debe instalar y configurar la CLI primero (testnet, clave, faucet), o elegir <strong>clave privada en el navegador</strong> solo para poco IOTA testnet. Su <code>.pqvault</code> es portátil; la wallet gas es por equipo (keystore CLI o clave gas exportada).',
   'field.gasKey': 'Clave privada gas',
   'btn.loadGas': 'Cargar dirección gas desde CLI',
   'warn.gasBrowser.html':
@@ -629,8 +656,17 @@ const es: Dict = {
     'Pegue el <strong>ID del objeto bóveda</strong> abajo → <strong>“Siguiente: Operar”</strong>. No pulse “Crear bóveda nueva”.',
   'p3.first.key': 'Primera vez',
   'p3.first.val':
-    'Una vez <strong>“Crear bóveda nueva”</strong> — luego reutilice el mismo ID (también tras reiniciar el navegador).',
+    'Una vez <strong>“Crear bóveda nueva”</strong> — luego <strong>copie y guarde</strong> el ID <code>0x…</code>. La próxima vez debe pegarlo aquí de nuevo.',
   'field.vaultId': 'ID objeto bóveda (existente o tras creación)',
+  'warn.saveVaultId.html':
+    '<strong>Guarde el ID de la bóveda</strong> La app <em>no</em> guarda el ID del objeto de forma permanente. En el próximo inicio (nueva pestaña, pestaña cerrada, sesión borrada o sin <strong>recordar en esta sesión</strong>) el campo queda vacío. <strong>Copie el ID ahora</strong> junto con su backup <code>.pqvault</code>.',
+  'warn.saveVaultIdStep4.html':
+    '<strong>Su ID de bóveda</strong> — guárdelo; en el próximo inicio debe introducirlo otra vez en el paso 3.',
+  'btn.copyVaultId': 'Copiar ID de bóveda',
+  'log.vaultIdCopied': 'ID de bóveda copiado al portapapeles.',
+  'log.vaultIdCopyEmpty': 'Sin ID de bóveda — introdúzcalo o créelo en el paso 3.',
+  'log.vaultIdSave':
+    'Importante: copie y guarde el ID del objeto bóveda (paso 3) — no reaparecerá automáticamente la próxima vez.',
   'warn.sameKey.html':
     '<strong>Misma clave de bóveda</strong> Retiro solo con el perfil/mnemónico usado al <em>crear</em> esta bóveda. Nueva bóveda = objeto nuevo, saldo vacío.',
   'p3.idNotAddr.title': 'ID bóveda ≠ dirección wallet',
@@ -638,7 +674,7 @@ const es: Dict = {
     'El ID identifica el objeto en el explorador y la app — no es dirección de recepción para transferencias simples.',
   'p3.create.summary': 'Primera vez: crear bóveda nueva on-chain',
   'p3.create.hint':
-    'Solo si aún <strong>no</strong> tiene ID de bóveda. Crea un <code>PQVault</code> vacío; el ID aparece arriba.',
+    'Solo si aún <strong>no</strong> tiene ID de bóveda. Crea un <code>PQVault</code> vacío; el ID aparece arriba — <strong>cópielo y guárdelo al instante</strong>.',
   'btn.createVault': 'Crear bóveda nueva',
   'p3.prev': '← Red',
   'p3.next': 'Siguiente: Operar →',

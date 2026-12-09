@@ -266,21 +266,27 @@
             <p class="hint small" data-i18n-html="gasHelp.note"></p>
           </details>
 
-          <fieldset class="gas-mode">
-            <legend data-i18n="gas.legend">Pay gas</legend>
-            <label class="radio hidden" id="gas-mode-same-wrap">
-              <input type="radio" name="gas-mode" value="same" />
-              <span data-i18n="gas.same">Same mnemonic (expert mode)</span>
-            </label>
-            <label class="radio">
-              <input type="radio" name="gas-mode" value="separate" />
-              <span data-i18n-html="gas.separate"></span>
-            </label>
-            <label class="radio">
-              <input type="radio" name="gas-mode" value="bridge" checked />
-              <span data-i18n-html="gas.bridge"></span>
-            </label>
-          </fieldset>
+          <div class="gas-mode-layout">
+            <fieldset class="gas-mode">
+              <legend data-i18n="gas.legend">Pay gas</legend>
+              <label class="radio hidden" id="gas-mode-same-wrap">
+                <input type="radio" name="gas-mode" value="same" />
+                <span data-i18n="gas.same">Same mnemonic (expert mode)</span>
+              </label>
+              <label class="radio">
+                <input type="radio" name="gas-mode" value="separate" />
+                <span data-i18n-html="gas.separate"></span>
+              </label>
+              <label class="radio">
+                <input type="radio" name="gas-mode" value="bridge" checked />
+                <span data-i18n-html="gas.bridge"></span>
+              </label>
+            </fieldset>
+            <aside class="help-card gas-cli-aside" id="gas-cli-help" role="note">
+              <h4 data-i18n="gasCliReq.title">IOTA CLI on this computer</h4>
+              <p class="hint small" data-i18n-html="gasCliReq.body"></p>
+            </aside>
+          </div>
 
           <label class="field hidden" id="gas-key-wrap">
             <span data-i18n="field.gasKey">Gas private key</span>
@@ -343,6 +349,15 @@
             <input type="text" id="vault-id" spellcheck="false" placeholder="0x…" />
           </label>
 
+          <div class="ui-warn ui-warn--danger" role="alert">
+            <div class="ui-warn-body" data-i18n-html="warn.saveVaultId.html"></div>
+          </div>
+          <div class="gas-address-row vault-id-copy-row">
+            <button type="button" id="btn-copy-vault-id" class="btn secondary small" data-i18n="btn.copyVaultId">
+              Copy vault ID
+            </button>
+          </div>
+
           <div class="ui-warn ui-warn--caution" role="note">
             <div class="ui-warn-body" data-i18n-html="warn.sameKey.html"></div>
           </div>
@@ -372,6 +387,16 @@
 
           <div class="ui-warn ui-warn--danger" role="alert">
             <div class="ui-warn-body" data-i18n-html="warn.close.html"></div>
+          </div>
+
+          <div class="gas-address-box vault-id-reminder-box" id="vault-id-reminder-box">
+            <p class="hint small" data-i18n-html="warn.saveVaultIdStep4.html"></p>
+            <div class="gas-address-row">
+              <code id="vault-id-display-step4">—</code>
+              <button type="button" id="btn-copy-vault-id-step4" class="btn secondary small" data-i18n="btn.copyVaultId">
+                Copy vault ID
+              </button>
+            </div>
           </div>
 
           <div class="vault-dashboard">
