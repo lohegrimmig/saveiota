@@ -1,4 +1,4 @@
-# saviota
+# saveiota (saviota)
 
 Workspace wrapper for **[iota-pq-vault](./iota-pq-vault/)** — hybrid post-quantum IOTA testnet vault (PoC).
 
