@@ -80,6 +80,16 @@ const en: Dict = {
     '<strong>Check RPC & package</strong> Allowlisted RPCs only. Run UI only from this repo on localhost.',
   'field.rpc': 'RPC (testnet)',
   'field.package': 'Package ID',
+  'field.vaultEra': 'Vault created around (publish era)',
+  'vaultEra.auto': 'Auto (from on-chain object)',
+  'vaultEra.autoHint':
+    'Auto uses the vault object’s package after refresh. Pick a publish era if you know when the vault was created (helps legacy drains years later).',
+  'vaultEra.drainHint':
+    'This era is for emptying old vaults only — the on-chain package must still exist on the network.',
+  'vaultEra.createHint': 'Current era — use for new vaults after this publish date.',
+  'vaultEra.applied': 'Package ID set for publish era {{when}}.',
+  'vaultEra.noCreateDrain': 'Cannot create a vault on a drain-only (superseded) package era.',
+  'vaultEra.createUseLatest': 'New vaults require the latest V2 package era.',
   'field.system': 'IotaSystemState (staking)',
   'net.status.ok':
     'Network: protocol {{proto}} (max {{max}}), chain {{chain}} — OK for v1.38.1-rc / protocol 42.',
@@ -88,6 +98,8 @@ const en: Dict = {
   'net.status.error': 'Network check failed: {{msg}}',
   'log.vaultV1Deprecated':
     'This vault has no chain_id (V1). Republish V2 package, create a new vault, and update the vault ID — required for protocol 42.',
+  'log.vaultV1LegacyMode':
+    'V1 vault (no chain_id): withdraw/stake use legacy V1 payloads and the package id from this object (set above). For new vaults use V2.',
   'sa.title': 'Smart Account (experimental pack)',
   'sa.blurb':
     'Optional add-on (Option A: gas Smart Account). Enable with ?smartAccount=1. Does not replace PQ hybrid vault signing.',
@@ -380,6 +392,16 @@ const de: Dict = {
   'warn.rpc.html':
     '<strong>RPC &amp; Package prüfen</strong> Nur Allowlist-RPCs. UI nur aus diesem Repo auf localhost starten.',
   'field.rpc': 'RPC (Testnet)',
+  'field.vaultEra': 'Vault ungefähr angelegt (Publish-Zeitraum)',
+  'vaultEra.auto': 'Automatisch (vom On-Chain-Objekt)',
+  'vaultEra.autoHint':
+    'Automatisch: Package nach „Vault aktualisieren“. Zeitraum wählen, wenn Sie sich an das Anlegedatum erinnern (wichtig für alte Vaults).',
+  'vaultEra.drainHint':
+    'Nur zum Leeren alter Vaults — das Package muss auf dem Netzwerk weiter existieren.',
+  'vaultEra.createHint': 'Aktuelle Ära — für neue Vaults nach diesem Publish-Datum.',
+  'vaultEra.applied': 'Package-ID für Publish-Zeitraum {{when}} gesetzt.',
+  'vaultEra.noCreateDrain': 'Auf veraltetem Package (nur Leeren) kann kein neuer Vault erstellt werden.',
+  'vaultEra.createUseLatest': 'Neue Vaults benötigen die aktuelle V2-Package-Ära.',
   'field.system': 'IotaSystemState (Staking)',
   'net.status.ok':
     'Netzwerk: Protokoll {{proto}} (max {{max}}), Chain {{chain}} — bereit für v1.38.1-rc / Protokoll 42.',
@@ -388,6 +410,8 @@ const de: Dict = {
   'net.status.error': 'Netzwerk-Check fehlgeschlagen: {{msg}}',
   'log.vaultV1Deprecated':
     'Dieser Vault hat kein chain_id (V1). V2-Package publishen, neuen Vault anlegen, Vault-ID aktualisieren — nötig für Protokoll 42.',
+  'log.vaultV1LegacyMode':
+    'V1-Vault (ohne chain_id): Auszahlung/Stake nutzen V1-Signaturen und die Package-ID dieses Objekts (oben gesetzt). Neue Vaults bitte mit V2 anlegen.',
   'sa.title': 'Smart Account (experimentelles Pack)',
   'sa.blurb':
     'Optionales Add-on (Option A: Gas-Smart-Account). Aktivierung mit ?smartAccount=1. Ersetzt nicht die PQ-Hybrid-Signatur.',
@@ -664,6 +688,16 @@ const es: Dict = {
   'warn.rpc.html':
     '<strong>Revise RPC y package</strong> Solo RPC en lista permitida. Inicie la UI solo desde este repo en localhost.',
   'field.rpc': 'RPC (testnet)',
+  'field.vaultEra': 'Bóveda creada aprox. (época de publicación)',
+  'vaultEra.auto': 'Auto (desde objeto on-chain)',
+  'vaultEra.autoHint':
+    'Auto usa el package tras actualizar la bóveda. Elija la época si recuerda cuándo la creó (útil años después).',
+  'vaultEra.drainHint':
+    'Solo para vaciar bóvedas antiguas — el package debe seguir existiendo en la red.',
+  'vaultEra.createHint': 'Época actual — para bóvedas nuevas tras esta fecha de publicación.',
+  'vaultEra.applied': 'Package ID fijado para época {{when}}.',
+  'vaultEra.noCreateDrain': 'No se puede crear bóveda en un package solo para vaciar (obsoleto).',
+  'vaultEra.createUseLatest': 'Las bóvedas nuevas requieren la época V2 más reciente.',
   'field.system': 'IotaSystemState (staking)',
   'net.status.ok':
     'Red: protocolo {{proto}} (máx. {{max}}), chain {{chain}} — OK para v1.38.1-rc / protocolo 42.',
@@ -672,6 +706,8 @@ const es: Dict = {
   'net.status.error': 'Error al comprobar la red: {{msg}}',
   'log.vaultV1Deprecated':
     'Esta bóveda no tiene chain_id (V1). Publique V2, cree una bóveda nueva y actualice el ID — requerido para protocolo 42.',
+  'log.vaultV1LegacyMode':
+    'Bóveda V1 (sin chain_id): retiro/stake usan firmas V1 y el package id del objeto (arriba). Para bóvedas nuevas use V2.',
   'sa.title': 'Smart Account (paquete experimental)',
   'sa.blurb':
     'Complemento opcional (opción A: gas Smart Account). Active con ?smartAccount=1. No sustituye la firma híbrida PQ.',

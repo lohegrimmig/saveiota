@@ -7,8 +7,22 @@ import { deriveHybridKeysFromMnemonic, dualSign, IOTA_ED25519_PATH } from '@cli/
 import { createEncryptedVaultProfile, decryptVaultProfile } from '@cli/vault-keystore.js';
 import { fetchChainIdBytes } from '@cli/chain-id.js';
 import { fetchNetworkStatus, vaultHasChainIdField } from '@cli/network-status.js';
-import { signingChainIdForVault } from '@cli/vault-chain-id.js';
-import { stakePayload, unstakePayload, withdrawPayload } from '@cli/payloads.js';
+import {
+  formatReleaseOptionLabel,
+  findReleaseByPackageId,
+  findReleaseBySlug,
+  latestRelease,
+  releasesForNetwork,
+} from '@cli/vault-release-registry.js';
+import {
+  assertPackageMatchesVault,
+  buildStakePayload,
+  buildUnstakePayload,
+  buildWithdrawPayload,
+  packageIdFromVaultType,
+  releaseHintFromEraSlug,
+  resolveVaultOperation,
+} from '@cli/vault-operation.js';
 import { signAndExecute } from './execute.js';
 import { fetchActiveValidatorOptions } from './validators.js';
 import {
@@ -20,15 +34,17 @@ import {
   sanitizeLogLine,
 } from './security.js';
 import { initSmartAccountPanel, publicKeyHexFromEd25519Keypair } from './smart-account.js';
-import { initI18n, onLocaleChange, t } from './i18n.js';
+import { getLocale, initI18n, onLocaleChange, t } from './i18n.js';
 
 initI18n();
 
 const MODULE = 'pq_vault';
 const IOTA_TYPE = '0x2::iota::IOTA';
 const NANOS = 1_000_000_000n;
-const DEFAULT_PACKAGE =
-  '0x754fdf30eb96541af04943c4d4d5a90a4d6598b4d9a8de029e49c1b46a65bc06';
+const VAULT_NETWORK = 'testnet' as const;
+const LATEST_RELEASE = latestRelease(VAULT_NETWORK);
+const DEFAULT_PACKAGE = LATEST_RELEASE.packageId;
+const DEFAULT_VAULT = LATEST_RELEASE.exampleVaultId ?? '';
 const DEFAULT_SYSTEM_STATE =
   '0x0000000000000000000000000000000000000000000000000000000000000005';
 const BRIDGE = 'http://127.0.0.1:39281';
@@ -41,7 +57,6 @@ let bridgeGasAddress: string | null = null;
 let validatorsLoaded = false;
 let sessionKeys: import('@cli/keys.js').HybridKeyMaterial | null = null;
 let loadedProfileBlob: Uint8Array | null = null;
-let cachedChainIdByVault = new Map<string, Uint8Array>();
 
 type VaultKeyMode = 'profile' | 'cli' | 'expert';
 
@@ -455,12 +470,62 @@ async function runTx(tx: Transaction): Promise<string> {
   return digest;
 }
 
-async function signingChainId(vaultId: string): Promise<Uint8Array> {
-  const hit = cachedChainIdByVault.get(vaultId);
-  if (hit) return hit;
-  const bytes = await signingChainIdForVault(client(), vaultId);
-  cachedChainIdByVault.set(vaultId, bytes);
-  return bytes;
+function vaultEraSlug(): string {
+  return ($('vault-era') as HTMLSelectElement).value;
+}
+
+function syncVaultEraHint() {
+  const slug = vaultEraSlug();
+  const hint = $('vault-era-hint');
+  if (slug === 'auto') {
+    hint.textContent = t('vaultEra.autoHint');
+    return;
+  }
+  const rel = findReleaseBySlug(slug);
+  if (!rel) return;
+  hint.textContent = rel.drainOnly ? t('vaultEra.drainHint') : t('vaultEra.createHint');
+}
+
+function populateVaultEraSelect(preserveValue = true) {
+  const sel = $('vault-era') as HTMLSelectElement;
+  const prev = preserveValue ? sel.value : 'auto';
+  sel.replaceChildren();
+  const auto = document.createElement('option');
+  auto.value = 'auto';
+  auto.textContent = t('vaultEra.auto');
+  sel.appendChild(auto);
+  for (const rel of releasesForNetwork(VAULT_NETWORK)) {
+    const opt = document.createElement('option');
+    opt.value = rel.slug;
+    opt.textContent = formatReleaseOptionLabel(rel, getLocale());
+    sel.appendChild(opt);
+  }
+  if ([...sel.options].some((o) => o.value === prev)) sel.value = prev;
+  else sel.value = LATEST_RELEASE.slug;
+  syncVaultEraHint();
+}
+
+function applyVaultEraSelection(logChange = false) {
+  const slug = vaultEraSlug();
+  syncVaultEraHint();
+  if (slug === 'auto') return;
+  const rel = findReleaseBySlug(slug);
+  if (!rel) return;
+  $('package-id').value = rel.packageId;
+  if (logChange) log(t('vaultEra.applied', { when: rel.publishedOn }));
+  persistSession();
+}
+
+function syncVaultEraFromPackage(packageId: string) {
+  const rel = findReleaseByPackageId(packageId);
+  const sel = $('vault-era') as HTMLSelectElement;
+  if (rel) sel.value = rel.slug;
+  else sel.value = 'auto';
+  syncVaultEraHint();
+}
+
+async function vaultOpContext(vaultId: string) {
+  return resolveVaultOperation(client(), vaultId, releaseHintFromEraSlug(vaultEraSlug()));
 }
 
 async function vaultNonce(vaultId: string): Promise<bigint> {
@@ -481,6 +546,7 @@ function persistSession() {
     packageId: $('package-id').value,
     vaultId: $('vault-id').value,
     systemState: $('system-state-id').value,
+    vaultEra: vaultEraSlug(),
   };
   if (vaultKeyMode() === 'expert') {
     payload.mnemonic = $('mnemonic').value.trim();
@@ -506,6 +572,10 @@ function restoreSession() {
     if (d.profileBlob) loadedProfileBlob = base64ToBytes(d.profileBlob);
     if (d.rpc) $('rpc-url').value = d.rpc;
     if (d.packageId) $('package-id').value = d.packageId;
+    if (d.vaultEra) {
+      ($('vault-era') as HTMLSelectElement).value = d.vaultEra;
+      syncVaultEraHint();
+    }
     if (d.vaultId) {
       $('vault-id').value = d.vaultId;
       syncVaultIdDisplays();
@@ -543,6 +613,12 @@ async function refreshVault() {
   if (!$('vault-id').value.trim().startsWith('0x')) return;
   const vaultId = assertObjectId($('vault-id').value.trim(), t('label.vaultId'));
   const obj = await client().getObject({ id: vaultId, options: { showContent: true } });
+  const objectType = obj.data?.type;
+  if (objectType) {
+    const pkg = packageIdFromVaultType(objectType);
+    $('package-id').value = pkg;
+    syncVaultEraFromPackage(pkg);
+  }
   const f = (obj.data?.content as {
     fields?: Record<string, unknown> & {
       balance?: string;
@@ -551,9 +627,8 @@ async function refreshVault() {
     };
   })?.fields;
   if (f && !vaultHasChainIdField(f)) {
-    log(t('log.vaultV1Deprecated'));
+    log(t('log.vaultV1LegacyMode'));
   }
-  cachedChainIdByVault.delete(vaultId);
   const bal = BigInt((f?.balance as string) ?? '0');
   $('vault-balance').textContent = (Number(bal) / 1e9).toFixed(4);
   $('vault-nonce').textContent = (f?.nonce as string) ?? '—';
@@ -722,6 +797,9 @@ $('btn-create-vault').addEventListener('click', async () => {
   try {
     const hybrid = await ensureHybridKeys();
     const packageId = assertPackageId($('package-id').value.trim());
+    const rel = findReleaseByPackageId(packageId);
+    if (rel?.drainOnly) throw new Error(t('vaultEra.noCreateDrain'));
+    if (rel && rel.layoutVersion < 2) throw new Error(t('vaultEra.createUseLatest'));
     const chainId = await fetchChainIdBytes(client());
     const tx = new Transaction();
     tx.moveCall({
@@ -789,15 +867,20 @@ $('btn-withdraw').addEventListener('click', async () => {
   try {
     const keys = await ensureHybridKeys();
     const vaultId = assertObjectId($('vault-id').value.trim(), t('label.vaultId'));
-    const packageId = assertPackageId($('package-id').value.trim());
+    const uiPackageId = assertPackageId($('package-id').value.trim());
     const recipient = assertIotaAddress($('withdraw-recipient').value, t('label.recipient'));
     const amountNanos = parseIotaToNanos($('withdraw-amount').value);
-    const [nonce, chainId] = await Promise.all([vaultNonce(vaultId), signingChainId(vaultId)]);
-    const sigs = dualSign(withdrawPayload(vaultId, recipient, amountNanos, nonce, chainId), keys);
+    const ctx = await vaultOpContext(vaultId);
+    assertPackageMatchesVault(ctx, uiPackageId);
+    const nonce = await vaultNonce(vaultId);
+    const sigs = dualSign(
+      buildWithdrawPayload(ctx, vaultId, recipient, amountNanos, nonce),
+      keys,
+    );
 
     const tx = new Transaction();
     tx.moveCall({
-      target: `${packageId}::${MODULE}::withdraw`,
+      target: `${ctx.packageId}::${MODULE}::withdraw`,
       typeArguments: [IOTA_TYPE],
       arguments: [
         tx.object(vaultId),
@@ -824,16 +907,18 @@ $('btn-stake').addEventListener('click', async () => {
   try {
     const keys = await ensureHybridKeys();
     const vaultId = assertObjectId($('vault-id').value.trim(), t('label.vaultId'));
-    const packageId = assertPackageId($('package-id').value.trim());
+    const uiPackageId = assertPackageId($('package-id').value.trim());
     const validator = assertIotaAddress($('validator-address').value, t('label.validator'));
     const systemState = assertObjectId($('system-state-id').value.trim(), t('label.systemState'));
     const amountNanos = parseIotaToNanos($('stake-amount').value);
-    const [nonce, chainId] = await Promise.all([vaultNonce(vaultId), signingChainId(vaultId)]);
-    const sigs = dualSign(stakePayload(vaultId, validator, amountNanos, nonce, chainId), keys);
+    const ctx = await vaultOpContext(vaultId);
+    assertPackageMatchesVault(ctx, uiPackageId);
+    const nonce = await vaultNonce(vaultId);
+    const sigs = dualSign(buildStakePayload(ctx, vaultId, validator, amountNanos, nonce), keys);
 
     const tx = new Transaction();
     tx.moveCall({
-      target: `${packageId}::${MODULE}::stake_from_vault`,
+      target: `${ctx.packageId}::${MODULE}::stake_from_vault`,
       arguments: [
         tx.object(vaultId),
         tx.object(systemState),
@@ -860,15 +945,17 @@ $('btn-unstake').addEventListener('click', async () => {
   try {
     const keys = await ensureHybridKeys();
     const vaultId = assertObjectId($('vault-id').value.trim(), t('label.vaultId'));
-    const packageId = assertPackageId($('package-id').value.trim());
+    const uiPackageId = assertPackageId($('package-id').value.trim());
     const stakedId = assertObjectId($('staked-iota-id').value.trim(), t('label.stakedIota'));
     const systemState = assertObjectId($('system-state-id').value.trim(), t('label.systemState'));
-    const [nonce, chainId] = await Promise.all([vaultNonce(vaultId), signingChainId(vaultId)]);
-    const sigs = dualSign(unstakePayload(vaultId, stakedId, nonce, chainId), keys);
+    const ctx = await vaultOpContext(vaultId);
+    assertPackageMatchesVault(ctx, uiPackageId);
+    const nonce = await vaultNonce(vaultId);
+    const sigs = dualSign(buildUnstakePayload(ctx, vaultId, stakedId, nonce), keys);
 
     const tx = new Transaction();
     tx.moveCall({
-      target: `${packageId}::${MODULE}::unstake_to_vault`,
+      target: `${ctx.packageId}::${MODULE}::unstake_to_vault`,
       arguments: [
         tx.object(vaultId),
         tx.object(systemState),
@@ -914,14 +1001,16 @@ $('btn-clear-session').addEventListener('click', () => {
 });
 
 onLocaleChange(() => {
+  populateVaultEraSelect(true);
   syncStatusBoard();
   syncValidatorPlaceholder();
   syncProfileUnlockUi();
   void refreshNetworkStatus();
 });
 
+$('vault-era').addEventListener('change', () => applyVaultEraSelection(true));
+
 $('rpc-url').addEventListener('change', () => {
-  cachedChainIdByVault.clear();
   void refreshNetworkStatus();
 });
 
@@ -939,9 +1028,13 @@ initSmartAccountPanel({
   },
 });
 
+populateVaultEraSelect(false);
+($('vault-era') as HTMLSelectElement).value = LATEST_RELEASE.slug;
 $('package-id').value = DEFAULT_PACKAGE;
+if (DEFAULT_VAULT) $('vault-id').value = DEFAULT_VAULT;
 $('system-state-id').value = DEFAULT_SYSTEM_STATE;
 restoreSession();
+syncVaultEraHint();
 syncVaultKeyPanels();
 $('gas-key-wrap').classList.toggle('hidden', gasMode() !== 'separate');
 $('btn-load-gas-bridge').classList.toggle('hidden', gasMode() !== 'bridge');

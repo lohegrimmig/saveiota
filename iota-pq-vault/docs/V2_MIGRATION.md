@@ -1,6 +1,21 @@
 # Migration V1 → V2 (PQ-Vault)
 
-**V2** adds `PQVault.chain_id` and `*_V2` signing payloads. **V1 vaults cannot be upgraded in place.**
+**V2** adds `PQVault.chain_id` and `*_V2` signing payloads. **V1 vault objects cannot be upgraded in place** (Move object layout is fixed at `create_vault`).
+
+### V1 drain (backward compatibility)
+
+The **original testnet package** (`0x754fdf30…`) and its vault objects remain on-chain. CLI/UI detect layout from the vault object:
+
+| Vault object | Signing | Move `package` target |
+|--------------|---------|------------------------|
+| no `chain_id` field | `IOTA_PQ_VAULT_*_V1` (no chain bytes) | package id embedded in object type |
+| has `chain_id` | `*_V2` + 32-byte chain id | same rule |
+
+Refresh vault in the UI to auto-fill **Package ID** from the object type before withdraw/stake.
+
+**Publish calendar:** see [VAULT_RELEASE_REGISTRY.md](./VAULT_RELEASE_REGISTRY.md) — users pick the approximate publish era so 3–10 year old vaults still map to the right package/signer.
+
+**Future upgrades:** prefer **new entry points** (`withdraw_v2`) or an explicit **`migrate_v1_to_v2`** that creates a new vault and moves balance; do not assume an in-place struct field can be added to live objects.
 
 ## Steps
 
@@ -12,6 +27,11 @@
    iota client publish --gas-budget 500000000
    ```
    Record new **Package ID**.
+
+   **IOTA CLI v1.38+:** add `grpc: "https://grpc.testnet.iota.cafe:443"` to the `testnet` entry in `~/.iota/iota_config/client.yaml` (publish uses gRPC).  
+   **Windows:** if `Committing lock file` → EPERM in the repo tree, publish from a copy on a local path (e.g. `C:\IOTA\iota-pq-publish-tmp`) or set `MOVE_HOME` outside synced folders, then sync `Move.lock` manually.
+
+   **Current testnet V2 package (2025-12-09):** `0x0114ab53c95bc8b147b6fe5f756e85ff20febf08c47a92bd2616554c05017279`.
 3. **Create vault** (UI step 3 or `npm run deploy-vault`) — `chain_id` is passed automatically.
 4. **Fund** via deposit; update UI fields: Package ID, Vault object ID.
 5. **Retire** old V1 vault ID (read-only or abandon on testnet).

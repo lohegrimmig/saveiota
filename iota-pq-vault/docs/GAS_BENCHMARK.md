@@ -18,19 +18,21 @@ npm run benchmark:withdraw-gas
 
 | Field | Value |
 |--------|--------|
-| Date (UTC) | _fill after run_ |
-| RPC | e.g. `https://api.testnet.iota.cafe` |
-| Protocol version | from JSON `protocolVersion` |
-| Chain id (short RPC) | e.g. `2304aa97` |
-| Package ID | published V2 bytecode |
-| Vault object ID | must expose `chain_id` field (new vault after V2 deploy) |
-| Withdraw amount (nanos) | |
-| `iota` CLI version | `iota --version` |
-| **computationCost** | SLH verify dominates |
-| storageCost | |
-| storageRebate | |
-| **netGas** | computation + storage − rebate |
-| Tx digest | if `BENCHMARK_EXECUTE=1` |
+| Date (UTC) | 2025-12-09 (executed tx) |
+| RPC | `https://api.testnet.iota.cafe:443` |
+| Protocol version | **41** (pre–epoch 752; CLI 1.38.1-rc warns until network is 42) |
+| Chain id (short RPC) | `2304aa97` |
+| Package ID | `0x0114ab53c95bc8b147b6fe5f756e85ff20febf08c47a92bd2616554c05017279` |
+| Vault object ID | `0xabc10ba89c930a8f008b771e6e8ee4b4c3c890e600766450508181b061b8fbbe` (on-chain `chain_id`) |
+| Withdraw amount (nanos) | `1000000` (0.001 IOTA) |
+| `iota` CLI version | `iota 1.38.1-rc-a02c80c2f8c2` |
+| **computationCost** | `2576000000` |
+| storageCost | `5023600` |
+| storageRebate | `4043200` |
+| **netGas** | `2576980400` (~2.577 IOTA) |
+| Tx digest | `CELkhz7FJj1mPY4qLVCw3HBXstimxEsgB9idxyu5Jrj8` (dry-run gas matched executed) |
+
+**Publish (same day):** digest `4jAkB78kzEKHDp5RVH84QnAE8s7rDmvk1sQcS4HEAfA2` · publish net gas ≈ `74248800` nanos (~0.074 IOTA).
 
 ## Notes
 

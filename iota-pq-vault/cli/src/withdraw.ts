@@ -3,8 +3,12 @@ import { IotaClient } from '@iota/iota-sdk/client';
 import { Ed25519Keypair } from '@iota/iota-sdk/keypairs/ed25519';
 import { Transaction } from '@iota/iota-sdk/transactions';
 import { dualSign, deriveHybridKeysFromMnemonic, IOTA_ED25519_PATH } from './keys.js';
-import { signingChainIdForVault } from './vault-chain-id.js';
-import { withdrawPayload } from './payloads.js';
+import {
+  assertPackageMatchesVault,
+  buildWithdrawPayload,
+  releaseHintFromEraSlug,
+  resolveVaultOperation,
+} from './vault-operation.js';
 import { iotaClientUrl, mnemonicFromEnvOrArgv, requireEnv } from './env.js';
 
 const MODULE = 'pq_vault';
@@ -34,17 +38,21 @@ async function main() {
   const keys = deriveHybridKeysFromMnemonic(mnemonic);
   const client = new IotaClient({ url: iotaClientUrl() });
 
-  const vaultObj = await client.getObject({ id: vaultId, options: { showContent: true } });
-  const fields = (vaultObj.data?.content as { fields?: { nonce?: string } })?.fields;
-  const nonce = BigInt(fields?.nonce ?? process.env.VAULT_NONCE ?? '0');
+  const ctx = await resolveVaultOperation(
+    client,
+    vaultId,
+    releaseHintFromEraSlug(process.env.IOTA_PQ_VAULT_ERA_SLUG),
+  );
+  assertPackageMatchesVault(ctx, packageId);
+  const movePackageId = ctx.packageId;
+  const nonce = BigInt((ctx.fields.nonce as string) ?? process.env.VAULT_NONCE ?? '0');
 
-  const chainId = await signingChainIdForVault(client, vaultId);
-  const payload = withdrawPayload(vaultId, recipient, amountNanos, nonce, chainId);
+  const payload = buildWithdrawPayload(ctx, vaultId, recipient, amountNanos, nonce);
   const { ed25519Signature, slhDsaSignature } = dualSign(payload, keys);
 
   const tx = new Transaction();
   tx.moveCall({
-    target: `${packageId}::${MODULE}::withdraw`,
+    target: `${movePackageId}::${MODULE}::withdraw`,
     typeArguments: [IOTA_TYPE],
     arguments: [
       tx.object(vaultId),

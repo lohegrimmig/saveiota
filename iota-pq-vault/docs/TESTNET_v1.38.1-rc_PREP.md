@@ -33,6 +33,8 @@ Diese App (**iota-pq-vault**) integriert **keine** Smart Accounts / Built-in-Aut
 
 Windows-Asset (Beispiel): `iota-v1.38.1-rc-windows-x86_64.tgz` aus dem GitHub-Release.
 
+**gRPC (Pflicht für `iota client publish` mit v1.38+):** In `~/.iota/iota_config/client.yaml` beim Testnet-Eintrag z. B. `grpc: "https://grpc.testnet.iota.cafe:443"` setzen (JSON-RPC-URL `api.testnet…` bleibt für SDK/UI).
+
 ### 2. Bytecode & Vault (V2)
 
 1. Package **neu publishen** (V2 `pq_vault` mit `chain_id`-Feld).  

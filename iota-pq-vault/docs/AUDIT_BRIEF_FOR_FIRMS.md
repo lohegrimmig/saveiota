@@ -86,7 +86,9 @@ Run `cd cli && npm run benchmark:withdraw-gas` on a **V2 vault** (see `docs/GAS_
 
 | computationCost | storageCost | storageRebate | netGas | protocolVersion | chain (short) |
 |-----------------|-------------|---------------|--------|-----------------|---------------|
-| _TBD after republish + new vault_ | | | | | e.g. `2304aa97` |
+| 2576000000 | 5023600 | 4043200 | 2576980400 | 41 | `2304aa97` |
+
+**On-chain baseline (testnet):** package `0x0114ab53…7279` · vault `0xabc10ba8…fbbe` · withdraw tx `CELkhz7FJj1mPY4qLVCw3HBXstimxEsgB9idxyu5Jrj8` (2025-12-09).
 
 ---
 

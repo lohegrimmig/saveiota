@@ -3,8 +3,13 @@ import { IotaClient } from '@iota/iota-sdk/client';
 import { Ed25519Keypair } from '@iota/iota-sdk/keypairs/ed25519';
 import { Transaction } from '@iota/iota-sdk/transactions';
 import { dualSign, deriveHybridKeysFromMnemonic, IOTA_ED25519_PATH } from './keys.js';
-import { signingChainIdForVault } from './vault-chain-id.js';
-import { stakePayload, unstakePayload } from './payloads.js';
+import {
+  assertPackageMatchesVault,
+  buildStakePayload,
+  buildUnstakePayload,
+  releaseHintFromEraSlug,
+  resolveVaultOperation,
+} from './vault-operation.js';
 import { IOTA_SYSTEM_STATE_TESTNET, iotaClientUrl, mnemonicFromEnvOrArgv, requireEnv } from './env.js';
 
 const MODULE = 'pq_vault';
@@ -41,16 +46,19 @@ async function runStake() {
     : Ed25519Keypair.deriveKeypair(mnemonic, IOTA_ED25519_PATH);
   const keys = deriveHybridKeysFromMnemonic(mnemonic);
   const client = new IotaClient({ url: iotaClientUrl() });
-  const [nonce, chainId] = await Promise.all([
-    vaultNonce(client, vaultId),
-    signingChainIdForVault(client, vaultId),
-  ]);
-  const payload = stakePayload(vaultId, validator, amountNanos, nonce, chainId);
+  const ctx = await resolveVaultOperation(
+    client,
+    vaultId,
+    releaseHintFromEraSlug(process.env.IOTA_PQ_VAULT_ERA_SLUG),
+  );
+  assertPackageMatchesVault(ctx, packageId);
+  const nonce = await vaultNonce(client, vaultId);
+  const payload = buildStakePayload(ctx, vaultId, validator, amountNanos, nonce);
   const sigs = dualSign(payload, keys);
 
   const tx = new Transaction();
   tx.moveCall({
-    target: `${packageId}::${MODULE}::stake_from_vault`,
+    target: `${ctx.packageId}::${MODULE}::stake_from_vault`,
     arguments: [
       tx.object(vaultId),
       tx.object(systemState),
@@ -86,16 +94,19 @@ async function runUnstake() {
     : Ed25519Keypair.deriveKeypair(mnemonic, IOTA_ED25519_PATH);
   const keys = deriveHybridKeysFromMnemonic(mnemonic);
   const client = new IotaClient({ url: iotaClientUrl() });
-  const [nonce, chainId] = await Promise.all([
-    vaultNonce(client, vaultId),
-    signingChainIdForVault(client, vaultId),
-  ]);
-  const payload = unstakePayload(vaultId, stakedId, nonce, chainId);
+  const ctx = await resolveVaultOperation(
+    client,
+    vaultId,
+    releaseHintFromEraSlug(process.env.IOTA_PQ_VAULT_ERA_SLUG),
+  );
+  assertPackageMatchesVault(ctx, packageId);
+  const nonce = await vaultNonce(client, vaultId);
+  const payload = buildUnstakePayload(ctx, vaultId, stakedId, nonce);
   const sigs = dualSign(payload, keys);
 
   const tx = new Transaction();
   tx.moveCall({
-    target: `${packageId}::${MODULE}::unstake_to_vault`,
+    target: `${ctx.packageId}::${MODULE}::unstake_to_vault`,
     arguments: [
       tx.object(vaultId),
       tx.object(systemState),

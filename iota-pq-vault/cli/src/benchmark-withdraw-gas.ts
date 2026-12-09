@@ -82,6 +82,7 @@ async function main() {
       tx.pure.vector('u8', [...slhDsaSignature]),
     ],
   });
+  tx.setSenderIfNotSet(gasKeypair.toIotaAddress());
 
   const built = await tx.build({ client });
   const dry = await client.dryRunTransactionBlock({ transactionBlock: built });
