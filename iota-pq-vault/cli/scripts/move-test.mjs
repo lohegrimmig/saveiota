@@ -13,6 +13,9 @@ const gasIdx = args.indexOf('--gas');
 const gas = gasIdx >= 0 ? args[gasIdx + 1] : '500000000';
 const extra = args.filter((a, i) => i !== gasIdx && i !== gasIdx + 1);
 
+// Default: CLI-injected framework (matches local `iota move test` VM). IOTA CLI 1.23.x cannot
+// run unit tests against the pinned `testnet` git framework (tx_context native skew).
+// Use `--publish-toml` only with an `iota` CLI built from `rev = testnet` / v1.38+.
 const usePublishToml = args.includes('--publish-toml');
 if (!usePublishToml) {
   if (!existsSync(backup)) copyFileSync(canonical, backup);

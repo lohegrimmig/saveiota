@@ -19,6 +19,8 @@
     "stake": "tsx src/stake.ts",
     "withdraw": "tsx src/withdraw.ts",
     "cross-verify": "tsx src/cross-verify.ts",
+    "benchmark:withdraw-gas": "tsx src/benchmark-withdraw-gas.ts",
+    "benchmark:withdraw-gas:keystore": "node scripts/benchmark-withdraw-gas-keystore.mjs",
     "gen-vault-vectors": "tsx scripts/gen-vault-test-vectors.ts",
     "move:test": "node scripts/move-test.mjs",
     "move:build": "node scripts/move-build.mjs"

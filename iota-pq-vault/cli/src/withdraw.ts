@@ -3,6 +3,7 @@ import { IotaClient } from '@iota/iota-sdk/client';
 import { Ed25519Keypair } from '@iota/iota-sdk/keypairs/ed25519';
 import { Transaction } from '@iota/iota-sdk/transactions';
 import { dualSign, deriveHybridKeysFromMnemonic, IOTA_ED25519_PATH } from './keys.js';
+import { signingChainIdForVault } from './vault-chain-id.js';
 import { withdrawPayload } from './payloads.js';
 import { iotaClientUrl, mnemonicFromEnvOrArgv, requireEnv } from './env.js';
 
@@ -37,7 +38,8 @@ async function main() {
   const fields = (vaultObj.data?.content as { fields?: { nonce?: string } })?.fields;
   const nonce = BigInt(fields?.nonce ?? process.env.VAULT_NONCE ?? '0');
 
-  const payload = withdrawPayload(vaultId, recipient, amountNanos, nonce);
+  const chainId = await signingChainIdForVault(client, vaultId);
+  const payload = withdrawPayload(vaultId, recipient, amountNanos, nonce, chainId);
   const { ed25519Signature, slhDsaSignature } = dualSign(payload, keys);
 
   const tx = new Transaction();

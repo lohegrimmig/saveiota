@@ -5,6 +5,8 @@ import { generateMnemonic, validateMnemonic } from '@scure/bip39';
 import { wordlist } from '@scure/bip39/wordlists/english';
 import { deriveHybridKeysFromMnemonic, dualSign, IOTA_ED25519_PATH } from '@cli/keys.js';
 import { createEncryptedVaultProfile, decryptVaultProfile } from '@cli/vault-keystore.js';
+import { fetchChainIdBytes } from '@cli/chain-id.js';
+import { signingChainIdForVault } from '@cli/vault-chain-id.js';
 import { stakePayload, unstakePayload, withdrawPayload } from '@cli/payloads.js';
 import { signAndExecute } from './execute.js';
 import { fetchActiveValidatorOptions } from './validators.js';
@@ -37,6 +39,7 @@ let bridgeGasAddress: string | null = null;
 let validatorsLoaded = false;
 let sessionKeys: import('@cli/keys.js').HybridKeyMaterial | null = null;
 let loadedProfileBlob: Uint8Array | null = null;
+let cachedChainIdByVault = new Map<string, Uint8Array>();
 
 type VaultKeyMode = 'profile' | 'cli' | 'expert';
 
@@ -449,6 +452,14 @@ async function runTx(tx: Transaction): Promise<string> {
   return digest;
 }
 
+async function signingChainId(vaultId: string): Promise<Uint8Array> {
+  const hit = cachedChainIdByVault.get(vaultId);
+  if (hit) return hit;
+  const bytes = await signingChainIdForVault(client(), vaultId);
+  cachedChainIdByVault.set(vaultId, bytes);
+  return bytes;
+}
+
 async function vaultNonce(vaultId: string): Promise<bigint> {
   const vaultObj = await client().getObject({ id: vaultId, options: { showContent: true } });
   return BigInt(
@@ -687,6 +698,7 @@ $('btn-create-vault').addEventListener('click', async () => {
   try {
     const hybrid = await ensureHybridKeys();
     const packageId = assertPackageId($('package-id').value.trim());
+    const chainId = await fetchChainIdBytes(client());
     const tx = new Transaction();
     tx.moveCall({
       target: `${packageId}::${MODULE}::create_vault`,
@@ -695,6 +707,7 @@ $('btn-create-vault').addEventListener('click', async () => {
         tx.pure.vector('u8', [...hybrid.ed25519.publicKey]),
         tx.pure.vector('u8', [...hybrid.slhDsaSha2128s.publicKey]),
         tx.pure.u8(1),
+        tx.pure.vector('u8', [...chainId]),
       ],
     });
     const digest = await runTx(tx);
@@ -755,8 +768,8 @@ $('btn-withdraw').addEventListener('click', async () => {
     const packageId = assertPackageId($('package-id').value.trim());
     const recipient = assertIotaAddress($('withdraw-recipient').value, t('label.recipient'));
     const amountNanos = parseIotaToNanos($('withdraw-amount').value);
-    const nonce = await vaultNonce(vaultId);
-    const sigs = dualSign(withdrawPayload(vaultId, recipient, amountNanos, nonce), keys);
+    const [nonce, chainId] = await Promise.all([vaultNonce(vaultId), signingChainId(vaultId)]);
+    const sigs = dualSign(withdrawPayload(vaultId, recipient, amountNanos, nonce, chainId), keys);
 
     const tx = new Transaction();
     tx.moveCall({
@@ -791,8 +804,8 @@ $('btn-stake').addEventListener('click', async () => {
     const validator = assertIotaAddress($('validator-address').value, t('label.validator'));
     const systemState = assertObjectId($('system-state-id').value.trim(), t('label.systemState'));
     const amountNanos = parseIotaToNanos($('stake-amount').value);
-    const nonce = await vaultNonce(vaultId);
-    const sigs = dualSign(stakePayload(vaultId, validator, amountNanos, nonce), keys);
+    const [nonce, chainId] = await Promise.all([vaultNonce(vaultId), signingChainId(vaultId)]);
+    const sigs = dualSign(stakePayload(vaultId, validator, amountNanos, nonce, chainId), keys);
 
     const tx = new Transaction();
     tx.moveCall({
@@ -826,8 +839,8 @@ $('btn-unstake').addEventListener('click', async () => {
     const packageId = assertPackageId($('package-id').value.trim());
     const stakedId = assertObjectId($('staked-iota-id').value.trim(), t('label.stakedIota'));
     const systemState = assertObjectId($('system-state-id').value.trim(), t('label.systemState'));
-    const nonce = await vaultNonce(vaultId);
-    const sigs = dualSign(unstakePayload(vaultId, stakedId, nonce), keys);
+    const [nonce, chainId] = await Promise.all([vaultNonce(vaultId), signingChainId(vaultId)]);
+    const sigs = dualSign(unstakePayload(vaultId, stakedId, nonce, chainId), keys);
 
     const tx = new Transaction();
     tx.moveCall({

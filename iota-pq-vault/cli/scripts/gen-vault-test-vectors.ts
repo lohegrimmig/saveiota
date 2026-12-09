@@ -1,6 +1,6 @@
 /**
  * Generates Move #[test_only] vectors for pq_vault hybrid auth tests.
- * Run: npx tsx cli/scripts/gen-vault-test-vectors.ts > move/tests/vault_test_vectors.move
+ * Run: npx tsx cli/scripts/gen-vault-test-vectors.ts
  */
 import { ed25519 } from '@noble/curves/ed25519';
 import { slh_dsa_sha2_128s } from '@noble/post-quantum/slh-dsa.js';
@@ -11,6 +11,13 @@ import { HDKey } from '@scure/bip32';
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { testnetChainIdBytes } from '../src/chain-id.js';
+import {
+  rotatePayload,
+  stakePayload,
+  unstakePayload,
+  withdrawPayload,
+} from '../src/payloads.js';
 
 const MNEMONIC =
   'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about';
@@ -33,57 +40,8 @@ function hex(bytes: Uint8Array): string {
     .join('');
 }
 
-function buildWithdrawPayload(
-  vaultId: Uint8Array,
-  recipient: Uint8Array,
-  amount: bigint,
-  nonce: bigint,
-): Uint8Array {
-  const out: number[] = [];
-  const tag = new TextEncoder().encode('IOTA_PQ_VAULT_V1');
-  out.push(...tag, ...vaultId, ...recipient);
-  const amountLe = new Uint8Array(8);
-  const av = new DataView(amountLe.buffer);
-  av.setBigUint64(0, amount, true);
-  out.push(...amountLe);
-  const nonceLe = new Uint8Array(8);
-  const nv = new DataView(nonceLe.buffer);
-  nv.setBigUint64(0, nonce, true);
-  out.push(...nonceLe);
-  return new Uint8Array(out);
-}
-
-function buildStakePayload(
-  vaultId: Uint8Array,
-  validator: Uint8Array,
-  amount: bigint,
-  nonce: bigint,
-): Uint8Array {
-  const out: number[] = [];
-  const tag = new TextEncoder().encode('IOTA_PQ_VAULT_STAKE_V1');
-  out.push(...tag, ...vaultId, ...validator);
-  const amountLe = new Uint8Array(8);
-  new DataView(amountLe.buffer).setBigUint64(0, amount, true);
-  out.push(...amountLe);
-  const nonceLe = new Uint8Array(8);
-  new DataView(nonceLe.buffer).setBigUint64(0, nonce, true);
-  out.push(...nonceLe);
-  return new Uint8Array(out);
-}
-
-function buildRotatePayload(
-  vaultId: Uint8Array,
-  newEd: Uint8Array,
-  newSlh: Uint8Array,
-  nonce: bigint,
-): Uint8Array {
-  const out: number[] = [];
-  const tag = new TextEncoder().encode('IOTA_PQ_VAULT_ROTATE_V1');
-  out.push(...tag, ...vaultId, ...newEd, ...newSlh);
-  const nonceLe = new Uint8Array(8);
-  new DataView(nonceLe.buffer).setBigUint64(0, nonce, true);
-  out.push(...nonceLe);
-  return new Uint8Array(out);
+function bytesToVaultId(bytes: Uint8Array): string {
+  return `0x${hex(bytes)}`;
 }
 
 function dualSign(payload: Uint8Array, edSk: Uint8Array, slhSk: Uint8Array, slhPk: Uint8Array) {
@@ -102,41 +60,32 @@ const seed = mnemonicToSeedSync(MNEMONIC);
 const edSk = slip10Ed25519(seed);
 const edPk = ed25519.getPublicKey(edSk);
 const slh = slhKeypairFromSeed(seed);
+const chainId = testnetChainIdBytes();
 
-// Fixed 32-byte object ID bytes used in Move tests (NOT a real on-chain ID).
 const vaultId = new Uint8Array(32);
 for (let i = 0; i < 32; i++) vaultId[i] = (i * 3 + 1) & 0xff;
+const vaultIdStr = bytesToVaultId(vaultId);
 
-const recipient = new Uint8Array(32);
-recipient[31] = 0x42;
-const validator = new Uint8Array(32);
-validator[31] = 0x01;
+const recipient = '0x' + '0'.repeat(62) + '42';
+const validator = '0x' + '0'.repeat(63) + '1';
 
-const withdraw0 = buildWithdrawPayload(vaultId, recipient, 1_000_000_000n, 0n);
+const withdraw0 = withdrawPayload(vaultIdStr, recipient, 1_000_000_000n, 0n, chainId);
 const withdrawSigs0 = dualSign(withdraw0, edSk, slh.secretKey, slh.publicKey);
 
-const withdraw1 = buildWithdrawPayload(vaultId, recipient, 1_000_000_000n, 1n);
+const withdraw1 = withdrawPayload(vaultIdStr, recipient, 1_000_000_000n, 1n, chainId);
 const withdrawSigs1 = dualSign(withdraw1, edSk, slh.secretKey, slh.publicKey);
 
-const stake0 = buildStakePayload(vaultId, validator, 2_000_000_000n, 0n);
+const stake0 = stakePayload(vaultIdStr, validator, 2_000_000_000n, 0n, chainId);
 const stakeSigs0 = dualSign(stake0, edSk, slh.secretKey, slh.publicKey);
 
 const newEd = ed25519.getPublicKey(edSk);
 const newSlh = slh.publicKey;
-const rotate0 = buildRotatePayload(vaultId, newEd, newSlh, 0n);
+const rotate0 = rotatePayload(vaultIdStr, newEd, newSlh, 0n, chainId);
 const rotateSigs0 = dualSign(rotate0, edSk, slh.secretKey, slh.publicKey);
 
 const unstakeId = new Uint8Array(32);
 for (let i = 0; i < 32; i++) unstakeId[i] = (i * 5 + 2) & 0xff;
-function buildUnstakePayload(vaultId: Uint8Array, stakedId: Uint8Array, nonce: bigint): Uint8Array {
-  const out: number[] = [];
-  out.push(...new TextEncoder().encode('IOTA_PQ_VAULT_UNSTAKE_V1'), ...vaultId, ...stakedId);
-  const nonceLe = new Uint8Array(8);
-  new DataView(nonceLe.buffer).setBigUint64(0, nonce, true);
-  out.push(...nonceLe);
-  return new Uint8Array(out);
-}
-const unstake0 = buildUnstakePayload(vaultId, unstakeId, 0n);
+const unstake0 = unstakePayload(vaultIdStr, bytesToVaultId(unstakeId), 0n, chainId);
 const unstakeSigs0 = dualSign(unstake0, edSk, slh.secretKey, slh.publicKey);
 
 const out = `// AUTO-GENERATED by cli/scripts/gen-vault-test-vectors.ts — do not hand-edit.
@@ -147,6 +96,7 @@ module iota_pq_vault::vault_test_vectors;
 public fun ed25519_pk(): vector<u8> { x"${hex(edPk)}" }
 public fun slh_dsa_pk(): vector<u8> { x"${hex(slh.publicKey)}" }
 
+public fun chain_id_bytes(): vector<u8> { x"${hex(chainId)}" }
 public fun vault_id_bytes(): vector<u8> { x"${hex(vaultId)}" }
 public fun recipient_addr(): address { @0x42 }
 public fun validator_addr(): address { @0x1 }

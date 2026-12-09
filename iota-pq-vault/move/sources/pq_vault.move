@@ -30,6 +30,7 @@ const ED25519_PK_LEN: u64 = 32;
 const SLH_DSA_PK_LEN: u64 = 32;
 const ED25519_SIG_LEN: u64 = 64;
 const SLH_DSA_SIG_LEN: u64 = 7856;
+const CHAIN_IDENTIFIER_LEN: u64 = 32;
 
 // ── errors ───────────────────────────────────────────────────────────────────
 const EBadEd25519PkLen: u64 = 1;
@@ -42,12 +43,15 @@ const EBadSlhSigLen: u64 = 7;
 const EInvalidEd25519: u64 = 8;
 const EInvalidSlhDsa: u64 = 9;
 const EStakedPositionMissing: u64 = 10;
+const EBadChainIdentifierLen: u64 = 11;
 
 // ── vault object ─────────────────────────────────────────────────────────────
 /// Address-owned vault (`has key` only — not `store`) so `public_transfer` cannot move it.
 public struct PQVault<phantom T> has key {
     id: UID,
     owner: address,
+    /// Genesis checkpoint digest bytes (32) for this network, fixed at `create_vault`.
+    chain_id: vector<u8>,
     ed25519_pk: vector<u8>,
     slh_dsa_pk: vector<u8>,
     scheme_id: u8,
@@ -98,19 +102,23 @@ public struct KeysRotated has copy, drop {
 // ── lifecycle ────────────────────────────────────────────────────────────────
 
 /// Instantiate an empty hybrid PQ vault; transferred to `ctx.sender()`.
+/// `chain_id` must be the 32-byte genesis checkpoint digest for this network (see CLI `fetchChainIdBytes`).
 public entry fun create_vault<T>(
     ed25519_pk: vector<u8>,
     slh_dsa_pk: vector<u8>,
     scheme_id: u8,
+    chain_id: vector<u8>,
     ctx: &mut TxContext,
 ) {
     assert!(ed25519_pk.length() == ED25519_PK_LEN, EBadEd25519PkLen);
     assert!(slh_dsa_pk.length() == SLH_DSA_PK_LEN, EBadSlhPkLen);
     assert!(scheme_id == SCHEME_ED25519_PLUS_SLH_DSA_SHA2_128S, EUnknownScheme);
+    assert!(chain_id.length() == CHAIN_IDENTIFIER_LEN, EBadChainIdentifierLen);
 
     let vault = PQVault<T> {
         id: object::new(ctx),
         owner: ctx.sender(),
+        chain_id,
         ed25519_pk,
         slh_dsa_pk,
         scheme_id,
@@ -255,7 +263,8 @@ public entry fun rotate_keys<T>(
 
 public fun withdraw_signing_payload<T>(vault: &PQVault<T>, recipient: address, amount: u64): vector<u8> {
     let mut out = vector[];
-    append_bytes(&mut out, b"IOTA_PQ_VAULT_V1");
+    append_bytes(&mut out, b"IOTA_PQ_VAULT_V2");
+    append_chain_id(&mut out, &vault.chain_id);
     append_bytes(&mut out, object::id_bytes(vault));
     append_bytes(&mut out, address::to_bytes(recipient));
     append_bytes(&mut out, bcs::to_bytes(&amount));
@@ -265,7 +274,8 @@ public fun withdraw_signing_payload<T>(vault: &PQVault<T>, recipient: address, a
 
 public fun stake_signing_payload(vault: &PQVault<IOTA>, validator_address: address, amount: u64): vector<u8> {
     let mut out = vector[];
-    append_bytes(&mut out, b"IOTA_PQ_VAULT_STAKE_V1");
+    append_bytes(&mut out, b"IOTA_PQ_VAULT_STAKE_V2");
+    append_chain_id(&mut out, &vault.chain_id);
     append_bytes(&mut out, object::id_bytes(vault));
     append_bytes(&mut out, address::to_bytes(validator_address));
     append_bytes(&mut out, bcs::to_bytes(&amount));
@@ -275,7 +285,8 @@ public fun stake_signing_payload(vault: &PQVault<IOTA>, validator_address: addre
 
 public fun unstake_signing_payload<T>(vault: &PQVault<T>, staked_iota_id: ID): vector<u8> {
     let mut out = vector[];
-    append_bytes(&mut out, b"IOTA_PQ_VAULT_UNSTAKE_V1");
+    append_bytes(&mut out, b"IOTA_PQ_VAULT_UNSTAKE_V2");
+    append_chain_id(&mut out, &vault.chain_id);
     append_bytes(&mut out, object::id_bytes(vault));
     append_bytes(&mut out, object::id_to_bytes(&staked_iota_id));
     append_bytes(&mut out, bcs::to_bytes(&vault.nonce));
@@ -289,7 +300,8 @@ public fun rotate_keys_signing_payload<T>(
     nonce: u64,
 ): vector<u8> {
     let mut out = vector[];
-    append_bytes(&mut out, b"IOTA_PQ_VAULT_ROTATE_V1");
+    append_bytes(&mut out, b"IOTA_PQ_VAULT_ROTATE_V2");
+    append_chain_id(&mut out, &vault.chain_id);
     append_bytes(&mut out, object::id_bytes(vault));
     append_bytes(&mut out, *new_ed25519_pk);
     append_bytes(&mut out, *new_slh_dsa_pk);
@@ -300,6 +312,7 @@ public fun rotate_keys_signing_payload<T>(
 // ── getters ──────────────────────────────────────────────────────────────────
 
 public fun owner<T>(vault: &PQVault<T>): address { vault.owner }
+public fun chain_id<T>(vault: &PQVault<T>): &vector<u8> { &vault.chain_id }
 public fun nonce<T>(vault: &PQVault<T>): u64 { vault.nonce }
 public fun scheme_id<T>(vault: &PQVault<T>): u8 { vault.scheme_id }
 public fun ed25519_pk<T>(vault: &PQVault<T>): &vector<u8> { &vault.ed25519_pk }
@@ -342,6 +355,11 @@ fun append_bytes(dst: &mut vector<u8>, src: vector<u8>) {
     };
 }
 
+fun append_chain_id(dst: &mut vector<u8>, chain_id: &vector<u8>) {
+    assert!(chain_id.length() == CHAIN_IDENTIFIER_LEN, EBadChainIdentifierLen);
+    append_bytes(dst, *chain_id);
+}
+
 // ── test-only helpers (not deployed in production builds) ────────────────────
 
 #[test_only]
@@ -375,13 +393,16 @@ public fun rotate_keys_with_payload_for_testing<T>(
 
 #[test_only]
 public fun new_vault_for_testing<T>(
+    chain_id: vector<u8>,
     ed25519_pk: vector<u8>,
     slh_dsa_pk: vector<u8>,
     ctx: &mut TxContext,
 ): PQVault<T> {
+    assert!(chain_id.length() == CHAIN_IDENTIFIER_LEN, EBadChainIdentifierLen);
     PQVault<T> {
         id: object::new(ctx),
         owner: ctx.sender(),
+        chain_id,
         ed25519_pk,
         slh_dsa_pk,
         scheme_id: SCHEME_ED25519_PLUS_SLH_DSA_SHA2_128S,

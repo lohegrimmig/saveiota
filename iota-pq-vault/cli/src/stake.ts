@@ -3,6 +3,7 @@ import { IotaClient } from '@iota/iota-sdk/client';
 import { Ed25519Keypair } from '@iota/iota-sdk/keypairs/ed25519';
 import { Transaction } from '@iota/iota-sdk/transactions';
 import { dualSign, deriveHybridKeysFromMnemonic, IOTA_ED25519_PATH } from './keys.js';
+import { signingChainIdForVault } from './vault-chain-id.js';
 import { stakePayload, unstakePayload } from './payloads.js';
 import { IOTA_SYSTEM_STATE_TESTNET, iotaClientUrl, mnemonicFromEnvOrArgv, requireEnv } from './env.js';
 
@@ -40,8 +41,11 @@ async function runStake() {
     : Ed25519Keypair.deriveKeypair(mnemonic, IOTA_ED25519_PATH);
   const keys = deriveHybridKeysFromMnemonic(mnemonic);
   const client = new IotaClient({ url: iotaClientUrl() });
-  const nonce = await vaultNonce(client, vaultId);
-  const payload = stakePayload(vaultId, validator, amountNanos, nonce);
+  const [nonce, chainId] = await Promise.all([
+    vaultNonce(client, vaultId),
+    signingChainIdForVault(client, vaultId),
+  ]);
+  const payload = stakePayload(vaultId, validator, amountNanos, nonce, chainId);
   const sigs = dualSign(payload, keys);
 
   const tx = new Transaction();
@@ -82,8 +86,11 @@ async function runUnstake() {
     : Ed25519Keypair.deriveKeypair(mnemonic, IOTA_ED25519_PATH);
   const keys = deriveHybridKeysFromMnemonic(mnemonic);
   const client = new IotaClient({ url: iotaClientUrl() });
-  const nonce = await vaultNonce(client, vaultId);
-  const payload = unstakePayload(vaultId, stakedId, nonce);
+  const [nonce, chainId] = await Promise.all([
+    vaultNonce(client, vaultId),
+    signingChainIdForVault(client, vaultId),
+  ]);
+  const payload = unstakePayload(vaultId, stakedId, nonce, chainId);
   const sigs = dualSign(payload, keys);
 
   const tx = new Transaction();

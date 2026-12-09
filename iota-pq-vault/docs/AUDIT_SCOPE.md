@@ -16,7 +16,7 @@ Non-custodial on-chain vault: **Ed25519 + SLH-DSA-SHA2-128s** hybrid authorizati
 | Layer | Paths / artifacts | Review focus |
 |--------|-------------------|--------------|
 | **Move** | `move/sources/pq_vault.move`, `move/sources/slh_dsa_sha2_128s.move`, `move/tests/` | Access control, nonce replay, balance/stake invariants, SLH-DSA verify correctness vs FIPS-205 intent, gas/abort paths |
-| **CLI (TypeScript)** | `cli/src/keys.ts`, `payloads.ts`, `vault-keystore.ts`, `cross-verify.ts`, `withdraw.ts`, `stake.ts`, `deposit.ts`, `deploy-vault.ts` | Payload domain separation, BCS alignment with Move, hybrid signing, Scrypt/XChaCha20-Poly1305 profile format |
+| **CLI (TypeScript)** | `cli/src/keys.ts`, `payloads.ts`, `chain-id.ts`, `vault-chain-id.ts`, `vault-keystore.ts`, `cross-verify.ts`, `benchmark-withdraw-gas.ts`, ops scripts | **V2** payload + `PQVault.chain_id` alignment, BCS ↔ Move, hybrid signing, withdraw gas benchmark |
 | **Local UI** | `cli/ui/` (`app.ts`, `execute.ts`, `security.ts`, `i18n.ts`, `index.html`, CSP) | RPC allowlist, no secret logging, session handling, tx build/sign flows |
 | **CLI bridge** | `cli/scripts/ui-bridge.ts` | Localhost-only, Origin allowlist, rate limits, sign-only (no key exfiltration) |
 | **Docs** | `SECURITY.md`, this file | Threat model consistency |
@@ -61,7 +61,7 @@ Nicht-verwahrter On-Chain-Tresor: **Hybrid-Autorisierung** (Ed25519 + SLH-DSA-SH
 | Schicht | Pfade | Schwerpunkt |
 |--------|--------|-------------|
 | **Move** | `move/sources/pq_vault.move`, `slh_dsa_sha2_128s.move`, Tests | Zugriffskontrolle, Nonce/Replay, Saldo/Stake, SLH-Verifikation, Abbruchpfade |
-| **CLI** | `cli/src/*` (Keys, Payloads, Keystore, Cross-Verify, Ops) | Payload-Domänen, BCS ↔ Move, Verschlüsselung `.pqvault` |
+| **CLI** | `cli/src/*` (Keys, Payloads V2, Chain-Id, Keystore, Cross-Verify, Gas-Benchmark) | Domänen V2 + `chain_id`, BCS ↔ Move, `.pqvault` |
 | **UI** | `cli/ui/` | CSP, RPC-Allowlist, Sitzung, Transaktionsfluss |
 | **Bridge** | `cli/scripts/ui-bridge.ts` | Nur localhost, Origin, Sign-only |
 

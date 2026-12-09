@@ -139,10 +139,14 @@ On-chain Minimum für Staking: **1 IOTA** pro `stake_from_vault` (`MIN_STAKING_T
 
 | Action | Prefix |
 |--------|--------|
-| Withdraw | `IOTA_PQ_VAULT_V1 \|\| vault_id \|\| recipient \|\| bcs(amount) \|\| bcs(nonce)` |
-| Stake | `IOTA_PQ_VAULT_STAKE_V1 \|\| vault_id \|\| validator \|\| bcs(amount) \|\| bcs(nonce)` |
-| Unstake | `IOTA_PQ_VAULT_UNSTAKE_V1 \|\| vault_id \|\| staked_iota_id \|\| bcs(nonce)` |
-| Rotate | `IOTA_PQ_VAULT_ROTATE_V1 \|\| vault_id \|\| new_ed_pk \|\| new_slh_pk \|\| bcs(nonce)` |
+| Withdraw | `IOTA_PQ_VAULT_V2 \|\| chain_id[32] \|\| vault_id \|\| recipient \|\| bcs(amount) \|\| bcs(nonce)` |
+| Stake | `IOTA_PQ_VAULT_STAKE_V2 \|\| chain_id[32] \|\| vault_id \|\| validator \|\| bcs(amount) \|\| bcs(nonce)` |
+| Unstake | `IOTA_PQ_VAULT_UNSTAKE_V2 \|\| chain_id[32] \|\| vault_id \|\| staked_iota_id \|\| bcs(nonce)` |
+| Rotate | `IOTA_PQ_VAULT_ROTATE_V2 \|\| chain_id[32] \|\| vault_id \|\| new_ed_pk \|\| new_slh_pk \|\| bcs(nonce)` |
+
+`chain_id` is the 32-byte genesis checkpoint digest (same as `tx_context::chain_identifier` on network); stored in `PQVault.chain_id` at creation. Resolve off-chain via `fetchChainIdBytes` / `signingChainIdForVault` (`cli/src/chain-id.ts`, `vault-chain-id.ts`).
+
+Withdraw gas: `cd cli && npm run benchmark:withdraw-gas` — see `docs/GAS_BENCHMARK.md`.
 
 ## Acknowledgements
 

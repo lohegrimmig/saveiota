@@ -46,7 +46,8 @@
 - **Ed25519:** `iota::ed25519::ed25519_verify` (framework native) on canonical payloads  
 - **SLH-DSA-SHA2-128s:** **custom** full verifier in Move (`slh_dsa_sha2_128s`) — **primary audit hotspot**  
 - **Hybrid policy:** both signatures required + monotonic **nonce** per vault for withdraw/stake/unstake/rotate  
-- **Payload domains:** `IOTA_PQ_VAULT_V1`, `IOTA_PQ_VAULT_STAKE_V1`, `IOTA_PQ_VAULT_UNSTAKE_V1`, `IOTA_PQ_VAULT_ROTATE_V1` (see `payloads.ts` / `pq_vault.move`)
+- **Payload domains (V2):** `IOTA_PQ_VAULT_V2`, `IOTA_PQ_VAULT_STAKE_V2`, `IOTA_PQ_VAULT_UNSTAKE_V2`, `IOTA_PQ_VAULT_ROTATE_V2` — each canonical payload is `tag || chain_id[32] || …fields… || bcs(nonce)` (see `payloads.ts` / `pq_vault.move`)
+- **Chain binding:** `PQVault.chain_id` (32-byte genesis checkpoint digest) is set at `create_vault` and used for all signing payloads; off-chain signing loads it from the vault object and cross-checks RPC (`cli/src/vault-chain-id.ts`, `chain-id.ts`). V1 payloads/vaults are **obsolete**.
 
 ---
 
@@ -79,6 +80,16 @@
 
 ---
 
+## Withdraw gas benchmark (fill before auditor handoff)
+
+Run `cd cli && npm run benchmark:withdraw-gas` on a **V2 vault** (see `docs/GAS_BENCHMARK.md`). Paste JSON `computationCost` / `netGas` here:
+
+| computationCost | storageCost | storageRebate | netGas | protocolVersion | chain (short) |
+|-----------------|-------------|---------------|--------|-----------------|---------------|
+| _TBD after republish + new vault_ | | | | | e.g. `2304aa97` |
+
+---
+
 ## English one-liner for RFP
 
-> Audit hybrid PQ vault on IOTA Move: ~1k LOC custom Move (`pq_vault` + in-module SLH-DSA-SHA2-128s verifier), dual-signature withdraw/stake/unstake, no oracles/sponsors/multisig; framework staking only; off-chain TS signing alignment via cross-verify tests.
+> Audit hybrid PQ vault on IOTA Move: ~1k LOC custom Move (`pq_vault` + in-module SLH-DSA-SHA2-128s verifier), V2 payloads with per-vault chain_id binding, dual-signature withdraw/stake/unstake, no oracles/sponsors/multisig; framework staking only; off-chain TS signing alignment via cross-verify + vault test vectors; withdraw gas benchmark in `docs/GAS_BENCHMARK.md`.

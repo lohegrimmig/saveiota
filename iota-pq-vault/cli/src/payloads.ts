@@ -1,5 +1,7 @@
 /** Mirror `iota::address::to_bytes` / `std::bcs::to_bytes` for off-chain signing. */
 
+import { CHAIN_IDENTIFIER_LENGTH } from './chain-id.js';
+
 export function addressToBytes(addr: string): Uint8Array {
   const hex = addr.replace(/^0x/i, '').padStart(64, '0');
   if (hex.length !== 64) throw new Error(`Invalid address length: ${addr}`);
@@ -31,14 +33,23 @@ function concat(...parts: Uint8Array[]): Uint8Array {
   return out;
 }
 
+function assertChainId(chainId: Uint8Array): void {
+  if (chainId.length !== CHAIN_IDENTIFIER_LENGTH) {
+    throw new Error(`chain_id must be ${CHAIN_IDENTIFIER_LENGTH} bytes, got ${chainId.length}`);
+  }
+}
+
 export function withdrawPayload(
   vaultId: string,
   recipient: string,
   amount: bigint,
   nonce: bigint,
+  chainId: Uint8Array,
 ): Uint8Array {
+  assertChainId(chainId);
   return concat(
-    new TextEncoder().encode('IOTA_PQ_VAULT_V1'),
+    new TextEncoder().encode('IOTA_PQ_VAULT_V2'),
+    chainId,
     objectIdToBytes(vaultId),
     addressToBytes(recipient),
     bcsU64(amount),
@@ -51,9 +62,12 @@ export function stakePayload(
   validator: string,
   amount: bigint,
   nonce: bigint,
+  chainId: Uint8Array,
 ): Uint8Array {
+  assertChainId(chainId);
   return concat(
-    new TextEncoder().encode('IOTA_PQ_VAULT_STAKE_V1'),
+    new TextEncoder().encode('IOTA_PQ_VAULT_STAKE_V2'),
+    chainId,
     objectIdToBytes(vaultId),
     addressToBytes(validator),
     bcsU64(amount),
@@ -61,9 +75,16 @@ export function stakePayload(
   );
 }
 
-export function unstakePayload(vaultId: string, stakedIotaId: string, nonce: bigint): Uint8Array {
+export function unstakePayload(
+  vaultId: string,
+  stakedIotaId: string,
+  nonce: bigint,
+  chainId: Uint8Array,
+): Uint8Array {
+  assertChainId(chainId);
   return concat(
-    new TextEncoder().encode('IOTA_PQ_VAULT_UNSTAKE_V1'),
+    new TextEncoder().encode('IOTA_PQ_VAULT_UNSTAKE_V2'),
+    chainId,
     objectIdToBytes(vaultId),
     objectIdToBytes(stakedIotaId),
     bcsU64(nonce),
@@ -75,9 +96,12 @@ export function rotatePayload(
   newEd25519Pk: Uint8Array,
   newSlhPk: Uint8Array,
   nonce: bigint,
+  chainId: Uint8Array,
 ): Uint8Array {
+  assertChainId(chainId);
   return concat(
-    new TextEncoder().encode('IOTA_PQ_VAULT_ROTATE_V1'),
+    new TextEncoder().encode('IOTA_PQ_VAULT_ROTATE_V2'),
+    chainId,
     objectIdToBytes(vaultId),
     newEd25519Pk,
     newSlhPk,

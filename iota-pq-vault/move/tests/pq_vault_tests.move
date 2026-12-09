@@ -47,7 +47,7 @@ fun withdraw_success_with_hybrid_auth() {
     let mut scenario = test_scenario::begin(owner);
   {
         let ctx = scenario.ctx();
-        let mut vault = pq_vault::new_vault_for_testing<IOTA>(tv::ed25519_pk(), tv::slh_dsa_pk(), ctx);
+        let mut vault = pq_vault::new_vault_for_testing<IOTA>(tv::chain_id_bytes(), tv::ed25519_pk(), tv::slh_dsa_pk(), ctx);
         pq_vault::fund_for_testing(&mut vault, coin::mint_for_testing(5 * NANOS, ctx));
         pq_vault::withdraw_with_payload_for_testing(
             &mut vault,
@@ -72,7 +72,7 @@ fun withdraw_insufficient_balance_fail_fast() {
     let mut scenario = test_scenario::begin(owner);
   {
         let ctx = scenario.ctx();
-        let mut vault = pq_vault::new_vault_for_testing<IOTA>(tv::ed25519_pk(), tv::slh_dsa_pk(), ctx);
+        let mut vault = pq_vault::new_vault_for_testing<IOTA>(tv::chain_id_bytes(), tv::ed25519_pk(), tv::slh_dsa_pk(), ctx);
         pq_vault::withdraw_with_payload_for_testing(
             &mut vault,
             tv::recipient_addr(),
@@ -94,7 +94,7 @@ fun withdraw_bad_ed25519_rejected() {
     let mut scenario = test_scenario::begin(owner);
   {
         let ctx = scenario.ctx();
-        let mut vault = pq_vault::new_vault_for_testing<IOTA>(tv::ed25519_pk(), tv::slh_dsa_pk(), ctx);
+        let mut vault = pq_vault::new_vault_for_testing<IOTA>(tv::chain_id_bytes(), tv::ed25519_pk(), tv::slh_dsa_pk(), ctx);
         pq_vault::fund_for_testing(&mut vault, coin::mint_for_testing(5 * NANOS, ctx));
         pq_vault::withdraw_with_payload_for_testing(
             &mut vault,
@@ -117,7 +117,7 @@ fun withdraw_bad_slh_rejected() {
     let mut scenario = test_scenario::begin(owner);
   {
         let ctx = scenario.ctx();
-        let mut vault = pq_vault::new_vault_for_testing<IOTA>(tv::ed25519_pk(), tv::slh_dsa_pk(), ctx);
+        let mut vault = pq_vault::new_vault_for_testing<IOTA>(tv::chain_id_bytes(), tv::ed25519_pk(), tv::slh_dsa_pk(), ctx);
         pq_vault::fund_for_testing(&mut vault, coin::mint_for_testing(5 * NANOS, ctx));
         let mut bad = tv::withdraw_slh_sig_0();
         let b = *bad.borrow(1);
@@ -143,7 +143,7 @@ fun withdraw_replay_rejected() {
     let mut scenario = test_scenario::begin(owner);
   {
         let ctx = scenario.ctx();
-        let mut vault = pq_vault::new_vault_for_testing<IOTA>(tv::ed25519_pk(), tv::slh_dsa_pk(), ctx);
+        let mut vault = pq_vault::new_vault_for_testing<IOTA>(tv::chain_id_bytes(), tv::ed25519_pk(), tv::slh_dsa_pk(), ctx);
         pq_vault::fund_for_testing(&mut vault, coin::mint_for_testing(10 * NANOS, ctx));
         pq_vault::withdraw_with_payload_for_testing(
             &mut vault,
@@ -174,7 +174,7 @@ fun rotate_keys_success() {
     let mut scenario = test_scenario::begin(owner);
   {
         let ctx = scenario.ctx();
-        let mut vault = pq_vault::new_vault_for_testing<IOTA>(tv::ed25519_pk(), tv::slh_dsa_pk(), ctx);
+        let mut vault = pq_vault::new_vault_for_testing<IOTA>(tv::chain_id_bytes(), tv::ed25519_pk(), tv::slh_dsa_pk(), ctx);
         pq_vault::rotate_keys_with_payload_for_testing(
             &mut vault,
             tv::ed25519_pk(),

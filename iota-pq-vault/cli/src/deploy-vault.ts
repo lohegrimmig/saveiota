@@ -3,6 +3,7 @@ import { IotaClient } from '@iota/iota-sdk/client';
 import { Ed25519Keypair } from '@iota/iota-sdk/keypairs/ed25519';
 import { Transaction } from '@iota/iota-sdk/transactions';
 import { deriveHybridKeysFromMnemonic, IOTA_ED25519_PATH } from './keys.js';
+import { fetchChainIdBytes } from './chain-id.js';
 import { iotaClientUrl, mnemonicFromEnvOrArgv, requireEnv } from './env.js';
 
 const MODULE = 'pq_vault';
@@ -19,6 +20,7 @@ async function main() {
     : Ed25519Keypair.deriveKeypair(mnemonic, IOTA_ED25519_PATH);
   const hybrid = deriveHybridKeysFromMnemonic(mnemonic);
   const client = new IotaClient({ url: iotaClientUrl() });
+  const chainId = await fetchChainIdBytes(client);
 
   const tx = new Transaction();
   tx.moveCall({
@@ -28,6 +30,7 @@ async function main() {
       tx.pure.vector('u8', [...hybrid.ed25519.publicKey]),
       tx.pure.vector('u8', [...hybrid.slhDsaSha2128s.publicKey]),
       tx.pure.u8(1),
+      tx.pure.vector('u8', [...chainId]),
     ],
   });
 
