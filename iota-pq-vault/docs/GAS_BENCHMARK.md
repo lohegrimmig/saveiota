@@ -175,10 +175,11 @@ IOTA_PQ_VAULT_PACKAGE_ID_NEW=0x… npm run benchmark:verify-gas
 
 | Field | Value |
 |-------|-------|
-| Date (UTC) | _tbd_ |
-| Protocol version | _tbd_ |
-| Old package | _tbd_ |
-| New package | _tbd_ |
-| verify, old (`computationCost`) | _tbd_ |
-| verify, new (`computationCost`) | _tbd_ |
-| Saved per verify | _tbd_ |
+| Date (UTC) | 2026-12-10 |
+| Protocol version | 42 |
+| Old package | `0x0114ab53c95bc8b147b6fe5f756e85ff20febf08c47a92bd2616554c05017279` |
+| New package | `0x033ad9d4aa5feeb5da0b01c5c5c2f210daabc74ff3faf9317f8fceb267e42d5e` |
+| Publish tx digest (new) | `BtkpEk2KZPQzz9eoiRs3xG3hU4jbfucdK1xmPF8qk5do` |
+| verify, old (`computationCost`) | `2501000000` |
+| verify, new (`computationCost`) | `1075000000` |
+| Saved per verify | `1426000000` |
