@@ -138,3 +138,47 @@ Round 1 still shows the main points:
 | `bench_raw_baseline_624b` (100 iterations) | 178 |
 | `bench_raw_blake2b_624b` (100 iterations) | 314 |
 | `bench_raw_sha2_624b` (100 iterations) | 315 |
+
+---
+
+# Round 3: optimized verifier (`slh_dsa_sha2_128s.move`)
+
+The findings from `hash_bench` were applied to the production verifier. The output is byte-identical, still FIPS 205 / SHA-256.
+
+| Change | Why |
+|--------|-----|
+| ADRS_c lives inside one 86-byte buffer `pa = pk_seed ‖ 0^48 ‖ ADRS_c`; setters write at fixed offsets | Each thash is one copy + one append instead of copy + 2 appends |
+| WOTS+ chains write only the low byte of the hash address | Chain positions are < 16; upper bytes are zeroed once per WOTS+ |
+| No signature slices: all functions read `sig` at an offset, 16-byte pieces via loop-free `take16` | Removes ~20,000 per-byte loop iterations (`slice`, `append_slice`) per verify |
+| SHA-256 truncation as 16 straight-line pops | No loop counter per hash |
+| `concat*` per-byte loops replaced with `append`; `bytes_eq` with `==` | Fewer instructions in H_msg and the final comparison |
+
+**Correctness safeguards**
+
+- `tests/slh_dsa_reference.move`: frozen, test-only copy of the previous verifier.
+- `tests/slh_dsa_differential_tests.move`: old and new verifier must produce byte-identical FORS and hypertree roots for valid signatures (noble vector + all vault vectors) and for signatures mutated in R, the message, every FORS region and the WOTS+ / auth-path regions of all 7 hypertree layers.
+- Existing tests (`slh_dsa_verifier_tests`, `pq_vault_tests`) unchanged.
+
+**Measure**
+
+```bash
+cd cli
+npm run move:test
+npm run move:publish:testnet          # new package with optimized verifier
+IOTA_PQ_VAULT_PACKAGE_ID_NEW=0x… npm run benchmark:verify-gas
+# optional: IOTA_PQ_VAULT_PACKAGE_ID_OLD=0x… (default: package from the withdraw benchmark above)
+```
+
+`benchmark:verify-gas` calls `slh_dsa_sha2_128s::verify` directly via devInspect on both packages (no vault, keys or gas needed). It checks that both accept a valid noble signature and reject a tampered one.
+
+## Round 3 results
+
+| Field | Value |
+|-------|-------|
+| Date (UTC) | _tbd_ |
+| Protocol version | _tbd_ |
+| Old package | _tbd_ |
+| New package | _tbd_ |
+| verify, old (`computationCost`) | _tbd_ |
+| verify, new (`computationCost`) | _tbd_ |
+| Saved per verify | _tbd_ |

@@ -49,6 +49,7 @@
     "benchmark:withdraw-gas": "tsx src/benchmark-withdraw-gas.ts",
     "benchmark:withdraw-gas:keystore": "node scripts/benchmark-withdraw-gas-keystore.mjs",
     "benchmark:hash-gas": "tsx src/benchmark-hash-gas.ts",
+    "benchmark:verify-gas": "tsx src/benchmark-verify-gas.ts",
     "check:toolchain": "tsx src/check-toolchain.ts",
     "check:v2-ready": "tsx src/check-v2-ready.ts",
     "smoke:smart-account": "tsx src/smart-account/smoke.ts",

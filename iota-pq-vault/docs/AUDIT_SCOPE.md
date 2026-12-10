@@ -84,6 +84,7 @@ Nicht-verwahrter On-Chain-Tresor: **Hybrid-Autorisierung** (Ed25519 + SLH-DSA-SH
 | Field | Value (2025-12-09) |
 |--------|---------------------|
 | Git tag | `audit-baseline-2025-12-09` → commit `55f960b` |
+| Note | After this tag, `slh_dsa_sha2_128s.move` was gas-optimized (byte-identical output, differential tests against a frozen reference copy; see `docs/GAS_BENCHMARK.md`, round 3). A new baseline tag is needed before an audit. |
 | Meaning | **Code freeze for external review** — not evidence of a completed audit |
 | Testnet package (V2) | `0x0114ab53c95bc8b147b6fe5f756e85ff20febf08c47a92bd2616554c05017279` |
 | Example vault (V2) | `0xabc10ba89c930a8f008b771e6e8ee4b4c3c890e600766450508181b061b8fbbe` |
