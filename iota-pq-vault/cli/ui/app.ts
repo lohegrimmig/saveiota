@@ -29,6 +29,7 @@ import {
   resolveVaultOperation,
 } from '@cli/vault-operation.js';
 import { signAndExecute } from './execute.js';
+import { IS_NATIVE_APP, saveFileNative } from './native.js';
 import { fetchActiveValidatorOptions } from './validators.js';
 import {
   assertIotaAddress,
@@ -55,7 +56,7 @@ const DEFAULT_SYSTEM_STATE =
 const BRIDGE = 'http://127.0.0.1:39281';
 const STORAGE_KEY = 'iota_pq_vault_ui_v1';
 /** Phones have no local IOTA CLI and cannot reach the 127.0.0.1 bridge. */
-const IS_MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+const IS_MOBILE = IS_NATIVE_APP || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -422,7 +423,8 @@ function setKeyReadyHint(keys: import('@cli/keys.js').HybridKeyMaterial) {
   syncStatusBoard();
 }
 
-function downloadBytes(blob: Uint8Array, filename: string) {
+async function downloadBytes(blob: Uint8Array, filename: string) {
+  if (await saveFileNative(blob, filename, t('native.saveProfileTitle'))) return;
   const url = URL.createObjectURL(new Blob([blob], { type: 'application/octet-stream' }));
   const a = document.createElement('a');
   a.href = url;
@@ -691,7 +693,7 @@ $('btn-create-profile').addEventListener('click', async () => {
     const { blob, keys } = await createEncryptedVaultProfileAsync(p1);
     loadedProfileBlob = blob;
     sessionKeys = keys;
-    downloadBytes(blob, `vault-${keys.mnemonicFingerprint}.pqvault`);
+    await downloadBytes(blob, `vault-${keys.mnemonicFingerprint}.pqvault`);
     setKeyReadyHint(keys);
     $('profile-pass').value = '';
     $('profile-pass2').value = '';

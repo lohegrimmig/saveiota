@@ -68,6 +68,9 @@
     "@scure/bip39": "^1.6.0"
   },
   "devDependencies": {
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.2",
     "@types/node": "^22.10.0",
     "playwright": "^1.49.1",
     "tsx": "^4.19.2",
