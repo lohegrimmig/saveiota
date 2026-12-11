@@ -3,6 +3,25 @@
 All notable changes. Versions apply to the Move package (`iota-pq-vault/move/Move.toml`)
 and the CLI (`@lohegrimmig/saveiota-cli`).
 
+## [Unreleased]
+
+### Added
+- **Mobile-ready UI (Android step 1).** SLH-DSA signing, hybrid key derivation and `.pqvault`
+  scrypt encryption/decryption run in a Web Worker (`cli/ui/crypto-worker.ts`), so the page stays
+  responsive; a progress overlay shows the elapsed time (signing takes seconds on a computer and
+  up to ~30 s on a phone).
+- On phones (Android/iOS user agent) the CLI-only options (IOTA CLI bridge, "CLI only" key mode)
+  are hidden and gas defaults to a separate in-browser key.
+
+### Fixed
+- Creating or unlocking a `.pqvault` profile in the browser UI failed with
+  `Buffer is not defined` (Node-only API in `keys.ts` / `vault-keystore.ts`); replaced with
+  portable helpers in `cli/src/bytes.ts`. Existing `.pqvault` files stay compatible.
+- The vault's package was read without the RPC `showType` option, so the UI and CLI silently used
+  the package of the selected "era" instead of the vault's real package (wrong-package errors on
+  withdraw/stake, and the package field never auto-filled on refresh).
+- The UI log replaced typographic punctuation (—, …) with `?`.
+
 ## [0.2.0] — 2026-12-11
 
 ### Changed

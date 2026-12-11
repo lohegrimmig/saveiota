@@ -45,5 +45,7 @@ export function assertPackageId(id: string): string {
 
 /** Strip control chars from log lines (XSS hardening). */
 export function sanitizeLogLine(s: string): string {
-  return s.replace(/[^\x20-\x7E\u00A0-\u024F\n\r\t]/g, '?').slice(0, 2000);
+  // Allow typographic punctuation (U+2010–U+2027: dashes, quotes, bullet, ellipsis); bidi controls
+  // (U+202A–U+202E) and line/paragraph separators stay replaced.
+  return s.replace(/[^\x20-\x7E\u00A0-\u024F\u2010-\u2027\n\r\t]/g, '?').slice(0, 2000);
 }

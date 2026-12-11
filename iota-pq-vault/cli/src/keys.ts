@@ -5,6 +5,7 @@ import { sha512 } from '@noble/hashes/sha2';
 import { mnemonicToSeedSync, validateMnemonic } from '@scure/bip39';
 import { wordlist } from '@scure/bip39/wordlists/english';
 import { HDKey } from '@scure/bip32';
+import { bytesToHex } from './bytes.js';
 
 /** IOTA Rebased Ed25519 path (coin type 4218). */
 export const IOTA_ED25519_PATH = "m/44'/4218'/0'/0'/0'" as const;
@@ -30,7 +31,7 @@ export function deriveHybridKeysFromMnemonic(mnemonic: string): HybridKeyMateria
   const slhSeed = hmac(sha512, new TextEncoder().encode('iota-pq-vault-slh-dsa-v1'), seed).slice(0, 48);
   const slh = slh_dsa_sha2_128s.keygen(slhSeed);
 
-  const fingerprint = Buffer.from(seed.slice(0, 4)).toString('hex');
+  const fingerprint = bytesToHex(seed.slice(0, 4));
   return {
     mnemonicFingerprint: fingerprint,
     ed25519: { publicKey: edPk, secretKey: edSk },

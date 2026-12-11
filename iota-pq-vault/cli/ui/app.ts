@@ -3,8 +3,13 @@ import { Ed25519Keypair } from '@iota/iota-sdk/keypairs/ed25519';
 import { Transaction } from '@iota/iota-sdk/transactions';
 import { generateMnemonic, validateMnemonic } from '@scure/bip39';
 import { wordlist } from '@scure/bip39/wordlists/english';
-import { deriveHybridKeysFromMnemonic, dualSign, IOTA_ED25519_PATH } from '@cli/keys.js';
-import { createEncryptedVaultProfile, decryptVaultProfile } from '@cli/vault-keystore.js';
+import { IOTA_ED25519_PATH } from '@cli/keys.js';
+import {
+  createEncryptedVaultProfileAsync,
+  decryptVaultProfileAsync,
+  deriveHybridKeysAsync,
+  dualSignAsync,
+} from './pq-crypto.js';
 import { fetchChainIdBytes } from '@cli/chain-id.js';
 import { fetchNetworkStatus, vaultHasChainIdField } from '@cli/network-status.js';
 import {
@@ -49,6 +54,8 @@ const DEFAULT_SYSTEM_STATE =
   '0x0000000000000000000000000000000000000000000000000000000000000005';
 const BRIDGE = 'http://127.0.0.1:39281';
 const STORAGE_KEY = 'iota_pq_vault_ui_v1';
+/** Phones have no local IOTA CLI and cannot reach the 127.0.0.1 bridge. */
+const IS_MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -280,8 +287,8 @@ function syncVaultKeyPanels() {
   if (mode !== 'expert') {
     const same = document.querySelector<HTMLInputElement>('input[name="gas-mode"][value="same"]');
     if (same?.checked) {
-      const bridge = document.querySelector<HTMLInputElement>('input[name="gas-mode"][value="bridge"]');
-      bridge?.click();
+      const fallback = IS_MOBILE ? 'separate' : 'bridge';
+      document.querySelector<HTMLInputElement>(`input[name="gas-mode"][value="${fallback}"]`)?.click();
     }
   }
   for (const id of ['btn-create-vault', 'btn-withdraw', 'btn-stake', 'btn-unstake'] as const) {
@@ -328,7 +335,7 @@ async function tryUnlockProfileFromForm(): Promise<boolean> {
   const blob = await readProfileBlobFromUi();
   if (!blob) return false;
   try {
-    sessionKeys = decryptVaultProfile(blob, pass);
+    sessionKeys = await decryptVaultProfileAsync(blob, pass);
     setKeyReadyHint(sessionKeys);
     persistSession();
     syncProfileUnlockUi();
@@ -360,7 +367,7 @@ async function ensureHybridKeys() {
     }
     return sessionKeys;
   }
-  return deriveHybridKeysFromMnemonic(mnemonicValue());
+  return deriveHybridKeysAsync(mnemonicValue());
 }
 
 function syncStatusBoard() {
@@ -592,6 +599,24 @@ function restoreSession() {
   }
 }
 
+/** Hide CLI-only options on phones and pay gas from a separate key instead (see below). */
+function applyMobileDefaults() {
+  if (!IS_MOBILE) return;
+  document.documentElement.classList.add('is-mobile');
+  for (const sel of ['input[name="gas-mode"][value="bridge"]', 'input[name="vault-key-mode"][value="cli"]']) {
+    const input = document.querySelector<HTMLInputElement>(sel);
+    if (!input) continue;
+    input.disabled = true;
+    input.closest('label')?.classList.add('hidden');
+  }
+  if (gasMode() === 'bridge') {
+    document.querySelector<HTMLInputElement>('input[name="gas-mode"][value="separate"]')?.click();
+  }
+  if (vaultKeyMode() === 'cli') {
+    document.querySelector<HTMLInputElement>('input[name="vault-key-mode"][value="profile"]')?.click();
+  }
+}
+
 async function refreshNetworkStatus() {
   const el = $('network-status');
   try {
@@ -612,8 +637,8 @@ async function refreshNetworkStatus() {
 async function refreshVault() {
   if (!$('vault-id').value.trim().startsWith('0x')) return;
   const vaultId = assertObjectId($('vault-id').value.trim(), t('label.vaultId'));
-  const obj = await client().getObject({ id: vaultId, options: { showContent: true } });
-  const objectType = obj.data?.type;
+  const obj = await client().getObject({ id: vaultId, options: { showContent: true, showType: true } });
+  const objectType = obj.data?.type ?? (obj.data?.content as { type?: string } | undefined)?.type;
   if (objectType) {
     const pkg = packageIdFromVaultType(objectType);
     $('package-id').value = pkg;
@@ -656,12 +681,14 @@ document.querySelectorAll('input[name="vault-key-mode"]').forEach((r) => {
   });
 });
 
-$('btn-create-profile').addEventListener('click', () => {
+$('btn-create-profile').addEventListener('click', async () => {
+  const btn = $('btn-create-profile') as HTMLButtonElement;
+  btn.disabled = true;
   try {
     const p1 = $('profile-pass').value;
     const p2 = $('profile-pass2').value;
     if (p1 !== p2) throw new Error(t('errors.passMismatch'));
-    const { blob, keys } = createEncryptedVaultProfile(p1);
+    const { blob, keys } = await createEncryptedVaultProfileAsync(p1);
     loadedProfileBlob = blob;
     sessionKeys = keys;
     downloadBytes(blob, `vault-${keys.mnemonicFingerprint}.pqvault`);
@@ -673,6 +700,8 @@ $('btn-create-profile').addEventListener('click', () => {
     log(t('log.profileCreated'));
   } catch (e) {
     log(`${t('log.profilePrefix')} ${(e as Error).message}`);
+  } finally {
+    btn.disabled = false;
   }
 });
 
@@ -689,7 +718,7 @@ $('btn-unlock-profile').addEventListener('click', async () => {
       loadedProfileBlob = blob;
     }
     if (!blob) throw new Error(t('errors.noProfileFile'));
-    sessionKeys = decryptVaultProfile(blob, pass);
+    sessionKeys = await decryptVaultProfileAsync(blob, pass);
     setKeyReadyHint(sessionKeys);
     $('profile-pass-unlock').value = '';
     persistSession();
@@ -708,9 +737,9 @@ $('profile-file').addEventListener('change', () => {
   persistSession();
 });
 
-$('btn-gen-mnemonic').addEventListener('click', () => {
+$('btn-gen-mnemonic').addEventListener('click', async () => {
   $('mnemonic').value = generateMnemonic(wordlist, 256);
-  const h = deriveHybridKeysFromMnemonic($('mnemonic').value);
+  const h = await deriveHybridKeysAsync($('mnemonic').value);
   setKeyReadyHint(h);
   persistSession();
   log(t('log.mnemonicNew'));
@@ -873,7 +902,7 @@ $('btn-withdraw').addEventListener('click', async () => {
     const ctx = await vaultOpContext(vaultId);
     assertPackageMatchesVault(ctx, uiPackageId);
     const nonce = await vaultNonce(vaultId);
-    const sigs = dualSign(
+    const sigs = await dualSignAsync(
       buildWithdrawPayload(ctx, vaultId, recipient, amountNanos, nonce),
       keys,
     );
@@ -914,7 +943,7 @@ $('btn-stake').addEventListener('click', async () => {
     const ctx = await vaultOpContext(vaultId);
     assertPackageMatchesVault(ctx, uiPackageId);
     const nonce = await vaultNonce(vaultId);
-    const sigs = dualSign(buildStakePayload(ctx, vaultId, validator, amountNanos, nonce), keys);
+    const sigs = await dualSignAsync(buildStakePayload(ctx, vaultId, validator, amountNanos, nonce), keys);
 
     const tx = new Transaction();
     tx.moveCall({
@@ -951,7 +980,7 @@ $('btn-unstake').addEventListener('click', async () => {
     const ctx = await vaultOpContext(vaultId);
     assertPackageMatchesVault(ctx, uiPackageId);
     const nonce = await vaultNonce(vaultId);
-    const sigs = dualSign(buildUnstakePayload(ctx, vaultId, stakedId, nonce), keys);
+    const sigs = await dualSignAsync(buildUnstakePayload(ctx, vaultId, stakedId, nonce), keys);
 
     const tx = new Transaction();
     tx.moveCall({
@@ -1034,6 +1063,7 @@ $('package-id').value = DEFAULT_PACKAGE;
 if (DEFAULT_VAULT) $('vault-id').value = DEFAULT_VAULT;
 $('system-state-id').value = DEFAULT_SYSTEM_STATE;
 restoreSession();
+applyMobileDefaults();
 syncVaultEraHint();
 syncVaultKeyPanels();
 $('gas-key-wrap').classList.toggle('hidden', gasMode() !== 'separate');
