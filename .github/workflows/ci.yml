@@ -1,0 +1,96 @@
+# Continuous integration for Sav(e)IOTA: runs on every pull request and on pushes to main.
+# - move:  Move unit tests (vault + vendored fips205-move incl. NIST ACVP vectors) and a build
+#          with the pinned publish manifest (Move.toml / Move.lock).
+# - cli:   TypeScript typecheck + build, SLH-DSA cross-verify, local UI build.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Keep in sync with docs (docs/TESTNET_v1.38.1-rc_PREP.md) and the toolchain check.
+  IOTA_CLI_VERSION: v1.38.1-rc
+
+jobs:
+  move:
+    name: Move tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Cache IOTA CLI
+        id: iota-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.iota-cli
+          key: iota-cli-${{ env.IOTA_CLI_VERSION }}-linux-x86_64
+
+      - name: Install IOTA CLI
+        if: steps.iota-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/.iota-cli
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/iota.tgz" \
+            "https://github.com/iotaledger/iota/releases/download/${IOTA_CLI_VERSION}/iota-${IOTA_CLI_VERSION}-linux-x86_64.tgz"
+          tar -xzf "$RUNNER_TEMP/iota.tgz" -C ~/.iota-cli ./iota
+          rm "$RUNNER_TEMP/iota.tgz"
+
+      - name: Add IOTA CLI to PATH
+        run: |
+          echo "$HOME/.iota-cli" >> "$GITHUB_PATH"
+          "$HOME/.iota-cli/iota" --version
+
+      - name: Cache Move git dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.move
+          key: move-deps-${{ hashFiles('iota-pq-vault/move/Move.lock') }}
+          restore-keys: move-deps-
+
+      - name: Move unit tests
+        working-directory: iota-pq-vault/cli
+        run: node scripts/move-test.mjs
+
+      - name: Build with pinned publish manifest
+        working-directory: iota-pq-vault/move
+        run: iota move build --skip-fetch-latest-git-deps
+
+  cli:
+    name: CLI & UI
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: iota-pq-vault/cli
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: iota-pq-vault/cli/package-lock.json
+
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Build CLI
+        run: npm run build
+      - name: SLH-DSA cross-verify (noble vs Move-aligned reference)
+        run: npx tsx src/cross-verify.ts
+      - name: Build local UI
+        run: npm run ui:build
