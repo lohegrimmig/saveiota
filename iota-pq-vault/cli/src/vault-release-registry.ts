@@ -24,11 +24,25 @@ export type VaultReleaseRecord = {
 /** Newest entries first within each network. */
 export const VAULT_RELEASES: VaultReleaseRecord[] = [
   {
+    slug: 'testnet-v2-shared-fips205-2026-12',
+    network: 'testnet',
+    publishedOn: '2026-12-11',
+    packageId: '0xd23994734585396ec2e5786a76e5ba25ae342c1caa9db3b5c71294fd3289acfb',
+    layoutVersion: 2,
+    exampleVaultId: '0x6269bfc4ce84ab3408963c5cd14caa657117cb7f17cd4ec865952459c6129c26',
+    label: {
+      en: '0.2.0 shared vault, fips205-move verifier',
+      de: '0.2.0 Shared-Tresor, fips205-move-Verifier',
+      es: '0.2.0 bóveda compartida, verificador fips205-move',
+    },
+  },
+  {
     slug: 'testnet-v2-chain-id-2025-12',
     network: 'testnet',
     publishedOn: '2025-12-09',
     packageId: '0x0114ab53c95bc8b147b6fe5f756e85ff20febf08c47a92bd2616554c05017279',
     layoutVersion: 2,
+    drainOnly: true,
     exampleVaultId: '0xabc10ba89c930a8f008b771e6e8ee4b4c3c890e600766450508181b061b8fbbe',
     label: {
       en: 'V2 with chain_id (protocol 42 prep)',
