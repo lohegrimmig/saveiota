@@ -27,7 +27,7 @@ Public repository: package visibility follows GitHub Packages settings (publish 
 2. Commit and push `main`.
 3. Either:
    - **GitHub → Releases → New release** (tag e.g. `saveiota-cli-v0.1.1`) → triggers publish workflow, or
-   - **Actions → Publish Sav(e)IOTA CLI → Run workflow** (uses current `package.json` version).
+   - **Actions → Publish Sav(e)IOTA CLI → Run workflow** (uses current `package.json` version). If that version is already on GitHub Packages, the job skips `npm publish` and succeeds.
 4. Verify under **GitHub profile → Packages** or repo **Packages** tab.
 
 First publish: workflow must succeed once; until then the UI shows “No packages published”.
