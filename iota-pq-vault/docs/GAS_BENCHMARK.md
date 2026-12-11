@@ -47,7 +47,22 @@ publish → `create_vault` (shared) → `deposit` → `withdraw` sent from a **d
 | Publish netGas | `74248800` | `201291600` (12 modules incl. SHA2-128f) |
 
 Move unit-test gas units (`iota move test -s csv`, `withdraw_success_with_hybrid_auth`): **2,546,296 → 181,559** (~14×).
-Re-run `npm run benchmark:withdraw-gas` on testnet after publishing to record the testnet figure.
+
+### Testnet dry-run (2026-12-11)
+
+`npm run benchmark:withdraw-gas:keystore` against the published 0.2.0 package. Dry-run only (vault nonce unchanged).
+
+| Field | Value |
+|--------|--------|
+| Date (UTC) | 2026-12-11 |
+| Protocol version | **42** |
+| Package ID | `0xd23994734585396ec2e5786a76e5ba25ae342c1caa9db3b5c71294fd3289acfb` |
+| Vault object ID | `0x6269bfc4ce84ab3408963c5cd14caa657117cb7f17cd4ec865952459c6129c26` (shared) |
+| `iota` CLI version | `iota 1.38.1-rc-a02c80c2f8c2` |
+| **computationCost** | `179000000` (~0.179 IOTA) |
+| storageCost | `5023600` |
+| storageRebate | `4043200` |
+| **netGas** | `179980400` (~0.180 IOTA) |
 
 ## Notes
 
