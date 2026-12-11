@@ -5,6 +5,8 @@ and the CLI (`@lohegrimmig/saveiota-cli`).
 
 ## [Unreleased]
 
+## [0.2.1] — 2026-12-11
+
 ### Added
 - **Mobile-ready UI (Android step 1).** SLH-DSA signing, hybrid key derivation and `.pqvault`
   scrypt encryption/decryption run in a Web Worker (`cli/ui/crypto-worker.ts`), so the page stays
@@ -21,6 +23,9 @@ and the CLI (`@lohegrimmig/saveiota-cli`).
   the package of the selected "era" instead of the vault's real package (wrong-package errors on
   withdraw/stake, and the package field never auto-filled on refresh).
 - The UI log replaced typographic punctuation (—, …) with `?`.
+
+### Changed
+- The CLI registry records the published 0.2.0 testnet package and its shared vault.
 
 ## [0.2.0] — 2026-12-11
 
