@@ -15,7 +15,7 @@ Non-custodial on-chain vault: **Ed25519 + SLH-DSA-SHA2-128s** hybrid authorizati
 
 | Layer | Paths / artifacts | Review focus |
 |--------|-------------------|--------------|
-| **Move** | `move/sources/pq_vault.move`, `move/sources/slh_dsa_sha2_128s.move`, `move/tests/` | Access control, nonce replay, balance/stake invariants, SLH-DSA verify correctness vs FIPS-205 intent, gas/abort paths |
+| **Move** | `move/sources/pq_vault.move`, `move/sources/fips205/` (vendored fips205-move), `move/tests/` | Access control, nonce replay, balance/stake invariants, SLH-DSA verify correctness vs FIPS-205 intent, gas/abort paths |
 | **CLI (TypeScript)** | `cli/src/keys.ts`, `payloads.ts`, `chain-id.ts`, `vault-chain-id.ts`, `vault-keystore.ts`, `cross-verify.ts`, `benchmark-withdraw-gas.ts`, ops scripts | **V2** payload + `PQVault.chain_id` alignment, BCS ↔ Move, hybrid signing, withdraw gas benchmark |
 | **Local UI** | `cli/ui/` (`app.ts`, `execute.ts`, `security.ts`, `i18n.ts`, `index.html`, CSP) | RPC allowlist, no secret logging, session handling, tx build/sign flows |
 | **CLI bridge** | `cli/scripts/ui-bridge.ts` | Localhost-only, Origin allowlist, rate limits, sign-only (no key exfiltration) |
@@ -60,7 +60,7 @@ Nicht-verwahrter On-Chain-Tresor: **Hybrid-Autorisierung** (Ed25519 + SLH-DSA-SH
 
 | Schicht | Pfade | Schwerpunkt |
 |--------|--------|-------------|
-| **Move** | `move/sources/pq_vault.move`, `slh_dsa_sha2_128s.move`, Tests | Zugriffskontrolle, Nonce/Replay, Saldo/Stake, SLH-Verifikation, Abbruchpfade |
+| **Move** | `move/sources/pq_vault.move`, `sources/fips205/` (eingebundenes fips205-move), Tests | Zugriffskontrolle, Nonce/Replay, Saldo/Stake, SLH-Verifikation, Abbruchpfade |
 | **CLI** | `cli/src/*` (Keys, Payloads V2, Chain-Id, Keystore, Cross-Verify, Gas-Benchmark) | Domänen V2 + `chain_id`, BCS ↔ Move, `.pqvault` |
 | **UI** | `cli/ui/` | CSP, RPC-Allowlist, Sitzung, Transaktionsfluss |
 | **Bridge** | `cli/scripts/ui-bridge.ts` | Nur localhost, Origin, Sign-only |

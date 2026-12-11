@@ -49,7 +49,7 @@ The name reflects the goal: **save value on IOTA** with cryptography meant to st
 - **Shared object** (since V2.1): any gas wallet can submit vault transactions — authority comes only from the hybrid signatures, so losing or leaking the gas key cannot freeze the vault  
 - **Deposit** without PQ verify; **withdraw / stake / unstake / rotate_keys** with Ed25519 + SLH-DSA  
 - **V2** payloads bind to network `chain_id`; legacy **V1** vaults can still be drained via publish-era registry  
-- In-vault staking via `iota_system`; pure-Move SLH-DSA verifier (FIPS-205 aligned)
+- In-vault staking via `iota_system`; SLH-DSA verification via vendored [fips205-move](https://github.com/alexsporn/fips205-move) (gas-optimized, NIST ACVP-tested; ~0.18 IOTA per withdraw)
 
 **CLI & local browser wizard**
 
@@ -134,7 +134,7 @@ Der Name steht für **Wert auf IOTA sichern** mit Verfahren, die auch im Blick a
 - **Geteiltes Objekt** (ab V2.1): jede Gas-Wallet kann Vault-Transaktionen senden — Berechtigung nur über die Hybrid-Signaturen; Verlust oder Diebstahl des Gas-Keys kann den Tresor nicht einfrieren  
 - **Einzahlung** ohne PQ-Verify; **Auszahlung / Stake / Unstake / rotate_keys** hybrid signiert  
 - **V2** mit `chain_id`; alte **V1**-Vaults per Publish-Ära noch leerbar  
-- Staking über `iota_system`; SLH-DSA-Verifikation in Move (FIPS-205)
+- Staking über `iota_system`; SLH-DSA-Verifikation über eingebundenes [fips205-move](https://github.com/alexsporn/fips205-move) (gas-optimiert, mit NIST-ACVP-Vektoren getestet; ~0,18 IOTA pro Auszahlung)
 
 **CLI & lokaler Browser-Assistent**
 
@@ -215,7 +215,7 @@ El nombre expresa **guardar valor en IOTA** con criptografía pensada también p
 - **Objeto compartido** (desde V2.1): cualquier monedero gas puede enviar transacciones — la autorización viene solo de las firmas híbridas; perder o filtrar la clave gas no puede congelar la bóveda  
 - **Depósito** sin PQ; **retiro / stake / unstake / rotate_keys** con firma híbrida  
 - **V2** con `chain_id`; bóvedas **V1** aún vaciables vía registro de época de publicación  
-- Staking vía `iota_system`; verificador SLH-DSA en Move (FIPS-205)
+- Staking vía `iota_system`; verificación SLH-DSA mediante [fips205-move](https://github.com/alexsporn/fips205-move) integrado (optimizado en gas, probado con vectores NIST ACVP; ~0,18 IOTA por retiro)
 
 **CLI y asistente local en navegador**
 

@@ -18,7 +18,7 @@ use iota::transfer;
 use iota::tx_context::TxContext;
 use iota_system::iota_system::{Self, IotaSystemState};
 use iota_system::staking_pool::StakedIota;
-use iota_pq_vault::slh_dsa_sha2_128s;
+use fips205::slh_dsa_sha2_128s;
 
 // ── scheme identifiers ───────────────────────────────────────────────────────
 const SCHEME_ED25519_PLUS_SLH_DSA_SHA2_128S: u8 = 1;
@@ -348,7 +348,7 @@ fun assert_hybrid_auth<T>(
         EInvalidEd25519,
     );
     assert!(
-        slh_dsa_sha2_128s::verify(&vault.slh_dsa_pk, &payload, &slh_dsa_sig),
+        slh_dsa_sha2_128s::verify(&payload, &slh_dsa_sig, &vault.slh_dsa_pk),
         EInvalidSlhDsa,
     );
     vault.nonce = vault.nonce + 1;

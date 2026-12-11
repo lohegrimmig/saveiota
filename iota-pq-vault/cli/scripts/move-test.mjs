@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -18,7 +18,14 @@ const extra = args.filter((a, i) => i !== gasIdx && i !== gasIdx + 1);
 // Use `--publish-toml` only with an `iota` CLI built from `rev = testnet` / v1.38+.
 const usePublishToml = args.includes('--publish-toml');
 if (!usePublishToml) {
-  if (!existsSync(backup)) copyFileSync(canonical, backup);
+  // A leftover backup means an earlier run crashed before restoring: restore it first so we
+  // never mistake the implicit manifest for the canonical one. Otherwise take a fresh backup,
+  // so edits to Move.toml since the last run are not reverted.
+  if (existsSync(backup)) {
+    copyFileSync(backup, canonical);
+  } else {
+    copyFileSync(canonical, backup);
+  }
   writeFileSync(canonical, readFileSync(implicit, 'utf8'));
 }
 
@@ -27,6 +34,7 @@ const res = spawnSync('iota', testArgs, { cwd: root, stdio: 'inherit', shell: tr
 
 if (!usePublishToml && existsSync(backup)) {
   writeFileSync(canonical, readFileSync(backup, 'utf8'));
+  rmSync(backup);
 }
 
 process.exit(res.status ?? 1);

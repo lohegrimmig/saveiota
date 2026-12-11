@@ -12,3 +12,5 @@ IotaSystem = { git = "https://github.com/iotaledger/iota.git", subdir = "crates/
 
 [addresses]
 iota_pq_vault = "0x0"
+# Vendored fips205-move (sources/fips205/) — compiled into this package, same address on publish.
+fips205 = "0x0"

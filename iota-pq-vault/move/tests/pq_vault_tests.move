@@ -6,7 +6,7 @@ use iota::ed25519;
 use iota::iota::IOTA;
 use iota::test_scenario;
 use iota_pq_vault::pq_vault;
-use iota_pq_vault::slh_dsa_sha2_128s;
+use fips205::slh_dsa_sha2_128s;
 use iota_pq_vault::vault_test_vectors as tv;
 
 const NANOS: u64 = 1_000_000_000;
@@ -18,7 +18,7 @@ fun hybrid_withdraw_payload_signatures_verify() {
         ed25519::ed25519_verify(&tv::withdraw_ed25519_sig_0(), &tv::ed25519_pk(), &payload),
         0,
     );
-    assert!(slh_dsa_sha2_128s::verify(&tv::slh_dsa_pk(), &payload, &tv::withdraw_slh_sig_0()), 1);
+    assert!(slh_dsa_sha2_128s::verify(&payload, &tv::withdraw_slh_sig_0(), &tv::slh_dsa_pk()), 1);
 }
 
 #[test]
@@ -28,7 +28,7 @@ fun hybrid_stake_and_unstake_payloads_verify() {
         ed25519::ed25519_verify(&tv::stake_ed25519_sig_0(), &tv::ed25519_pk(), &stake_payload),
         10,
     );
-    assert!(slh_dsa_sha2_128s::verify(&tv::slh_dsa_pk(), &stake_payload, &tv::stake_slh_sig_0()), 11);
+    assert!(slh_dsa_sha2_128s::verify(&stake_payload, &tv::stake_slh_sig_0(), &tv::slh_dsa_pk()), 11);
 
     let unstake_payload = tv::unstake_payload_0();
     assert!(
@@ -36,7 +36,7 @@ fun hybrid_stake_and_unstake_payloads_verify() {
         12,
     );
     assert!(
-        slh_dsa_sha2_128s::verify(&tv::slh_dsa_pk(), &unstake_payload, &tv::unstake_slh_sig_0()),
+        slh_dsa_sha2_128s::verify(&unstake_payload, &tv::unstake_slh_sig_0(), &tv::slh_dsa_pk()),
         13,
     );
 }
