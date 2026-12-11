@@ -17,6 +17,14 @@ Refresh vault in the UI to auto-fill **Package ID** from the object type before 
 
 **Future upgrades:** prefer **new entry points** (`withdraw_v2`) or an explicit **`migrate_v1_to_v2`** that creates a new vault and moves balance; do not assume an in-place struct field can be added to live objects.
 
+## V2.1 — shared vaults
+
+`create_vault` now calls `transfer::share_object` instead of transferring the vault to the creating gas address. Signing payloads are **unchanged** (they never contained an owner), so CLI/UI signing and test vectors are unaffected; `tx.object(vaultId)` resolves shared objects automatically.
+
+**Why:** an address-owned vault can only be used in transactions signed by its owner — a classical Ed25519 gas key. Losing that key froze the vault forever, and a quantum attacker who recovered it could hold the vault hostage (no theft, since outflows still need SLH-DSA, but a permanent freeze). As a shared object the vault's only authority is the hybrid signature pair.
+
+**Existing vaults:** a Move object cannot be converted from owned to shared after creation. Vaults created before this change stay bound to their creating gas address. To migrate: create a new vault, then `withdraw` the full balance (and `unstake` positions first) from the old vault into a gas wallet and `deposit` into the new one — while you still hold the old gas key.
+
 ## Steps
 
 1. **Toolchain:** IOTA CLI **v1.38.1-rc+**, `cd cli && npm ci && npm run check:toolchain` (protocol ≥ 42 after epoch 752).

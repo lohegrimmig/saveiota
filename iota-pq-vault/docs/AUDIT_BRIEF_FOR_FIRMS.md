@@ -12,7 +12,7 @@
 | Module | File | Role |
 |--------|------|------|
 | `iota_pq_vault::pq_vault` | `move/sources/pq_vault.move` | `PQVault<T>` object, deposit, hybrid-auth withdraw/stake/unstake, `rotate_keys`, staking via `iota_system` |
-| `iota_pq_vault::slh_dsa_sha2_128s` | `move/sources/slh_dsa_sha2_128s.move` | Pure-Move SLH-DSA-SHA2-128s signature verification (stateless, FIPS-205 aligned) |
+| `fips205::*` (vendored) | `move/sources/fips205/` | [fips205-move](https://github.com/alexsporn/fips205-move) @ `29cd503`, unmodified, Apache-2.0 — pure-Move SLH-DSA (SHA2-128s/128f) verification; ships its own NIST ACVP tests. `pq_vault` calls `fips205::slh_dsa_sha2_128s::verify`. See `VENDORED.md`. |
 
 **Not in repo / out of scope:** `escrow.move`, `safestep.move`, `authenticator.move`, Smart Accounts, Pyth, sponsor wrappers.
 
@@ -27,10 +27,10 @@
 **Physical lines (approx., first-party production Move):**
 
 - `pq_vault.move` — **~450** LOC  
-- `slh_dsa_sha2_128s.move` — **~570** LOC  
-- **~1,020** LOC Move production total  
+- `sources/fips205/` (vendored, non-test) — **~1,200** LOC across 11 modules  
+- **~1,690** LOC Move production total  
 
-**Rough nSLOC (est.):** **~700–850** nSLOC production Move (SLH verifier dominates).
+**Rough nSLOC (est.):** **~1,000–1,200** nSLOC production Move (vendored SLH verifier dominates; only ~480 LOC are first-party).
 
 **Off-chain signing / alignment (recommended crypto audit companion):**
 
@@ -65,7 +65,7 @@
 | **CLI / TS** | `@iota/iota-sdk`, `@noble/curves`, `@noble/post-quantum`, `@scure/bip39` | Off-chain key derivation & signing |
 | **IOTA v1.38 Smart Accounts / builtin authenticators** | **Not integrated** | Planned as **separate update pack** — [SMART_ACCOUNTS_UPDATE_PACK.md](./SMART_ACCOUNTS_UPDATE_PACK.md) (out of baseline audit scope) |
 
-**Trust model summary:** Vault object is `has key` only (no `public_transfer`). Deposits are **unauthenticated**. Outflows require **hybrid** signatures. Gas wallet is **orthogonal** (pays fees; separate from vault keys).
+**Trust model summary:** Vault object is `has key` only (no `public_transfer`) and, since V2.1, a **shared object** — the transaction sender has no authority. Deposits are **unauthenticated**. Outflows require **hybrid** signatures. Gas wallet is **orthogonal** (pays fees; separate from vault keys).
 
 ---
 

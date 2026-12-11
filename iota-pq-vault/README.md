@@ -23,9 +23,9 @@ Provided **“AS IS”** without warranty or hosted services. All tooling is **l
 
 | Property | Behavior |
 |----------|----------|
-| `PQVault<T>` abilities | `has key` **only** (no `store`) — address-owned Fast-Path object; not `public_transfer`-able |
+| `PQVault<T>` abilities | `has key` **only** (no `store`) — **shared object** since V2.1 (`create_vault` calls `share_object`); not `public_transfer`-able. Any sender may submit vault txs; authority = hybrid signatures only. Pre-V2.1 vaults remain address-owned by their creator. |
 | Admin / fees | None — non-custodial, no `UpgradeCap` over user vaults |
-| PQ verification order | Input checks → sig lengths (64 / 7856) → `ed25519_verify` → pure-Move `slh_dsa_sha2_128s::verify` → `nonce++` |
+| PQ verification order | Input checks → sig lengths (64 / 7856) → `ed25519_verify` → `fips205::slh_dsa_sha2_128s::verify` (vendored [fips205-move](./move/sources/fips205/VENDORED.md)) → `nonce++` |
 | Staking | `ObjectTable<ID, StakedIota>` — stake/unstake via `iota_system` non-entry helpers |
 | `scheme_id` | `1` = `ED25519_PLUS_SLH_DSA_SHA2_128S`; `rotate_keys` for future ML-DSA migration |
 
@@ -171,7 +171,7 @@ Withdraw gas: `cd cli && npm run benchmark:withdraw-gas` — see `docs/GAS_BENCH
 
 ## Acknowledgements
 
-The SLH-DSA-SHA2-128s Move verifier derives from the byte-exact FIPS-205 approach cross-checked against `@noble/post-quantum` (see `cli/src/cross-verify.ts` and `move/sources/slh_dsa_sha2_128s.move`).
+On-chain SLH-DSA verification uses [fips205-move](https://github.com/alexsporn/fips205-move) by Alexander Sporn (Apache-2.0), vendored unmodified under `move/sources/fips205/` — see [VENDORED.md](./move/sources/fips205/VENDORED.md). Signatures produced by `@noble/post-quantum` (CLI signer) are cross-checked against it in `move/tests/slh_dsa_verifier_tests.move`. The project's earlier in-house verifier was replaced because it cost ~14× more gas and had no NIST ACVP coverage.
 
 ## License
 

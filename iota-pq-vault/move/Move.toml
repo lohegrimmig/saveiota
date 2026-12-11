@@ -1,7 +1,7 @@
 [package]
 name = "iota_pq_vault"
 edition = "2024"
-version = "0.1.0"
+version = "0.2.0"
 
 # IOTA Rebased framework (testnet). Pin explicit git deps for reproducible `iota move publish`.
 # IMPORTANT: `iota move test` requires an `iota` CLI built from the same `rev` (or omit the block
@@ -12,3 +12,5 @@ IotaSystem = { git = "https://github.com/iotaledger/iota.git", subdir = "crates/
 
 [addresses]
 iota_pq_vault = "0x0"
+# Vendored fips205-move (sources/fips205/) — compiled into this package, same address on publish.
+fips205 = "0x0"

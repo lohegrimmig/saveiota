@@ -41,14 +41,21 @@ The name reflects the goal: **save value on IOTA** with cryptography meant to st
 | **Chain** | IOTA Rebased (MoveVM), testnet |
 | **License** | MIT — [iota-pq-vault/LICENSE](./iota-pq-vault/LICENSE) |
 
+### What's new in v0.2.0
+
+- **Shared vault — gas key is no longer a single point of failure.** New vaults are shared objects: any gas wallet can submit vault transactions, and only the hybrid Ed25519 + SLH-DSA signatures authorize them. Losing the gas key no longer locks the vault, and an attacker who breaks the (classical) gas key cannot freeze it. Vaults created with v0.1.0 stay bound to their creating gas address — migrate by withdrawing into a new vault.
+- **~14× cheaper withdrawals.** SLH-DSA verification now uses the gas-optimized, NIST ACVP-tested [fips205-move](https://github.com/alexsporn/fips205-move) (vendored unmodified, Apache-2.0): withdraw ≈ **0.18 IOTA** instead of ≈ 2.58 IOTA. Keys and signatures are unchanged.
+- Still **hybrid and post-quantum**: every outflow needs both signatures. Still **unaudited, testnet only**. Details: [CHANGELOG.md](./CHANGELOG.md).
+
 ### Features
 
 **On-chain (`PQVault`)**
 
 - Hybrid vault object (`has key` only) — no `public_transfer`, no admin fees  
+- **Shared object** (since V2.1): any gas wallet can submit vault transactions — authority comes only from the hybrid signatures, so losing or leaking the gas key cannot freeze the vault  
 - **Deposit** without PQ verify; **withdraw / stake / unstake / rotate_keys** with Ed25519 + SLH-DSA  
 - **V2** payloads bind to network `chain_id`; legacy **V1** vaults can still be drained via publish-era registry  
-- In-vault staking via `iota_system`; pure-Move SLH-DSA verifier (FIPS-205 aligned)
+- In-vault staking via `iota_system`; SLH-DSA verification via vendored [fips205-move](https://github.com/alexsporn/fips205-move) (gas-optimized, NIST ACVP-tested; ~0.18 IOTA per withdraw)
 
 **CLI & local browser wizard**
 
@@ -60,7 +67,7 @@ The name reflects the goal: **save value on IOTA** with cryptography meant to st
 | | **Vault key** (step 1) | **Gas wallet** (step 2) |
 |--|------------------------|-------------------------|
 | **Purpose** | Hybrid signatures for withdraw / stake / unstake | Pay fees; **source** for deposits into the vault |
-| **Loss** | Without backup, vault is **unusable** on-chain | New gas wallet OK if **vault** backup exists |
+| **Loss** | Without backup, vault is **unusable** on-chain | New gas wallet OK if **vault** backup exists (shared vaults, V2.1+; older vaults stay bound to the creating gas address) |
 | **Theft of this key alone** | Full vault control (+ gas to send txs) | No withdraw; only gas / deposits |
 
 The **vault object ID** is not a bank IBAN — deposits use the `deposit` transaction from your gas wallet.
@@ -125,14 +132,21 @@ Der Name steht für **Wert auf IOTA sichern** mit Verfahren, die auch im Blick a
 | **Chain** | IOTA Rebased (MoveVM), Testnet |
 | **Lizenz** | MIT — [iota-pq-vault/LICENSE](./iota-pq-vault/LICENSE) |
 
+### Neu in v0.2.0
+
+- **Geteilter Tresor — der Gas-Key ist kein Single Point of Failure mehr.** Neue Tresore sind geteilte Objekte: Jede Gas-Wallet kann Tresor-Transaktionen senden, berechtigt wird nur über die Hybrid-Signaturen (Ed25519 + SLH-DSA). Gas-Key verloren heißt nicht mehr Tresor gesperrt, und wer den (klassischen) Gas-Key bricht, kann den Tresor nicht einfrieren. Tresore aus v0.1.0 bleiben an ihre Gas-Adresse gebunden — Umzug per Auszahlung in einen neuen Tresor.
+- **Auszahlungen ~14× günstiger.** Die SLH-DSA-Prüfung nutzt jetzt das gas-optimierte, mit NIST-ACVP-Vektoren getestete [fips205-move](https://github.com/alexsporn/fips205-move) (unverändert eingebunden, Apache-2.0): Auszahlung ≈ **0,18 IOTA** statt ≈ 2,58 IOTA. Schlüssel und Signaturen bleiben gleich.
+- Weiterhin **hybrid und post-quantum**: Jeder Abfluss braucht beide Signaturen. Weiterhin **nicht auditiert, nur Testnet**. Details: [CHANGELOG.md](./CHANGELOG.md).
+
 ### Funktionen
 
 **On-chain (`PQVault`)**
 
 - Tresor nur `has key` — kein `public_transfer`, keine Vault-Gebühren  
+- **Geteiltes Objekt** (ab V2.1): jede Gas-Wallet kann Vault-Transaktionen senden — Berechtigung nur über die Hybrid-Signaturen; Verlust oder Diebstahl des Gas-Keys kann den Tresor nicht einfrieren  
 - **Einzahlung** ohne PQ-Verify; **Auszahlung / Stake / Unstake / rotate_keys** hybrid signiert  
 - **V2** mit `chain_id`; alte **V1**-Vaults per Publish-Ära noch leerbar  
-- Staking über `iota_system`; SLH-DSA-Verifikation in Move (FIPS-205)
+- Staking über `iota_system`; SLH-DSA-Verifikation über eingebundenes [fips205-move](https://github.com/alexsporn/fips205-move) (gas-optimiert, mit NIST-ACVP-Vektoren getestet; ~0,18 IOTA pro Auszahlung)
 
 **CLI & lokaler Browser-Assistent**
 
@@ -144,7 +158,7 @@ Der Name steht für **Wert auf IOTA sichern** mit Verfahren, die auch im Blick a
 | | **Vault-Schlüssel** (Schritt 1) | **Gas-Wallet** (Schritt 2) |
 |--|----------------------------------|----------------------------|
 | **Zweck** | Hybrid-Signatur für Auszahlung / Stake / Unstake | Gebühren; **Quelle** für Einzahlungen in den Tresor |
-| **Verlust** | Ohne Backup Tresor **nicht steuerbar** | Neue Gas-Wallet möglich; **Vault-Backup** nötig |
+| **Verlust** | Ohne Backup Tresor **nicht steuerbar** | Neue Gas-Wallet möglich; **Vault-Backup** nötig (geteilte Vaults ab V2.1; ältere Vaults bleiben an die erstellende Gas-Adresse gebunden) |
 | **Nur dieser Key gestohlen** | Volle Vault-Kontrolle (+ Gas) | Keine Auszahlung; nur Gas / Einzahlungen |
 
 Die **Vault-Objekt-ID** ist **keine** Überweisungsadresse — Einzahlung per `deposit` aus der Gas-Wallet.
@@ -205,14 +219,21 @@ El nombre expresa **guardar valor en IOTA** con criptografía pensada también p
 | **Cadena** | IOTA Rebased (MoveVM), testnet |
 | **Licencia** | MIT — [iota-pq-vault/LICENSE](./iota-pq-vault/LICENSE) |
 
+### Novedades en v0.2.0
+
+- **Bóveda compartida — la clave gas ya no es un punto único de fallo.** Las bóvedas nuevas son objetos compartidos: cualquier monedero gas puede enviar transacciones y solo las firmas híbridas (Ed25519 + SLH-DSA) las autorizan. Perder la clave gas ya no bloquea la bóveda, y quien rompa la clave gas (clásica) no puede congelarla. Las bóvedas de v0.1.0 siguen ligadas a su dirección gas — migre retirando a una bóveda nueva.
+- **Retiros ~14× más baratos.** La verificación SLH-DSA usa ahora [fips205-move](https://github.com/alexsporn/fips205-move), optimizado en gas y probado con vectores NIST ACVP (integrado sin cambios, Apache-2.0): retiro ≈ **0,18 IOTA** en lugar de ≈ 2,58 IOTA. Claves y firmas sin cambios.
+- Sigue siendo **híbrido y post-cuántico**: cada salida necesita ambas firmas. Sigue **sin auditar, solo testnet**. Detalles: [CHANGELOG.md](./CHANGELOG.md).
+
 ### Funciones
 
 **On-chain (`PQVault`)**
 
 - Bóveda solo `has key` — sin `public_transfer` ni comisiones de administrador  
+- **Objeto compartido** (desde V2.1): cualquier monedero gas puede enviar transacciones — la autorización viene solo de las firmas híbridas; perder o filtrar la clave gas no puede congelar la bóveda  
 - **Depósito** sin PQ; **retiro / stake / unstake / rotate_keys** con firma híbrida  
 - **V2** con `chain_id`; bóvedas **V1** aún vaciables vía registro de época de publicación  
-- Staking vía `iota_system`; verificador SLH-DSA en Move (FIPS-205)
+- Staking vía `iota_system`; verificación SLH-DSA mediante [fips205-move](https://github.com/alexsporn/fips205-move) integrado (optimizado en gas, probado con vectores NIST ACVP; ~0,18 IOTA por retiro)
 
 **CLI y asistente local en navegador**
 
@@ -224,7 +245,7 @@ El nombre expresa **guardar valor en IOTA** con criptografía pensada también p
 | | **Clave bóveda** (paso 1) | **Monedero gas** (paso 2) |
 |--|---------------------------|---------------------------|
 | **Uso** | Firmas híbridas para retiro / stake / unstake | Comisiones; **origen** de depósitos a la bóveda |
-| **Pérdida** | Sin copia de seguridad, bóveda **inutilizable** | Nuevo monedero gas posible; copia de **bóveda** necesaria |
+| **Pérdida** | Sin copia de seguridad, bóveda **inutilizable** | Nuevo monedero gas posible; copia de **bóveda** necesaria (bóvedas compartidas V2.1+; las anteriores siguen ligadas a la dirección gas creadora) |
 | **Robo solo de esta clave** | Control total de la bóveda (+ gas) | Sin retiro; solo gas / depósitos |
 
 El **ID del objeto bóveda** no es una dirección bancaria — el depósito usa `deposit` desde el monedero gas.

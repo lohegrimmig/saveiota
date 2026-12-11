@@ -34,6 +34,21 @@ npm run benchmark:withdraw-gas
 
 **Publish (same day):** digest `4jAkB78kzEKHDp5RVH84QnAE8s7rDmvk1sQcS4HEAfA2` · publish net gas ≈ `74248800` nanos (~0.074 IOTA).
 
+## Verifier swap: fips205-move (localnet, 2026-12-11)
+
+The in-house SLH-DSA verifier was replaced by vendored [fips205-move](../move/sources/fips205/VENDORED.md).
+Measured end-to-end on a fresh **localnet** (`iota-localnet` 1.38.1-rc, reference gas price 1000):
+publish → `create_vault` (shared) → `deposit` → `withdraw` sent from a **different** gas wallet → replay rejected.
+
+| | Old verifier (testnet, above) | fips205-move (localnet) |
+|---|---|---|
+| Withdraw **computationCost** | `2576000000` (~2.576 IOTA) | `176000000` (**~0.176 IOTA**) |
+| Withdraw netGas | `2576980400` | `173058800` |
+| Publish netGas | `74248800` | `201291600` (12 modules incl. SHA2-128f) |
+
+Move unit-test gas units (`iota move test -s csv`, `withdraw_success_with_hybrid_auth`): **2,546,296 → 181,559** (~14×).
+Re-run `npm run benchmark:withdraw-gas` on testnet after publishing to record the testnet figure.
+
 ## Notes
 
 - **V1 vaults** (no `chain_id` on object) cannot be used; create a new vault with updated `create_vault` (4th arg: 32-byte chain id).
