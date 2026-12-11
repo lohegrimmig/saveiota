@@ -6,6 +6,7 @@ import { randomBytes } from '@noble/hashes/utils';
 import { generateMnemonic } from '@scure/bip39';
 import { wordlist } from '@scure/bip39/wordlists/english';
 import { deriveHybridKeysFromMnemonic, type HybridKeyMaterial } from './keys.js';
+import { base64ToBytes, bytesToBase64 } from './bytes.js';
 
 const MAGIC = new TextEncoder().encode('PQVAULT1');
 const SCRYPT_N = 2 ** 17;
@@ -37,8 +38,8 @@ export function createEncryptedVaultProfile(passphrase: string): { blob: Uint8Ar
   const plain: VaultKeystorePlainV1 = {
     version: 1,
     mnemonicFingerprint: keys.mnemonicFingerprint,
-    ed25519Secret: Buffer.from(keys.ed25519.secretKey).toString('base64'),
-    slhDsaSecret: Buffer.from(keys.slhDsaSha2128s.secretKey).toString('base64'),
+    ed25519Secret: bytesToBase64(keys.ed25519.secretKey),
+    slhDsaSecret: bytesToBase64(keys.slhDsaSha2128s.secretKey),
   };
   const blob = encryptVaultProfile(passphrase, plain);
   return { blob, keys };
@@ -86,8 +87,8 @@ export function decryptVaultProfile(blob: Uint8Array, passphrase: string): Hybri
   }
   const plain = JSON.parse(decoded) as VaultKeystorePlainV1;
   if (plain.version !== 1) throw new Error('Unsupported profile version');
-  const edSk = Uint8Array.from(Buffer.from(plain.ed25519Secret, 'base64'));
-  const slhSk = Uint8Array.from(Buffer.from(plain.slhDsaSecret, 'base64'));
+  const edSk = base64ToBytes(plain.ed25519Secret);
+  const slhSk = base64ToBytes(plain.slhDsaSecret);
   const edPk = ed25519.getPublicKey(edSk);
   const slhPk = slh_dsa_sha2_128s.getPublicKey(slhSk);
   return {

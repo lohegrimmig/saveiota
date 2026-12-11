@@ -35,8 +35,11 @@ export async function resolveVaultOperation(
   vaultId: string,
   eraHint?: VaultReleaseRecord,
 ): Promise<VaultOperationContext> {
-  const vaultObj = await client.getObject({ id: vaultId, options: { showContent: true } });
-  const objectType = vaultObj.data?.type;
+  // `showType` is required: without it the RPC omits `data.type` and we would silently fall back to
+  // the era hint instead of the package the vault was actually created by.
+  const vaultObj = await client.getObject({ id: vaultId, options: { showContent: true, showType: true } });
+  const content = vaultObj.data?.content as { type?: string } | undefined;
+  const objectType = vaultObj.data?.type ?? content?.type;
   let packageId: string;
   if (objectType) {
     packageId = packageIdFromVaultType(objectType);
