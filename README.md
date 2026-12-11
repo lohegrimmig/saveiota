@@ -41,6 +41,12 @@ The name reflects the goal: **save value on IOTA** with cryptography meant to st
 | **Chain** | IOTA Rebased (MoveVM), testnet |
 | **License** | MIT — [iota-pq-vault/LICENSE](./iota-pq-vault/LICENSE) |
 
+### What's new in v0.2.0
+
+- **Shared vault — gas key is no longer a single point of failure.** New vaults are shared objects: any gas wallet can submit vault transactions, and only the hybrid Ed25519 + SLH-DSA signatures authorize them. Losing the gas key no longer locks the vault, and an attacker who breaks the (classical) gas key cannot freeze it. Vaults created with v0.1.0 stay bound to their creating gas address — migrate by withdrawing into a new vault.
+- **~14× cheaper withdrawals.** SLH-DSA verification now uses the gas-optimized, NIST ACVP-tested [fips205-move](https://github.com/alexsporn/fips205-move) (vendored unmodified, Apache-2.0): withdraw ≈ **0.18 IOTA** instead of ≈ 2.58 IOTA. Keys and signatures are unchanged.
+- Still **hybrid and post-quantum**: every outflow needs both signatures. Still **unaudited, testnet only**. Details: [CHANGELOG.md](./CHANGELOG.md).
+
 ### Features
 
 **On-chain (`PQVault`)**
@@ -126,6 +132,12 @@ Der Name steht für **Wert auf IOTA sichern** mit Verfahren, die auch im Blick a
 | **Chain** | IOTA Rebased (MoveVM), Testnet |
 | **Lizenz** | MIT — [iota-pq-vault/LICENSE](./iota-pq-vault/LICENSE) |
 
+### Neu in v0.2.0
+
+- **Geteilter Tresor — der Gas-Key ist kein Single Point of Failure mehr.** Neue Tresore sind geteilte Objekte: Jede Gas-Wallet kann Tresor-Transaktionen senden, berechtigt wird nur über die Hybrid-Signaturen (Ed25519 + SLH-DSA). Gas-Key verloren heißt nicht mehr Tresor gesperrt, und wer den (klassischen) Gas-Key bricht, kann den Tresor nicht einfrieren. Tresore aus v0.1.0 bleiben an ihre Gas-Adresse gebunden — Umzug per Auszahlung in einen neuen Tresor.
+- **Auszahlungen ~14× günstiger.** Die SLH-DSA-Prüfung nutzt jetzt das gas-optimierte, mit NIST-ACVP-Vektoren getestete [fips205-move](https://github.com/alexsporn/fips205-move) (unverändert eingebunden, Apache-2.0): Auszahlung ≈ **0,18 IOTA** statt ≈ 2,58 IOTA. Schlüssel und Signaturen bleiben gleich.
+- Weiterhin **hybrid und post-quantum**: Jeder Abfluss braucht beide Signaturen. Weiterhin **nicht auditiert, nur Testnet**. Details: [CHANGELOG.md](./CHANGELOG.md).
+
 ### Funktionen
 
 **On-chain (`PQVault`)**
@@ -206,6 +218,12 @@ El nombre expresa **guardar valor en IOTA** con criptografía pensada también p
 | **Estado** | PoC testnet · baseline `audit-baseline-2025-12-09` (congelación de código, **no** auditoría completada) |
 | **Cadena** | IOTA Rebased (MoveVM), testnet |
 | **Licencia** | MIT — [iota-pq-vault/LICENSE](./iota-pq-vault/LICENSE) |
+
+### Novedades en v0.2.0
+
+- **Bóveda compartida — la clave gas ya no es un punto único de fallo.** Las bóvedas nuevas son objetos compartidos: cualquier monedero gas puede enviar transacciones y solo las firmas híbridas (Ed25519 + SLH-DSA) las autorizan. Perder la clave gas ya no bloquea la bóveda, y quien rompa la clave gas (clásica) no puede congelarla. Las bóvedas de v0.1.0 siguen ligadas a su dirección gas — migre retirando a una bóveda nueva.
+- **Retiros ~14× más baratos.** La verificación SLH-DSA usa ahora [fips205-move](https://github.com/alexsporn/fips205-move), optimizado en gas y probado con vectores NIST ACVP (integrado sin cambios, Apache-2.0): retiro ≈ **0,18 IOTA** en lugar de ≈ 2,58 IOTA. Claves y firmas sin cambios.
+- Sigue siendo **híbrido y post-cuántico**: cada salida necesita ambas firmas. Sigue **sin auditar, solo testnet**. Detalles: [CHANGELOG.md](./CHANGELOG.md).
 
 ### Funciones
 

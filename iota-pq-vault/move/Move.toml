@@ -1,7 +1,7 @@
 [package]
 name = "iota_pq_vault"
 edition = "2024"
-version = "0.1.0"
+version = "0.2.0"
 
 # IOTA Rebased framework (testnet). Pin explicit git deps for reproducible `iota move publish`.
 # IMPORTANT: `iota move test` requires an `iota` CLI built from the same `rev` (or omit the block
