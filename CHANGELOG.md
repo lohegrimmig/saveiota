@@ -20,6 +20,11 @@ and the CLI (`@lohegrimmig/saveiota-cli`).
   builds a debug APK on pull requests and attaches APKs to published releases (optional release
   signing via repository secrets). See `iota-pq-vault/mobile/README.md`.
 - UI: safe-area padding for edge-to-edge display; trust hint mentions the release-built app.
+- `Android APK` workflow: on every published release the APK is built from the tag and attached;
+  APKs on older releases are deleted when the new release is the latest stable one. Releases use
+  the release-signed APK when the signing secrets exist (stable key, in-place updates) and record
+  the signing certificate SHA-256; the version must match the tag; manual re-run per tag; pull
+  requests also test the minified release build with a throwaway key.
 
 ### Fixed
 - Creating or unlocking a `.pqvault` profile in the browser UI failed with
