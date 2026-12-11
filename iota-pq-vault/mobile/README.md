@@ -11,17 +11,37 @@ transaction submission to the testnet RPC. There is no server.
 
 ## Get the APK
 
-Every published GitHub release has the APK attached (built by
-[`.github/workflows/android-apk.yml`](../../.github/workflows/android-apk.yml)):
+[`.github/workflows/android-apk.yml`](../../.github/workflows/android-apk.yml) builds the APK
+from the release tag whenever a GitHub release is published and attaches it to that release.
+When the new release is the latest stable one, the APKs on all **older** releases are deleted,
+so only the current release offers a download (other release assets are left alone). A manual
+run (*Actions → Android APK → Run workflow*, with a tag) rebuilds and re-attaches the APK for an
+existing release. The release fails early if `mobile/package.json`'s version does not match the
+tag.
 
 | File | What it is |
 |------|------------|
-| `saveiota-<version>-testnet-debug.apk` | Always built. Debug-signed — fine for testnet trials. |
-| `saveiota-<version>-testnet.apk` | Only if release-signing secrets are configured (see below). |
-| `SHA256SUMS.txt` | Checksums — compare before installing. |
+| `saveiota-android-<version>-testnet.apk` | Release-signed with the project key (when the signing secrets are set — recommended). |
+| `saveiota-android-<version>-testnet-debug.apk` | Fallback when no signing secrets exist. Testnet trials only (see below). |
+| `saveiota-android-SHA256SUMS.txt` | SHA-256 of the APK and the signing certificate's SHA-256. |
 
 Install: download the APK on the phone, allow "Install unknown apps" for your browser/file
 manager when Android asks, open the APK. Only install APKs from this repository's releases.
+
+### Is the APK safe?
+
+- **Release-signed APK (recommended):** signed with one long-lived project key. Android only
+  installs updates signed with the same key, so a tampered or foreign APK cannot replace the
+  installed app. Verify the certificate before the first install:
+  `apksigner verify --print-certs saveiota-android-<version>-testnet.apk` must show
+  **certificate SHA-256 digest** `<to be published here after the release key is created>`.
+- **Debug-signed fallback:** the signing key is generated fresh by every CI run, so the app cannot
+  be updated in place (uninstall first, which clears app data — keep your `.pqvault` backup), the
+  signer cannot be verified, and debug builds are readable over USB (`adb run-as`). Testnet only.
+- The checksum file sits in the same release as the APK: it detects broken downloads, not a
+  compromised release. The certificate fingerprint above is the real authenticity check.
+- The app contains all of its code (no remote code loading) and is built by GitHub Actions from
+  the tagged source. The project is **not audited**.
 
 ## Differences to the desktop wizard
 
