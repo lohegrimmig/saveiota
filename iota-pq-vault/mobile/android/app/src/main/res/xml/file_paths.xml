@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the app cache is shareable (exported .pqvault files are written there before the
+     share sheet opens). External storage is deliberately not exposed. -->
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <cache-path name="share_cache" path="." />
+</paths>

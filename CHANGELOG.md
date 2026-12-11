@@ -12,6 +12,12 @@ and the CLI (`@lohegrimmig/saveiota-cli`).
   up to ~30 s on a phone).
 - On phones (Android/iOS user agent) the CLI-only options (IOTA CLI bridge, "CLI only" key mode)
   are hidden and gas defaults to a separate in-browser key.
+- **Android app (Android step 2, experimental).** Capacitor project in `iota-pq-vault/mobile/`
+  packaging the vault UI; `.pqvault` export via the Android share sheet; hardened manifest
+  (`FLAG_SECURE`, no backup, no cleartext, cache-only FileProvider). The `Android APK` workflow
+  builds a debug APK on pull requests and attaches APKs to published releases (optional release
+  signing via repository secrets). See `iota-pq-vault/mobile/README.md`.
+- UI: safe-area padding for edge-to-edge display; trust hint mentions the release-built app.
 
 ### Fixed
 - Creating or unlocking a `.pqvault` profile in the browser UI failed with

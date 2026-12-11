@@ -74,6 +74,10 @@ The **vault object ID** is not a bank IBAN — deposits use the `deposit` transa
 
 Details: [iota-pq-vault/README.md](./iota-pq-vault/README.md) · [SECURITY.md](./iota-pq-vault/SECURITY.md) · [docs/AUDIT_SCOPE.md](./iota-pq-vault/docs/AUDIT_SCOPE.md)
 
+### Android app (experimental)
+
+The same wizard runs as an Android app (Capacitor): keys and signing stay on the phone, the post-quantum signature takes ~10–30 s. APKs are attached to [GitHub releases](https://github.com/lohegrimmig/saveiota/releases). Testnet only — details and build steps: [iota-pq-vault/mobile/README.md](./iota-pq-vault/mobile/README.md).
+
 ### UI preview (no install)
 
 Local wizard — **screenshots** from the app ([full set](./iota-pq-vault/docs/screenshots/README.md)):
@@ -165,6 +169,10 @@ Die **Vault-Objekt-ID** ist **keine** Überweisungsadresse — Einzahlung per `d
 
 Details: [iota-pq-vault/README.md](./iota-pq-vault/README.md) · [SECURITY.md](./iota-pq-vault/SECURITY.md) · [docs/AUDIT_SCOPE.md](./iota-pq-vault/docs/AUDIT_SCOPE.md)
 
+### Android-App (experimentell)
+
+Derselbe Assistent läuft als Android-App (Capacitor): Schlüssel und Signaturen bleiben auf dem Handy, die Post-Quanten-Signatur dauert ~10–30 s. APKs hängen an den [GitHub-Releases](https://github.com/lohegrimmig/saveiota/releases). Nur Testnet — Details und Build: [iota-pq-vault/mobile/README.md](./iota-pq-vault/mobile/README.md).
+
 ### UI-Vorschau (ohne Installation)
 
 Screenshots des lokalen Assistenten ([alle Bilder](./iota-pq-vault/docs/screenshots/README.md)) — siehe englischer Abschnitt oben.
@@ -251,6 +259,10 @@ El nombre expresa **guardar valor en IOTA** con criptografía pensada también p
 El **ID del objeto bóveda** no es una dirección bancaria — el depósito usa `deposit` desde el monedero gas.
 
 Detalles: [iota-pq-vault/README.md](./iota-pq-vault/README.md) · [SECURITY.md](./iota-pq-vault/SECURITY.md) · [docs/AUDIT_SCOPE.md](./iota-pq-vault/docs/AUDIT_SCOPE.md)
+
+### App Android (experimental)
+
+El mismo asistente funciona como app Android (Capacitor): claves y firmas se quedan en el teléfono; la firma post-cuántica tarda ~10–30 s. Los APK están en las [releases de GitHub](https://github.com/lohegrimmig/saveiota/releases). Solo testnet — detalles y compilación: [iota-pq-vault/mobile/README.md](./iota-pq-vault/mobile/README.md).
 
 ### Vista previa de la UI (sin instalar)
 

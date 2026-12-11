@@ -1,0 +1,22 @@
+{
+  "name": "saveiota-mobile",
+  "private": true,
+  "version": "0.2.0",
+  "description": "Sav(e)IOTA Android app — packages the local vault UI (cli/ui) with Capacitor. Testnet only, not audited.",
+  "license": "MIT",
+  "scripts": {
+    "build:web": "npm run ui:build --prefix ../cli",
+    "sync": "npm run build:web && cap sync android",
+    "apk:debug": "npm run sync && cd android && ./gradlew assembleDebug",
+    "apk:release": "npm run sync && cd android && ./gradlew assembleRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0"
+  }
+}

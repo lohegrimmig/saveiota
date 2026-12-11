@@ -1,0 +1,13 @@
+{
+  "appId": "io.github.lohegrimmig.saveiota",
+  "appName": "Sav(e)IOTA",
+  "webDir": "../cli/ui-dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}
