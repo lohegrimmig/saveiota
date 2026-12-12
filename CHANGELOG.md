@@ -5,6 +5,12 @@ and the CLI (`@lohegrimmig/saveiota-cli`).
 
 ## [Unreleased]
 
+## [0.3.1] — Android hardening
+
+### Added
+- Android app: auto-lock (60 s in background / 5 min idle), clipboard auto-clear, no mnemonic in session storage, keyboard hardening on secret fields.
+- `VERSIONING.md`: every change raises the version; the jump depends on severity.
+
 ### Changed
 - Dependencies: `@noble/post-quantum` 0.6 → 0.8, `@noble/ciphers` 1.3 → 2.5, `@scure/bip32`
   1.7 → 2.5, `@scure/bip39` 1.6 → 2.5, `vite` 6 → 8 (build only); GitHub Actions on their

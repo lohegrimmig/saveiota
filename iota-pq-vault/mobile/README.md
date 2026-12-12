@@ -92,5 +92,7 @@ Losing the keystore means future updates cannot be installed over the existing a
 
 ## Versioning
 
+Every change raises the version — see [VERSIONING.md](../../VERSIONING.md).
+
 `versionName` / `versionCode` come from `package.json` (`0.3.0` → code `3000`). Bump it together
 with the Move package and CLI.

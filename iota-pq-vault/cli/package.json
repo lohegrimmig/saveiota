@@ -1,6 +1,6 @@
 {
   "name": "@lohegrimmig/saveiota-cli",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Sav(e)IOTA CLI — hybrid vault for IOTA: Ed25519 + post-quantum, local. Testnet first — mainnet after audit.",
   "type": "module",
   "license": "MIT",
