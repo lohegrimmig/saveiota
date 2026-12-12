@@ -65,7 +65,7 @@
     "@noble/hashes": "^1.8.0",
     "@noble/post-quantum": "^0.6.0",
     "@scure/bip32": "^1.7.0",
-    "@scure/bip39": "^1.6.0"
+    "@scure/bip39": "^2.4.0"
   },
   "devDependencies": {
     "@capacitor/core": "^9.2.0",
