@@ -3,7 +3,7 @@
  * Local-only key derivation — mnemonic never leaves this process.
  */
 import { generateMnemonic } from '@scure/bip39';
-import { wordlist } from '@scure/bip39/wordlists/english';
+import { wordlist } from '@scure/bip39/wordlists/english.js';
 import { deriveHybridKeysFromMnemonic, IOTA_ED25519_PATH } from './keys.js';
 
 function toHex(bytes: Uint8Array): string {

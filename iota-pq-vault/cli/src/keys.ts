@@ -3,7 +3,7 @@ import { slh_dsa_sha2_128s } from '@noble/post-quantum/slh-dsa.js';
 import { hmac } from '@noble/hashes/hmac';
 import { sha512 } from '@noble/hashes/sha2';
 import { mnemonicToSeedSync, validateMnemonic } from '@scure/bip39';
-import { wordlist } from '@scure/bip39/wordlists/english';
+import { wordlist } from '@scure/bip39/wordlists/english.js';
 import { HDKey } from '@scure/bip32';
 import { bytesToHex } from './bytes.js';
 

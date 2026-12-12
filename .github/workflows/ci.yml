@@ -1,7 +1,7 @@
 # Continuous integration for Sav(e)IOTA: runs on every pull request and on pushes to main.
 # - move:  Move unit tests (vault + vendored fips205-move incl. NIST ACVP vectors) and a build
 #          with the pinned publish manifest (Move.toml / Move.lock).
-# - cli:   TypeScript typecheck + build, SLH-DSA cross-verify, local UI build.
+# - cli:   TypeScript typecheck + build, SLH-DSA cross-verify, crypto known-answer test, local UI build.
 name: CI
 
 on:
@@ -96,5 +96,8 @@ jobs:
         run: npm run build
       - name: SLH-DSA cross-verify (noble vs Move-aligned reference)
         run: npx tsx src/cross-verify.ts
+
+      - name: Crypto known-answer test (keys, signatures, .pqvault)
+        run: npx tsx src/crypto-vectors.ts
       - name: Build local UI
         run: npm run ui:build
