@@ -1,7 +1,7 @@
 {
   "name": "saveiota-mobile",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Sav(e)IOTA Android app — packages the local vault UI (cli/ui) with Capacitor. Testnet only, not audited.",
   "license": "MIT",
   "scripts": {

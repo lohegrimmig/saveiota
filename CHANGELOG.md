@@ -5,15 +5,12 @@ and the CLI (`@lohegrimmig/saveiota-cli`).
 
 ## [Unreleased]
 
-## [0.2.1] — 2026-12-11
+## [0.3.0] — unreleased
+
+First release with an Android APK attached. The on-chain Move package is unchanged
+(still the 0.2.0 testnet package); only the CLI, UI and app versions move to 0.3.0.
 
 ### Added
-- **Mobile-ready UI (Android step 1).** SLH-DSA signing, hybrid key derivation and `.pqvault`
-  scrypt encryption/decryption run in a Web Worker (`cli/ui/crypto-worker.ts`), so the page stays
-  responsive; a progress overlay shows the elapsed time (signing takes seconds on a computer and
-  up to ~30 s on a phone).
-- On phones (Android/iOS user agent) the CLI-only options (IOTA CLI bridge, "CLI only" key mode)
-  are hidden and gas defaults to a separate in-browser key.
 - **Android app (Android step 2, experimental).** Capacitor project in `iota-pq-vault/mobile/`
   packaging the vault UI; `.pqvault` export via the Android share sheet; hardened manifest
   (`FLAG_SECURE`, no backup, no cleartext, cache-only FileProvider). The `Android APK` workflow
@@ -25,10 +22,33 @@ and the CLI (`@lohegrimmig/saveiota-cli`).
   the release-signed APK when the signing secrets exist (stable key, in-place updates) and record
   the signing certificate SHA-256; the version must match the tag; manual re-run per tag; pull
   requests also test the minified release build with a throwaway key.
-
 - **CI workflow** (`.github/workflows/ci.yml`) on every pull request and push to `main`: Move unit
   tests (79, incl. NIST ACVP vectors) with IOTA CLI v1.38.1-rc, build with the pinned publish
   manifest, CLI typecheck + build, SLH-DSA cross-verify, local UI build.
+
+### Security
+- All GitHub Actions are pinned to full commit SHAs (version noted in a comment), and checkouts
+  no longer keep the workflow token in the git config (`persist-credentials: false`). The
+  workflow that signs and publishes APKs no longer follows a movable tag.
+- Dependabot (`.github/dependabot.yml`) opens weekly update PRs for the Actions and the npm
+  dependencies of the CLI/UI and the Android app; CI checks each of them.
+- Dev dependency `playwright` updated to 1.66 (GHSA-7mvr-c777-76hp: browser download without
+  TLS certificate check). Playwright is only used for screenshots and is not shipped.
+
+### Changed
+- CLI (`@lohegrimmig/saveiota-cli`) and Android app version 0.3.0 (app `versionCode` 3000).
+  The Android APK workflow requires the app version to match the release tag, so the release
+  for this version must be tagged `v0.3.0`.
+
+## [0.2.1] — 2026-12-11
+
+### Added
+- **Mobile-ready UI (Android step 1).** SLH-DSA signing, hybrid key derivation and `.pqvault`
+  scrypt encryption/decryption run in a Web Worker (`cli/ui/crypto-worker.ts`), so the page stays
+  responsive; a progress overlay shows the elapsed time (signing takes seconds on a computer and
+  up to ~30 s on a phone).
+- On phones (Android/iOS user agent) the CLI-only options (IOTA CLI bridge, "CLI only" key mode)
+  are hidden and gas defaults to a separate in-browser key.
 
 ### Fixed
 - Creating or unlocking a `.pqvault` profile in the browser UI failed with

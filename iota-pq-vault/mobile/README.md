@@ -91,5 +91,5 @@ Losing the keystore means future updates cannot be installed over the existing a
 
 ## Versioning
 
-`versionName` / `versionCode` come from `package.json` (`0.2.0` → code `2000`). Bump it together
+`versionName` / `versionCode` come from `package.json` (`0.3.0` → code `3000`). Bump it together
 with the Move package and CLI.
