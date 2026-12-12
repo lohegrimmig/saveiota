@@ -572,6 +572,40 @@ async function vaultOpContext(vaultId: string) {
   return resolveVaultOperation(client(), vaultId, releaseHintFromEraSlug(vaultEraSlug()));
 }
 
+function fieldBytes(v: unknown): Uint8Array | null {
+  if (Array.isArray(v)) return Uint8Array.from(v as number[]);
+  if (typeof v === 'string') {
+    try {
+      return base64ToBytes(v);
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+/** Fail early with a clear message when the unlocked profile is not the one that owns the vault. */
+function assertKeysMatchVault(
+  ctx: { version: number; fields: Record<string, unknown> },
+  keys: import('@cli/keys.js').HybridKeyMaterial,
+) {
+  const onChain = fieldBytes(ctx.fields.ed25519_pk);
+  if (!onChain) return;
+  const mine = keys.ed25519.publicKey;
+  if (onChain.length !== mine.length || onChain.some((b, i) => b !== mine[i])) {
+    throw new Error(t('errors.keysMismatch'));
+  }
+}
+
+/** Translate the most common Move abort codes of the vault into plain language. */
+function explainTxError(e: unknown): string {
+  const msg = e instanceof Error ? e.message : String(e);
+  const m = /MoveAbort\([\s\S]*?\},\s*(\d+)\)/.exec(msg) ?? /abort ?code:?\s*(\d+)/i.exec(msg);
+  const code = m ? Number(m[1]) : NaN;
+  const known: Record<number, string> = { 4: 'errors.abort4', 5: 'errors.abort5', 8: 'errors.abort8', 9: 'errors.abort9', 10: 'errors.abort10' };
+  return known[code] ? `${t(known[code]!)} (${msg})` : msg;
+}
+
 async function vaultNonce(vaultId: string): Promise<bigint> {
   const vaultObj = await client().getObject({ id: vaultId, options: { showContent: true } });
   return BigInt(
@@ -939,6 +973,7 @@ $('btn-withdraw').addEventListener('click', async () => {
     const amountNanos = parseIotaToNanos($('withdraw-amount').value);
     const ctx = await vaultOpContext(vaultId);
     assertPackageMatchesVault(ctx, uiPackageId);
+    assertKeysMatchVault(ctx, keys);
     const nonce = await vaultNonce(vaultId);
     const sigs = await dualSignAsync(
       buildWithdrawPayload(ctx, vaultId, recipient, amountNanos, nonce),
@@ -962,7 +997,7 @@ $('btn-withdraw').addEventListener('click', async () => {
     log(t('log.withdrawOk', { digest }));
     await refreshVault();
   } catch (e) {
-    log(`${t('log.withdrawFail')} ${(e as Error).message}`);
+    log(`${t('log.withdrawFail')} ${explainTxError(e)}`);
   } finally {
     btn.disabled = false;
   }
@@ -980,6 +1015,7 @@ $('btn-stake').addEventListener('click', async () => {
     const amountNanos = parseIotaToNanos($('stake-amount').value);
     const ctx = await vaultOpContext(vaultId);
     assertPackageMatchesVault(ctx, uiPackageId);
+    assertKeysMatchVault(ctx, keys);
     const nonce = await vaultNonce(vaultId);
     const sigs = await dualSignAsync(buildStakePayload(ctx, vaultId, validator, amountNanos, nonce), keys);
 
@@ -1000,7 +1036,7 @@ $('btn-stake').addEventListener('click', async () => {
     log(t('log.stakeOk', { digest }));
     await refreshVault();
   } catch (e) {
-    log(`${t('log.stakeFail')} ${(e as Error).message}`);
+    log(`${t('log.stakeFail')} ${explainTxError(e)}`);
   } finally {
     btn.disabled = false;
   }
@@ -1017,6 +1053,7 @@ $('btn-unstake').addEventListener('click', async () => {
     const systemState = assertObjectId($('system-state-id').value.trim(), t('label.systemState'));
     const ctx = await vaultOpContext(vaultId);
     assertPackageMatchesVault(ctx, uiPackageId);
+    assertKeysMatchVault(ctx, keys);
     const nonce = await vaultNonce(vaultId);
     const sigs = await dualSignAsync(buildUnstakePayload(ctx, vaultId, stakedId, nonce), keys);
 
@@ -1036,7 +1073,7 @@ $('btn-unstake').addEventListener('click', async () => {
     log(t('log.unstakeOk', { digest }));
     await refreshVault();
   } catch (e) {
-    log(`${t('log.unstakeFail')} ${(e as Error).message}`);
+    log(`${t('log.unstakeFail')} ${explainTxError(e)}`);
   } finally {
     btn.disabled = false;
   }

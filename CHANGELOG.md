@@ -5,6 +5,11 @@ and the CLI (`@lohegrimmig/saveiota-cli`).
 
 ## [Unreleased]
 
+## [0.5.1] — Clear errors for wrong profile
+
+### Fixed
+- Withdraw/stake/unstake now check before signing that the unlocked profile's Ed25519 key matches the vault's key on chain, and show a plain-language message instead of `MoveAbort ... 8` (EInvalidEd25519). Common abort codes (4, 5, 8, 9, 10) are explained.
+
 ## [0.5.0] — Step-by-step wizard on phones
 
 ### Changed

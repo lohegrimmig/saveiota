@@ -5,6 +5,12 @@ const STORAGE_KEY = 'pq_vault_ui_locale';
 type Dict = Record<string, string>;
 
 const en: Dict = {
+  'errors.keysMismatch': "This profile does not belong to this vault: the vault key on chain is a different one. Open the .pqvault the vault was created with (not a profile generated later).",
+  'errors.abort4': "Amount must not be 0.",
+  'errors.abort5': "The vault does not hold enough balance for this amount.",
+  'errors.abort8': "Ed25519 signature rejected: the profile does not match the vault, or the nonce changed meanwhile. Refresh the vault and check the profile.",
+  'errors.abort9': "Post-quantum signature (SLH-DSA) rejected: the profile does not match the vault.",
+  'errors.abort10': "This stake position does not belong to the vault.",
   'wiz.progress': "Step {{n}} of {{total}}",
   'wiz.next': "Next",
   'wiz.back': "Back",
@@ -376,6 +382,12 @@ const en: Dict = {
 };
 
 const de: Dict = {
+  'errors.keysMismatch': "Dieses Profil gehört nicht zu diesem Vault: Der Vault-Schlüssel auf der Chain ist ein anderer. Öffne das .pqvault, mit dem der Vault erstellt wurde (nicht ein später neu erzeugtes Profil).",
+  'errors.abort4': "Betrag darf nicht 0 sein.",
+  'errors.abort5': "Der Vault hat nicht genug Guthaben für diesen Betrag.",
+  'errors.abort8': "Ed25519-Signatur abgelehnt: Profil passt nicht zum Vault, oder die Nonce hat sich zwischenzeitlich geändert. Aktualisiere den Vault und prüfe das Profil.",
+  'errors.abort9': "Post-Quanten-Signatur (SLH-DSA) abgelehnt: Profil passt nicht zum Vault.",
+  'errors.abort10': "Diese Stake-Position gehört nicht zum Vault.",
   'wiz.progress': "Schritt {{n}} von {{total}}",
   'wiz.next': "Weiter",
   'wiz.back': "Zurück",
@@ -716,6 +728,12 @@ const de: Dict = {
 };
 
 const es: Dict = {
+  'errors.keysMismatch': "Este perfil no pertenece a esta bóveda: la clave de la bóveda en la cadena es otra. Abre el .pqvault con el que se creó la bóveda.",
+  'errors.abort4': "El importe no puede ser 0.",
+  'errors.abort5': "La bóveda no tiene saldo suficiente.",
+  'errors.abort8': "Firma Ed25519 rechazada: el perfil no coincide con la bóveda o el nonce cambió. Actualiza la bóveda y revisa el perfil.",
+  'errors.abort9': "Firma post-cuántica (SLH-DSA) rechazada: el perfil no coincide con la bóveda.",
+  'errors.abort10': "Esta posición de stake no pertenece a la bóveda.",
   'wiz.progress': "Paso {{n}} de {{total}}",
   'wiz.next': "Siguiente",
   'wiz.back': "Atrás",
