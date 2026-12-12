@@ -150,11 +150,11 @@
                   <h4 data-i18n="profile.new">Create new</h4>
                   <label class="field">
                     <span data-i18n="profile.pass">Passphrase (≥ 10 characters)</span>
-                    <input type="password" id="profile-pass" autocomplete="new-password" />
+                    <input type="password" id="profile-pass" autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="new-password" />
                   </label>
                   <label class="field">
                     <span data-i18n="profile.pass2">Repeat</span>
-                    <input type="password" id="profile-pass2" autocomplete="new-password" />
+                    <input type="password" id="profile-pass2" autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="new-password" />
                   </label>
                   <button type="button" id="btn-create-profile" class="btn primary btn-block" data-i18n="profile.create">
                     Generate & download
@@ -169,7 +169,7 @@
                   </label>
                   <label class="field">
                     <span data-i18n="profile.passOnly">Passphrase</span>
-                    <input type="password" id="profile-pass-unlock" autocomplete="current-password" />
+                    <input type="password" id="profile-pass-unlock" autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="current-password" />
                   </label>
                   <button type="button" id="btn-unlock-profile" class="btn secondary btn-block" data-i18n="profile.unlock">
                     Unlock profile
@@ -204,6 +204,8 @@
                   data-i18n-placeholder="expert.placeholder"
                   placeholder="word1 word2 … word24"
                   autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="off"
                   spellcheck="false"
                 ></textarea>
               </label>
@@ -308,7 +310,7 @@
 
           <label class="field hidden" id="gas-key-wrap">
             <span data-i18n="field.gasKey">Gas private key</span>
-            <input type="password" id="gas-key" autocomplete="off" placeholder="iotaprivkey1…" />
+            <input type="password" id="gas-key" autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="iotaprivkey1…" />
           </label>
           <button type="button" id="btn-load-gas-bridge" class="btn primary hidden" data-i18n="btn.loadGas">
             Load gas address from CLI

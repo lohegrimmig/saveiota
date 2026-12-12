@@ -58,6 +58,7 @@ manager when Android asks, open the APK. Only install APKs from this repository'
   device transfer.
 - WebView debugging disabled, HTTPS app origin, no cleartext traffic, no extra permissions beyond
   `INTERNET`; the FileProvider only exposes the app cache (for sharing exported profiles).
+- Auto-lock: keys, profile and gas key are wiped from memory after 60 s in the background or 5 min without interaction; "Remember session" never stores a mnemonic in the app; copied addresses/IDs are cleared from the clipboard after 60 s; password and key fields disable keyboard autocorrect/learning.
 - Same CSP and RPC allowlist as the desktop UI.
 - A **debug** APK is debuggable over USB (`adb run-as` can read app data on a connected computer).
   Prefer the signed release APK once available.

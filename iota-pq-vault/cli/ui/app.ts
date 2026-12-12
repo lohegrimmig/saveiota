@@ -148,13 +148,27 @@ async function refreshGasAddressDisplay() {
   }
 }
 
+const CLIPBOARD_CLEAR_MS = 60_000;
+
+/** Copy text; in the Android app the clipboard is cleared again after a minute if unchanged. */
+async function copyToClipboard(text: string): Promise<void> {
+  await navigator.clipboard.writeText(text);
+  if (!IS_NATIVE_APP) return;
+  setTimeout(() => {
+    navigator.clipboard
+      .readText()
+      .then((cur) => (cur === text ? navigator.clipboard.writeText('') : undefined))
+      .catch(() => undefined);
+  }, CLIPBOARD_CLEAR_MS);
+}
+
 function copyGasAddress() {
   const text = bridgeGasAddress ?? $('gas-address-value').textContent?.trim();
   if (!text || text === '—') {
     log(t('log.noGasAddr'));
     return;
   }
-  void navigator.clipboard.writeText(text).then(
+  void copyToClipboard(text).then(
     () => log(t('log.gasCopied')),
     () => log(t('log.copyFailed')),
   );
@@ -178,7 +192,7 @@ function copyVaultId() {
     log(t('log.vaultIdCopyEmpty'));
     return;
   }
-  void navigator.clipboard.writeText(text).then(
+  void copyToClipboard(text).then(
     () => log(t('log.vaultIdCopied')),
     () => log(t('log.copyFailed')),
   );
@@ -557,7 +571,7 @@ function persistSession() {
     systemState: $('system-state-id').value,
     vaultEra: vaultEraSlug(),
   };
-  if (vaultKeyMode() === 'expert') {
+  if (vaultKeyMode() === 'expert' && !IS_NATIVE_APP) {
     payload.mnemonic = $('mnemonic').value.trim();
   }
   if (vaultKeyMode() === 'profile' && loadedProfileBlob) {
@@ -1011,7 +1025,7 @@ $('btn-refresh').addEventListener('click', () => {
   void refreshGasWalletBalance();
 });
 
-$('btn-clear-session').addEventListener('click', () => {
+function clearSession(logKey: 'log.sessionCleared' = 'log.sessionCleared') {
   sessionStorage.removeItem(STORAGE_KEY);
   sessionKeys = null;
   loadedProfileBlob = null;
@@ -1028,8 +1042,37 @@ $('btn-clear-session').addEventListener('click', () => {
   $('key-hint').textContent = '';
   syncStatusBoard();
   syncProfileUnlockUi();
-  log(t('log.sessionCleared'));
-});
+  log(t(logKey));
+}
+
+$('btn-clear-session').addEventListener('click', () => clearSession());
+
+// Android app: wipe keys from memory when the app is backgrounded for a while or sits idle.
+if (IS_NATIVE_APP) {
+  const BACKGROUND_LOCK_MS = 60_000;
+  const IDLE_LOCK_MS = 5 * 60_000;
+  let bgTimer: ReturnType<typeof setTimeout> | undefined;
+  let idleTimer: ReturnType<typeof setTimeout> | undefined;
+  const lock = () => {
+    if (sessionKeys || loadedProfileBlob || $('mnemonic').value || $('gas-key').value) clearSession();
+  };
+  const resetIdle = () => {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(lock, IDLE_LOCK_MS);
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      bgTimer = setTimeout(lock, BACKGROUND_LOCK_MS);
+    } else {
+      clearTimeout(bgTimer);
+      resetIdle();
+    }
+  });
+  for (const ev of ['pointerdown', 'keydown', 'scroll'] as const) {
+    document.addEventListener(ev, resetIdle, { passive: true });
+  }
+  resetIdle();
+}
 
 onLocaleChange(() => {
   populateVaultEraSelect(true);
