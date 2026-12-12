@@ -45,8 +45,10 @@ manager when Android asks, open the APK. Only install APKs from this repository'
 
 ## Differences to the desktop wizard
 
-- **Gas:** no IOTA CLI on the phone, so the CLI bridge and "CLI only" modes are hidden; gas is
-  paid from a separate gas key entered in step 2 (keep only small testnet amounts on it).
+- **Gas:** no IOTA CLI on the phone, so the CLI bridge and "CLI only" modes are hidden. Gas is
+  paid from a separate gas wallet that is stored inside your encrypted `.pqvault` profile and
+  loaded automatically on unlock — no key to type. Profiles made before 0.4.0 get one via
+  "Create gas wallet in profile" in step 2 (keep only small testnet amounts on it).
 - **`.pqvault` export:** "Create profile" opens the Android share sheet — save the encrypted file
   to Files, a USB drive or a password manager. The temporary copy in the app cache is deleted.
 - **Loading a profile:** the file picker in step 1 works as on desktop.

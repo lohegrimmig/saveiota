@@ -5,6 +5,7 @@ import { generateMnemonic, validateMnemonic } from '@scure/bip39';
 import { wordlist } from '@scure/bip39/wordlists/english.js';
 import { IOTA_ED25519_PATH } from '@cli/keys.js';
 import {
+  addGasWalletAsync,
   createEncryptedVaultProfileAsync,
   decryptVaultProfileAsync,
   deriveHybridKeysAsync,
@@ -432,8 +433,24 @@ function syncStatusBoard() {
   }
 }
 
+/** Profile carries its own gas wallet: load it into the gas field so no key has to be typed. */
+function applyProfileGasWallet(keys: import('@cli/keys.js').HybridKeyMaterial) {
+  const addBox = $('gas-add-box');
+  if (!keys.gasSecret) {
+    addBox.classList.toggle('hidden', gasMode() !== 'separate');
+    return;
+  }
+  addBox.classList.add('hidden');
+  const kp = Ed25519Keypair.fromSecretKey(keys.gasSecret);
+  $('gas-key').value = kp.getSecretKey();
+  document.querySelector<HTMLInputElement>('input[name="gas-mode"][value="separate"]')?.click();
+  $('gas-key').dispatchEvent(new Event('input'));
+  log(t('log.gasFromProfile'));
+}
+
 function setKeyReadyHint(keys: import('@cli/keys.js').HybridKeyMaterial) {
   $('key-hint').textContent = t('hint.fingerprint', { fp: keys.mnemonicFingerprint });
+  applyProfileGasWallet(keys);
   syncStatusBoard();
 }
 
@@ -770,6 +787,7 @@ document.querySelectorAll('input[name="gas-mode"]').forEach((r) => {
       bridgeReady = false;
       bridgeGasAddress = null;
     }
+    if (sessionKeys) applyProfileGasWallet(sessionKeys);
     syncGasWarnings();
     syncStatusBoard();
     void refreshGasAddressDisplay();
@@ -1017,6 +1035,24 @@ $('btn-unstake').addEventListener('click', async () => {
     log(`${t('log.unstakeFail')} ${(e as Error).message}`);
   } finally {
     btn.disabled = false;
+  }
+});
+
+$('btn-add-gas').addEventListener('click', async () => {
+  try {
+    const pass = $('gas-add-pass').value.trim();
+    if (!pass) throw new Error(t('errors.passRequired'));
+    if (!loadedProfileBlob) throw new Error(t('errors.noProfileFile'));
+    const { blob, keys } = await addGasWalletAsync(loadedProfileBlob, pass);
+    loadedProfileBlob = blob;
+    sessionKeys = keys;
+    $('gas-add-pass').value = '';
+    await downloadBytes(blob, `vault-${keys.mnemonicFingerprint}.pqvault`);
+    setKeyReadyHint(keys);
+    persistSession();
+    log(t('log.gasAdded'));
+  } catch (e) {
+    log(`${t('log.profilePrefix')} ${(e as Error).message}`);
   }
 });
 

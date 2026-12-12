@@ -5,6 +5,11 @@ const STORAGE_KEY = 'pq_vault_ui_locale';
 type Dict = Record<string, string>;
 
 const en: Dict = {
+  'gas.addHint': "No gas wallet in this profile yet. Add one (re-exports the profile) so you never have to type a gas key.",
+  'gas.addPass': "Profile passphrase",
+  'btn.addGas': "Create gas wallet in profile",
+  'log.gasFromProfile': "Gas wallet loaded from the profile — no key entry needed.",
+  'log.gasAdded': "Gas wallet added. Replace your old .pqvault backup with the newly exported file.",
   'doc.title': 'Sav(e)IOTA (local)',
   'doc.description':
     'Sav(e)IOTA — hybrid vault for IOTA: Ed25519 + post-quantum, local. Testnet first — mainnet after audit.',
@@ -338,6 +343,11 @@ const en: Dict = {
 };
 
 const de: Dict = {
+  'gas.addHint': "In diesem Profil ist noch kein Gas-Wallet. Füge eines hinzu (Profil wird neu exportiert), dann musst du nie wieder einen Gas-Key tippen.",
+  'gas.addPass': "Profil-Passphrase",
+  'btn.addGas': "Gas-Wallet im Profil erzeugen",
+  'log.gasFromProfile': "Gas-Wallet aus dem Profil geladen — keine Key-Eingabe nötig.",
+  'log.gasAdded': "Gas-Wallet hinzugefügt. Ersetze dein altes .pqvault-Backup durch die neu exportierte Datei.",
   ...en,
   'doc.title': 'Sav(e)IOTA (lokal)',
   'doc.description':
@@ -640,6 +650,11 @@ const de: Dict = {
 };
 
 const es: Dict = {
+  'gas.addHint': "Este perfil aún no tiene monedero de gas. Añade uno (se reexporta el perfil) y no tendrás que escribir ninguna clave de gas.",
+  'gas.addPass': "Frase de contraseña del perfil",
+  'btn.addGas': "Crear monedero de gas en el perfil",
+  'log.gasFromProfile': "Monedero de gas cargado desde el perfil — sin introducir claves.",
+  'log.gasAdded': "Monedero de gas añadido. Sustituye tu copia .pqvault antigua por el archivo recién exportado.",
   ...en,
   'doc.title': 'Sav(e)IOTA (local)',
   'doc.description':
