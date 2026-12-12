@@ -26,6 +26,10 @@ and the CLI (`@lohegrimmig/saveiota-cli`).
   the signing certificate SHA-256; the version must match the tag; manual re-run per tag; pull
   requests also test the minified release build with a throwaway key.
 
+- **CI workflow** (`.github/workflows/ci.yml`) on every pull request and push to `main`: Move unit
+  tests (79, incl. NIST ACVP vectors) with IOTA CLI v1.38.1-rc, build with the pinned publish
+  manifest, CLI typecheck + build, SLH-DSA cross-verify, local UI build.
+
 ### Fixed
 - Creating or unlocking a `.pqvault` profile in the browser UI failed with
   `Buffer is not defined` (Node-only API in `keys.ts` / `vault-keystore.ts`); replaced with
