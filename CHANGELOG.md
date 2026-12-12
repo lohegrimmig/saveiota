@@ -5,6 +5,11 @@ and the CLI (`@lohegrimmig/saveiota-cli`).
 
 ## [Unreleased]
 
+## [0.5.0] — Step-by-step wizard on phones
+
+### Changed
+- Phone / Android app: the UI is now a wizard with one short page at a time and a visible progress ("Step 2 of 6"): Welcome, Access, Gas wallet, Network, Vault, Actions. Each page explains itself in one or two sentences, "Next" is disabled until the page's prerequisite is met (profile open, vault ID set), the log moved to a sheet plus a short toast. Desktop UI unchanged.
+
 ## [0.4.0] — Gas wallet in profile, phone card layout
 
 ### Added

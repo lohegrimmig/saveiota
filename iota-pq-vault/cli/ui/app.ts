@@ -32,6 +32,7 @@ import {
 import { signAndExecute } from './execute.js';
 import { IS_NATIVE_APP, saveFileNative } from './native.js';
 import { fetchActiveValidatorOptions } from './validators.js';
+import { initWizard } from './wizard.js';
 import {
   assertIotaAddress,
   assertIotaPrivateKey,
@@ -41,7 +42,7 @@ import {
   sanitizeLogLine,
 } from './security.js';
 import { initSmartAccountPanel, publicKeyHexFromEd25519Keypair } from './smart-account.js';
-import { getLocale, initI18n, onLocaleChange, t } from './i18n.js';
+import { applyI18n, getLocale, initI18n, onLocaleChange, t } from './i18n.js';
 
 initI18n();
 
@@ -248,7 +249,10 @@ async function loadValidatorList(options: { auto?: boolean } = {}) {
   }
 }
 
+let legacyStepHook: ((n: number) => void) | null = null;
+
 function showStep(n: number) {
+  legacyStepHook?.(n);
   document.querySelectorAll('.step-tab').forEach((btn) => {
     const step = Number(btn.getAttribute('data-step'));
     btn.classList.toggle('active', step === n);
@@ -1156,3 +1160,15 @@ syncValidatorPlaceholder();
 syncVaultIdDisplays();
 syncProfileUnlockUi();
 log(t('log.ready'));
+
+// Phone / Android app: one short page at a time with a visible "step x of y" progress.
+if (IS_MOBILE || window.matchMedia('(max-width: 640px)').matches) {
+  document.querySelector<HTMLInputElement>('input[name="gas-mode"][value="separate"]')?.click();
+  initWizard({
+    showStep,
+    setLegacyHook: (fn) => {
+      legacyStepHook = fn;
+    },
+  });
+  applyI18n();
+}

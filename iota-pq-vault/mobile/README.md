@@ -45,6 +45,7 @@ manager when Android asks, open the APK. Only install APKs from this repository'
 
 ## Differences to the desktop wizard
 
+- **Wizard layout:** six pages with a "Step x of 6" progress bar instead of one long form (Welcome, Access, Gas wallet, Network, Vault, Actions).
 - **Gas:** no IOTA CLI on the phone, so the CLI bridge and "CLI only" modes are hidden. Gas is
   paid from a separate gas wallet that is stored inside your encrypted `.pqvault` profile and
   loaded automatically on unlock — no key to type. Profiles made before 0.4.0 get one via
