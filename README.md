@@ -41,6 +41,12 @@ The name reflects the goal: **save value on IOTA** with cryptography meant to st
 | **Chain** | IOTA Rebased (MoveVM), testnet |
 | **License** | MIT — [iota-pq-vault/LICENSE](./iota-pq-vault/LICENSE) |
 
+### What's new in v0.3.0
+
+- **Android app (experimental).** Every GitHub release gets a fresh APK (`saveiota-android-<version>-testnet.apk`) plus SHA-256 checksums; APKs on older releases are removed. See [iota-pq-vault/mobile/README.md](./iota-pq-vault/mobile/README.md).
+- **CI and supply chain.** Every pull request runs the Move tests and the CLI/UI builds; all GitHub Actions are pinned to commit SHAs; Dependabot proposes dependency updates.
+- The on-chain Move package is unchanged (0.2.0); only the CLI, UI and app are 0.3.0.
+
 ### What's new in v0.2.0
 
 - **Shared vault — gas key is no longer a single point of failure.** New vaults are shared objects: any gas wallet can submit vault transactions, and only the hybrid Ed25519 + SLH-DSA signatures authorize them. Losing the gas key no longer locks the vault, and an attacker who breaks the (classical) gas key cannot freeze it. Vaults created with v0.1.0 stay bound to their creating gas address — migrate by withdrawing into a new vault.
@@ -136,6 +142,12 @@ Der Name steht für **Wert auf IOTA sichern** mit Verfahren, die auch im Blick a
 | **Chain** | IOTA Rebased (MoveVM), Testnet |
 | **Lizenz** | MIT — [iota-pq-vault/LICENSE](./iota-pq-vault/LICENSE) |
 
+### Neu in v0.3.0
+
+- **Android-App (experimentell).** Jedes GitHub-Release erhält eine frisch gebaute APK (`saveiota-android-<version>-testnet.apk`) samt SHA-256-Prüfsummen; APKs älterer Releases werden entfernt. Siehe [iota-pq-vault/mobile/README.md](./iota-pq-vault/mobile/README.md).
+- **CI und Lieferkette.** Jeder Pull Request führt die Move-Tests und die CLI/UI-Builds aus; alle GitHub Actions sind auf Commit-SHAs festgelegt; Dependabot schlägt Abhängigkeits-Updates vor.
+- Das On-Chain-Move-Paket ist unverändert (0.2.0); nur CLI, UI und App stehen auf 0.3.0.
+
 ### Neu in v0.2.0
 
 - **Geteilter Tresor — der Gas-Key ist kein Single Point of Failure mehr.** Neue Tresore sind geteilte Objekte: Jede Gas-Wallet kann Tresor-Transaktionen senden, berechtigt wird nur über die Hybrid-Signaturen (Ed25519 + SLH-DSA). Gas-Key verloren heißt nicht mehr Tresor gesperrt, und wer den (klassischen) Gas-Key bricht, kann den Tresor nicht einfrieren. Tresore aus v0.1.0 bleiben an ihre Gas-Adresse gebunden — Umzug per Auszahlung in einen neuen Tresor.
@@ -226,6 +238,12 @@ El nombre expresa **guardar valor en IOTA** con criptografía pensada también p
 | **Estado** | PoC testnet · baseline `audit-baseline-2025-12-09` (congelación de código, **no** auditoría completada) |
 | **Cadena** | IOTA Rebased (MoveVM), testnet |
 | **Licencia** | MIT — [iota-pq-vault/LICENSE](./iota-pq-vault/LICENSE) |
+
+### Novedades en v0.3.0
+
+- **App Android (experimental).** Cada release de GitHub recibe un APK recién compilado (`saveiota-android-<version>-testnet.apk`) con sumas SHA-256; los APK de releases anteriores se eliminan. Ver [iota-pq-vault/mobile/README.md](./iota-pq-vault/mobile/README.md).
+- **CI y cadena de suministro.** Cada pull request ejecuta los tests Move y los builds de CLI/UI; todas las GitHub Actions están fijadas a SHAs de commit; Dependabot propone actualizaciones.
+- El paquete Move on-chain no cambia (0.2.0); solo CLI, UI y app pasan a 0.3.0.
 
 ### Novedades en v0.2.0
 
