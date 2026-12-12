@@ -5,6 +5,26 @@ and the CLI (`@lohegrimmig/saveiota-cli`).
 
 ## [Unreleased]
 
+## [0.5.0] — Step-by-step wizard on phones
+
+### Changed
+- Phone / Android app: the UI is now a wizard with one short page at a time and a visible progress ("Step 2 of 6"): Welcome, Access, Gas wallet, Network, Vault, Actions. Each page explains itself in one or two sentences, "Next" is disabled until the page's prerequisite is met (profile open, vault ID set), the log moved to a sheet plus a short toast. Desktop UI unchanged.
+
+## [0.4.0] — Gas wallet in profile, phone card layout
+
+### Added
+- Gas wallet inside the encrypted `.pqvault` profile (optional field, old profiles still work). New profiles get one automatically; unlocking loads it into the gas field, so no private key has to be typed. Existing profiles can be upgraded with "Create gas wallet in profile" (re-exports the file — replace your backup).
+- Crypto test covers the gas-wallet round trip.
+
+### Changed
+- Phone layout: compact header, step strip, every field group as a card, back/next buttons pinned at the bottom, desktop-only hints hidden.
+
+## [0.3.1] — Android hardening
+
+### Added
+- Android app: auto-lock (60 s in background / 5 min idle), clipboard auto-clear, no mnemonic in session storage, keyboard hardening on secret fields.
+- `VERSIONING.md`: every change raises the version; the jump depends on severity.
+
 ### Changed
 - Dependencies: `@noble/post-quantum` 0.6 → 0.8, `@noble/ciphers` 1.3 → 2.5, `@scure/bip32`
   1.7 → 2.5, `@scure/bip39` 1.6 → 2.5, `vite` 6 → 8 (build only); GitHub Actions on their

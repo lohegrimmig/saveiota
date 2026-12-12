@@ -10,7 +10,7 @@
  */
 import { createHash } from 'node:crypto';
 import { deriveHybridKeysFromMnemonic, dualSign } from './keys.js';
-import { decryptVaultProfile, encryptVaultProfile } from './vault-keystore.js';
+import { addGasWalletToProfile, decryptVaultProfile, encryptVaultProfile } from './vault-keystore.js';
 import { verify as refVerify } from './slh-dsa-128s-ref.js';
 import { base64ToBytes, bytesToBase64, bytesToHex } from './bytes.js';
 
@@ -67,6 +67,12 @@ const fresh = encryptVaultProfile(TEST_PASSPHRASE, {
 });
 const again = decryptVaultProfile(fresh, TEST_PASSPHRASE);
 check('new profile round trip', bytesToHex(again.slhDsaSha2128s.publicKey), EXPECTED.slhDsaPublicKey);
+
+const withGas = addGasWalletToProfile(fresh, TEST_PASSPHRASE);
+check('add gas wallet: has gas secret', String(withGas.keys.gasSecret?.length), '32');
+const reopened = decryptVaultProfile(withGas.blob, TEST_PASSPHRASE);
+check('add gas wallet: round trip', bytesToHex(reopened.gasSecret!), bytesToHex(withGas.keys.gasSecret!));
+check('add gas wallet: vault key unchanged', bytesToHex(reopened.ed25519.publicKey), EXPECTED.ed25519PublicKey);
 
 if (failed) process.exit(1);
 console.log('crypto-vectors: OK — key derivation, signatures and .pqvault profiles unchanged');
