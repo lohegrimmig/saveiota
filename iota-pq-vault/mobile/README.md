@@ -45,8 +45,11 @@ manager when Android asks, open the APK. Only install APKs from this repository'
 
 ## Differences to the desktop wizard
 
-- **Gas:** no IOTA CLI on the phone, so the CLI bridge and "CLI only" modes are hidden; gas is
-  paid from a separate gas key entered in step 2 (keep only small testnet amounts on it).
+- **Wizard layout:** six pages with a "Step x of 6" progress bar instead of one long form (Welcome, Access, Gas wallet, Network, Vault, Actions).
+- **Gas:** no IOTA CLI on the phone, so the CLI bridge and "CLI only" modes are hidden. Gas is
+  paid from a separate gas wallet that is stored inside your encrypted `.pqvault` profile and
+  loaded automatically on unlock — no key to type. Profiles made before 0.4.0 get one via
+  "Create gas wallet in profile" in step 2 (keep only small testnet amounts on it).
 - **`.pqvault` export:** "Create profile" opens the Android share sheet — save the encrypted file
   to Files, a USB drive or a password manager. The temporary copy in the app cache is deleted.
 - **Loading a profile:** the file picker in step 1 works as on desktop.
@@ -58,6 +61,7 @@ manager when Android asks, open the APK. Only install APKs from this repository'
   device transfer.
 - WebView debugging disabled, HTTPS app origin, no cleartext traffic, no extra permissions beyond
   `INTERNET`; the FileProvider only exposes the app cache (for sharing exported profiles).
+- Auto-lock: keys, profile and gas key are wiped from memory after 60 s in the background or 5 min without interaction; "Remember session" never stores a mnemonic in the app; copied addresses/IDs are cleared from the clipboard after 60 s; password and key fields disable keyboard autocorrect/learning.
 - Same CSP and RPC allowlist as the desktop UI.
 - A **debug** APK is debuggable over USB (`adb run-as` can read app data on a connected computer).
   Prefer the signed release APK once available.
@@ -90,6 +94,8 @@ For CI, add these repository secrets: `SAVEIOTA_KEYSTORE_BASE64` (`base64 -w0 sa
 Losing the keystore means future updates cannot be installed over the existing app.
 
 ## Versioning
+
+Every change raises the version — see [VERSIONING.md](../../VERSIONING.md).
 
 `versionName` / `versionCode` come from `package.json` (`0.3.0` → code `3000`). Bump it together
 with the Move package and CLI.

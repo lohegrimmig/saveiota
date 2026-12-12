@@ -5,6 +5,7 @@ import { generateMnemonic, validateMnemonic } from '@scure/bip39';
 import { wordlist } from '@scure/bip39/wordlists/english.js';
 import { IOTA_ED25519_PATH } from '@cli/keys.js';
 import {
+  addGasWalletAsync,
   createEncryptedVaultProfileAsync,
   decryptVaultProfileAsync,
   deriveHybridKeysAsync,
@@ -31,6 +32,7 @@ import {
 import { signAndExecute } from './execute.js';
 import { IS_NATIVE_APP, saveFileNative } from './native.js';
 import { fetchActiveValidatorOptions } from './validators.js';
+import { initWizard } from './wizard.js';
 import {
   assertIotaAddress,
   assertIotaPrivateKey,
@@ -40,7 +42,7 @@ import {
   sanitizeLogLine,
 } from './security.js';
 import { initSmartAccountPanel, publicKeyHexFromEd25519Keypair } from './smart-account.js';
-import { getLocale, initI18n, onLocaleChange, t } from './i18n.js';
+import { applyI18n, getLocale, initI18n, onLocaleChange, t } from './i18n.js';
 
 initI18n();
 
@@ -148,13 +150,27 @@ async function refreshGasAddressDisplay() {
   }
 }
 
+const CLIPBOARD_CLEAR_MS = 60_000;
+
+/** Copy text; in the Android app the clipboard is cleared again after a minute if unchanged. */
+async function copyToClipboard(text: string): Promise<void> {
+  await navigator.clipboard.writeText(text);
+  if (!IS_NATIVE_APP) return;
+  setTimeout(() => {
+    navigator.clipboard
+      .readText()
+      .then((cur) => (cur === text ? navigator.clipboard.writeText('') : undefined))
+      .catch(() => undefined);
+  }, CLIPBOARD_CLEAR_MS);
+}
+
 function copyGasAddress() {
   const text = bridgeGasAddress ?? $('gas-address-value').textContent?.trim();
   if (!text || text === '—') {
     log(t('log.noGasAddr'));
     return;
   }
-  void navigator.clipboard.writeText(text).then(
+  void copyToClipboard(text).then(
     () => log(t('log.gasCopied')),
     () => log(t('log.copyFailed')),
   );
@@ -178,7 +194,7 @@ function copyVaultId() {
     log(t('log.vaultIdCopyEmpty'));
     return;
   }
-  void navigator.clipboard.writeText(text).then(
+  void copyToClipboard(text).then(
     () => log(t('log.vaultIdCopied')),
     () => log(t('log.copyFailed')),
   );
@@ -233,7 +249,10 @@ async function loadValidatorList(options: { auto?: boolean } = {}) {
   }
 }
 
+let legacyStepHook: ((n: number) => void) | null = null;
+
 function showStep(n: number) {
+  legacyStepHook?.(n);
   document.querySelectorAll('.step-tab').forEach((btn) => {
     const step = Number(btn.getAttribute('data-step'));
     btn.classList.toggle('active', step === n);
@@ -418,8 +437,24 @@ function syncStatusBoard() {
   }
 }
 
+/** Profile carries its own gas wallet: load it into the gas field so no key has to be typed. */
+function applyProfileGasWallet(keys: import('@cli/keys.js').HybridKeyMaterial) {
+  const addBox = $('gas-add-box');
+  if (!keys.gasSecret) {
+    addBox.classList.toggle('hidden', gasMode() !== 'separate');
+    return;
+  }
+  addBox.classList.add('hidden');
+  const kp = Ed25519Keypair.fromSecretKey(keys.gasSecret);
+  $('gas-key').value = kp.getSecretKey();
+  document.querySelector<HTMLInputElement>('input[name="gas-mode"][value="separate"]')?.click();
+  $('gas-key').dispatchEvent(new Event('input'));
+  log(t('log.gasFromProfile'));
+}
+
 function setKeyReadyHint(keys: import('@cli/keys.js').HybridKeyMaterial) {
   $('key-hint').textContent = t('hint.fingerprint', { fp: keys.mnemonicFingerprint });
+  applyProfileGasWallet(keys);
   syncStatusBoard();
 }
 
@@ -537,6 +572,40 @@ async function vaultOpContext(vaultId: string) {
   return resolveVaultOperation(client(), vaultId, releaseHintFromEraSlug(vaultEraSlug()));
 }
 
+function fieldBytes(v: unknown): Uint8Array | null {
+  if (Array.isArray(v)) return Uint8Array.from(v as number[]);
+  if (typeof v === 'string') {
+    try {
+      return base64ToBytes(v);
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+/** Fail early with a clear message when the unlocked profile is not the one that owns the vault. */
+function assertKeysMatchVault(
+  ctx: { version: number; fields: Record<string, unknown> },
+  keys: import('@cli/keys.js').HybridKeyMaterial,
+) {
+  const onChain = fieldBytes(ctx.fields.ed25519_pk);
+  if (!onChain) return;
+  const mine = keys.ed25519.publicKey;
+  if (onChain.length !== mine.length || onChain.some((b, i) => b !== mine[i])) {
+    throw new Error(t('errors.keysMismatch'));
+  }
+}
+
+/** Translate the most common Move abort codes of the vault into plain language. */
+function explainTxError(e: unknown): string {
+  const msg = e instanceof Error ? e.message : String(e);
+  const m = /MoveAbort\([\s\S]*?\},\s*(\d+)\)/.exec(msg) ?? /abort ?code:?\s*(\d+)/i.exec(msg);
+  const code = m ? Number(m[1]) : NaN;
+  const known: Record<number, string> = { 4: 'errors.abort4', 5: 'errors.abort5', 8: 'errors.abort8', 9: 'errors.abort9', 10: 'errors.abort10' };
+  return known[code] ? `${t(known[code]!)} (${msg})` : msg;
+}
+
 async function vaultNonce(vaultId: string): Promise<bigint> {
   const vaultObj = await client().getObject({ id: vaultId, options: { showContent: true } });
   return BigInt(
@@ -557,7 +626,7 @@ function persistSession() {
     systemState: $('system-state-id').value,
     vaultEra: vaultEraSlug(),
   };
-  if (vaultKeyMode() === 'expert') {
+  if (vaultKeyMode() === 'expert' && !IS_NATIVE_APP) {
     payload.mnemonic = $('mnemonic').value.trim();
   }
   if (vaultKeyMode() === 'profile' && loadedProfileBlob) {
@@ -756,6 +825,7 @@ document.querySelectorAll('input[name="gas-mode"]').forEach((r) => {
       bridgeReady = false;
       bridgeGasAddress = null;
     }
+    if (sessionKeys) applyProfileGasWallet(sessionKeys);
     syncGasWarnings();
     syncStatusBoard();
     void refreshGasAddressDisplay();
@@ -903,6 +973,7 @@ $('btn-withdraw').addEventListener('click', async () => {
     const amountNanos = parseIotaToNanos($('withdraw-amount').value);
     const ctx = await vaultOpContext(vaultId);
     assertPackageMatchesVault(ctx, uiPackageId);
+    assertKeysMatchVault(ctx, keys);
     const nonce = await vaultNonce(vaultId);
     const sigs = await dualSignAsync(
       buildWithdrawPayload(ctx, vaultId, recipient, amountNanos, nonce),
@@ -926,7 +997,7 @@ $('btn-withdraw').addEventListener('click', async () => {
     log(t('log.withdrawOk', { digest }));
     await refreshVault();
   } catch (e) {
-    log(`${t('log.withdrawFail')} ${(e as Error).message}`);
+    log(`${t('log.withdrawFail')} ${explainTxError(e)}`);
   } finally {
     btn.disabled = false;
   }
@@ -944,6 +1015,7 @@ $('btn-stake').addEventListener('click', async () => {
     const amountNanos = parseIotaToNanos($('stake-amount').value);
     const ctx = await vaultOpContext(vaultId);
     assertPackageMatchesVault(ctx, uiPackageId);
+    assertKeysMatchVault(ctx, keys);
     const nonce = await vaultNonce(vaultId);
     const sigs = await dualSignAsync(buildStakePayload(ctx, vaultId, validator, amountNanos, nonce), keys);
 
@@ -964,7 +1036,7 @@ $('btn-stake').addEventListener('click', async () => {
     log(t('log.stakeOk', { digest }));
     await refreshVault();
   } catch (e) {
-    log(`${t('log.stakeFail')} ${(e as Error).message}`);
+    log(`${t('log.stakeFail')} ${explainTxError(e)}`);
   } finally {
     btn.disabled = false;
   }
@@ -981,6 +1053,7 @@ $('btn-unstake').addEventListener('click', async () => {
     const systemState = assertObjectId($('system-state-id').value.trim(), t('label.systemState'));
     const ctx = await vaultOpContext(vaultId);
     assertPackageMatchesVault(ctx, uiPackageId);
+    assertKeysMatchVault(ctx, keys);
     const nonce = await vaultNonce(vaultId);
     const sigs = await dualSignAsync(buildUnstakePayload(ctx, vaultId, stakedId, nonce), keys);
 
@@ -1000,9 +1073,27 @@ $('btn-unstake').addEventListener('click', async () => {
     log(t('log.unstakeOk', { digest }));
     await refreshVault();
   } catch (e) {
-    log(`${t('log.unstakeFail')} ${(e as Error).message}`);
+    log(`${t('log.unstakeFail')} ${explainTxError(e)}`);
   } finally {
     btn.disabled = false;
+  }
+});
+
+$('btn-add-gas').addEventListener('click', async () => {
+  try {
+    const pass = $('gas-add-pass').value.trim();
+    if (!pass) throw new Error(t('errors.passRequired'));
+    if (!loadedProfileBlob) throw new Error(t('errors.noProfileFile'));
+    const { blob, keys } = await addGasWalletAsync(loadedProfileBlob, pass);
+    loadedProfileBlob = blob;
+    sessionKeys = keys;
+    $('gas-add-pass').value = '';
+    await downloadBytes(blob, `vault-${keys.mnemonicFingerprint}.pqvault`);
+    setKeyReadyHint(keys);
+    persistSession();
+    log(t('log.gasAdded'));
+  } catch (e) {
+    log(`${t('log.profilePrefix')} ${(e as Error).message}`);
   }
 });
 
@@ -1011,7 +1102,7 @@ $('btn-refresh').addEventListener('click', () => {
   void refreshGasWalletBalance();
 });
 
-$('btn-clear-session').addEventListener('click', () => {
+function clearSession(logKey: 'log.sessionCleared' = 'log.sessionCleared') {
   sessionStorage.removeItem(STORAGE_KEY);
   sessionKeys = null;
   loadedProfileBlob = null;
@@ -1028,8 +1119,37 @@ $('btn-clear-session').addEventListener('click', () => {
   $('key-hint').textContent = '';
   syncStatusBoard();
   syncProfileUnlockUi();
-  log(t('log.sessionCleared'));
-});
+  log(t(logKey));
+}
+
+$('btn-clear-session').addEventListener('click', () => clearSession());
+
+// Android app: wipe keys from memory when the app is backgrounded for a while or sits idle.
+if (IS_NATIVE_APP) {
+  const BACKGROUND_LOCK_MS = 60_000;
+  const IDLE_LOCK_MS = 5 * 60_000;
+  let bgTimer: ReturnType<typeof setTimeout> | undefined;
+  let idleTimer: ReturnType<typeof setTimeout> | undefined;
+  const lock = () => {
+    if (sessionKeys || loadedProfileBlob || $('mnemonic').value || $('gas-key').value) clearSession();
+  };
+  const resetIdle = () => {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(lock, IDLE_LOCK_MS);
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      bgTimer = setTimeout(lock, BACKGROUND_LOCK_MS);
+    } else {
+      clearTimeout(bgTimer);
+      resetIdle();
+    }
+  });
+  for (const ev of ['pointerdown', 'keydown', 'scroll'] as const) {
+    document.addEventListener(ev, resetIdle, { passive: true });
+  }
+  resetIdle();
+}
 
 onLocaleChange(() => {
   populateVaultEraSelect(true);
@@ -1077,3 +1197,15 @@ syncValidatorPlaceholder();
 syncVaultIdDisplays();
 syncProfileUnlockUi();
 log(t('log.ready'));
+
+// Phone / Android app: one short page at a time with a visible "step x of y" progress.
+if (IS_MOBILE || window.matchMedia('(max-width: 640px)').matches) {
+  document.querySelector<HTMLInputElement>('input[name="gas-mode"][value="separate"]')?.click();
+  initWizard({
+    showStep,
+    setLegacyHook: (fn) => {
+      legacyStepHook = fn;
+    },
+  });
+  applyI18n();
+}

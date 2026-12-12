@@ -14,6 +14,8 @@ export interface HybridKeyMaterial {
   mnemonicFingerprint: string;
   ed25519: { publicKey: Uint8Array; secretKey: Uint8Array };
   slhDsaSha2128s: { publicKey: Uint8Array; secretKey: Uint8Array };
+  /** Optional 32-byte Ed25519 seed of the gas wallet stored inside the encrypted profile (separate from the vault key). */
+  gasSecret?: Uint8Array;
 }
 
 export function deriveHybridKeysFromMnemonic(mnemonic: string): HybridKeyMaterial {

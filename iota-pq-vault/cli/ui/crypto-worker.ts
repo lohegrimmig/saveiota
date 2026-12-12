@@ -5,12 +5,13 @@
  * Secret keys never leave the browser: they are only passed between this worker and the page.
  */
 import { deriveHybridKeysFromMnemonic, dualSign, type HybridKeyMaterial } from '@cli/keys.js';
-import { createEncryptedVaultProfile, decryptVaultProfile } from '@cli/vault-keystore.js';
+import { addGasWalletToProfile, createEncryptedVaultProfile, decryptVaultProfile } from '@cli/vault-keystore.js';
 
 export type CryptoRequest =
   | { id: number; op: 'derive'; mnemonic: string }
   | { id: number; op: 'createProfile'; passphrase: string }
   | { id: number; op: 'unlockProfile'; blob: Uint8Array; passphrase: string }
+  | { id: number; op: 'addGas'; blob: Uint8Array; passphrase: string }
   | { id: number; op: 'dualSign'; payload: Uint8Array; keys: HybridKeyMaterial };
 
 export type CryptoResponse =
@@ -25,6 +26,8 @@ function run(req: CryptoRequest): unknown {
       return createEncryptedVaultProfile(req.passphrase);
     case 'unlockProfile':
       return decryptVaultProfile(req.blob, req.passphrase);
+    case 'addGas':
+      return addGasWalletToProfile(req.blob, req.passphrase);
     case 'dualSign':
       return dualSign(req.payload, req.keys);
   }

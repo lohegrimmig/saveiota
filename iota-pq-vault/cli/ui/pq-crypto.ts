@@ -3,7 +3,7 @@
  * While a job runs, a busy overlay shows what is being computed and the elapsed time.
  */
 import { deriveHybridKeysFromMnemonic, dualSign, type HybridKeyMaterial } from '@cli/keys.js';
-import { createEncryptedVaultProfile, decryptVaultProfile } from '@cli/vault-keystore.js';
+import { addGasWalletToProfile, createEncryptedVaultProfile, decryptVaultProfile } from '@cli/vault-keystore.js';
 import type { CryptoRequest, CryptoResponse } from './crypto-worker.js';
 import { t } from './i18n.js';
 
@@ -52,6 +52,8 @@ function runInline(job: Job): unknown {
       return createEncryptedVaultProfile(req.passphrase);
     case 'unlockProfile':
       return decryptVaultProfile(req.blob, req.passphrase);
+    case 'addGas':
+      return addGasWalletToProfile(req.blob, req.passphrase);
     case 'dualSign':
       return dualSign(req.payload, req.keys);
   }
@@ -143,6 +145,13 @@ export function createEncryptedVaultProfileAsync(
 
 export function decryptVaultProfileAsync(blob: Uint8Array, passphrase: string): Promise<HybridKeyMaterial> {
   return call({ op: 'unlockProfile', blob, passphrase }, 'busy.unlock');
+}
+
+export function addGasWalletAsync(
+  blob: Uint8Array,
+  passphrase: string,
+): Promise<{ blob: Uint8Array; keys: HybridKeyMaterial }> {
+  return call({ op: 'addGas', blob, passphrase }, 'busy.unlock');
 }
 
 export function dualSignAsync(

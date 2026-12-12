@@ -21,6 +21,8 @@ interface VaultKeystorePlainV1 {
   mnemonicFingerprint: string;
   ed25519Secret: string;
   slhDsaSecret: string;
+  /** Optional (added in 0.3.1): base64 Ed25519 seed of a separate gas wallet. Old profiles lack it. */
+  gasSecret?: string;
 }
 
 function deriveKey(passphrase: string, salt: Uint8Array): Uint8Array {
@@ -40,9 +42,28 @@ export function createEncryptedVaultProfile(passphrase: string): { blob: Uint8Ar
     mnemonicFingerprint: keys.mnemonicFingerprint,
     ed25519Secret: bytesToBase64(keys.ed25519.secretKey),
     slhDsaSecret: bytesToBase64(keys.slhDsaSha2128s.secretKey),
+    gasSecret: bytesToBase64(randomBytes(32)),
   };
   const blob = encryptVaultProfile(passphrase, plain);
-  return { blob, keys };
+  return { blob, keys: { ...keys, gasSecret: base64ToBytes(plain.gasSecret!) } };
+}
+
+/** Re-encrypts an existing profile with a fresh gas wallet (no-op if it already has one). */
+export function addGasWalletToProfile(
+  blob: Uint8Array,
+  passphrase: string,
+): { blob: Uint8Array; keys: HybridKeyMaterial } {
+  const keys = decryptVaultProfile(blob, passphrase);
+  if (keys.gasSecret) return { blob, keys };
+  const gasSecret = randomBytes(32);
+  const plain: VaultKeystorePlainV1 = {
+    version: 1,
+    mnemonicFingerprint: keys.mnemonicFingerprint,
+    ed25519Secret: bytesToBase64(keys.ed25519.secretKey),
+    slhDsaSecret: bytesToBase64(keys.slhDsaSha2128s.secretKey),
+    gasSecret: bytesToBase64(gasSecret),
+  };
+  return { blob: encryptVaultProfile(passphrase, plain), keys: { ...keys, gasSecret } };
 }
 
 export function encryptVaultProfile(passphrase: string, plain: VaultKeystorePlainV1): Uint8Array {
@@ -95,5 +116,6 @@ export function decryptVaultProfile(blob: Uint8Array, passphrase: string): Hybri
     mnemonicFingerprint: plain.mnemonicFingerprint,
     ed25519: { publicKey: edPk, secretKey: edSk },
     slhDsaSha2128s: { publicKey: slhPk, secretKey: slhSk },
+    ...(plain.gasSecret ? { gasSecret: base64ToBytes(plain.gasSecret) } : {}),
   };
 }
