@@ -5,6 +5,20 @@ and the CLI (`@lohegrimmig/saveiota-cli`).
 
 ## [Unreleased]
 
+### Changed
+- Dependencies: `@noble/post-quantum` 0.6 → 0.8, `@noble/ciphers` 1.3 → 2.5, `@scure/bip32`
+  1.7 → 2.5, `@scure/bip39` 1.6 → 2.5, `vite` 6 → 8 (build only); GitHub Actions on their
+  current major versions. The v2 packages only export `.js` subpaths, so the imports
+  `@scure/bip39/wordlists/english.js` and `@noble/ciphers/chacha.js` changed.
+- Key derivation, signatures and the `.pqvault` format are unchanged: existing mnemonics,
+  profiles and vaults keep working.
+
+### Added
+- Crypto known-answer test (`npm run crypto-vectors`, also in CI): derives keys from the
+  public BIP-39 test mnemonic, signs a fixed payload and decrypts a `.pqvault` profile made
+  with the previous dependencies, and fails if any byte changes. This guards future
+  dependency updates (e.g. Dependabot) against silently breaking existing vaults.
+
 ## [0.3.0] — unreleased
 
 First release with an Android APK attached. The on-chain Move package is unchanged

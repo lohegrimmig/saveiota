@@ -2,8 +2,8 @@ import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
 
 export default defineConfig({
-  root: resolve(__dirname, 'ui'),
-  envDir: resolve(__dirname),
+  root: resolve(import.meta.dirname, 'ui'),
+  envDir: resolve(import.meta.dirname),
   server: {
     host: '127.0.0.1',
     port: 5173,
@@ -15,11 +15,11 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      '@cli': resolve(__dirname, 'src'),
+      '@cli': resolve(import.meta.dirname, 'src'),
     },
   },
   build: {
-    outDir: resolve(__dirname, 'ui-dist'),
+    outDir: resolve(import.meta.dirname, 'ui-dist'),
     emptyOutDir: true,
   },
 });

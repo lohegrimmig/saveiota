@@ -1,10 +1,10 @@
 import { ed25519 } from '@noble/curves/ed25519';
 import { slh_dsa_sha2_128s } from '@noble/post-quantum/slh-dsa.js';
-import { xchacha20poly1305 } from '@noble/ciphers/chacha';
+import { xchacha20poly1305 } from '@noble/ciphers/chacha.js';
 import { scrypt } from '@noble/hashes/scrypt';
 import { randomBytes } from '@noble/hashes/utils';
 import { generateMnemonic } from '@scure/bip39';
-import { wordlist } from '@scure/bip39/wordlists/english';
+import { wordlist } from '@scure/bip39/wordlists/english.js';
 import { deriveHybridKeysFromMnemonic, type HybridKeyMaterial } from './keys.js';
 import { base64ToBytes, bytesToBase64 } from './bytes.js';
 

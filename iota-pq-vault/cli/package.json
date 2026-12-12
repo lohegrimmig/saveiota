@@ -46,6 +46,7 @@
     "stake": "tsx src/stake.ts",
     "withdraw": "tsx src/withdraw.ts",
     "cross-verify": "tsx src/cross-verify.ts",
+    "crypto-vectors": "tsx src/crypto-vectors.ts",
     "benchmark:withdraw-gas": "tsx src/benchmark-withdraw-gas.ts",
     "benchmark:withdraw-gas:keystore": "node scripts/benchmark-withdraw-gas-keystore.mjs",
     "check:toolchain": "tsx src/check-toolchain.ts",
@@ -60,12 +61,12 @@
   },
   "dependencies": {
     "@iota/iota-sdk": "^1.17.0",
-    "@noble/ciphers": "^1.3.0",
+    "@noble/ciphers": "^2.5.0",
     "@noble/curves": "^1.9.0",
     "@noble/hashes": "^1.8.0",
-    "@noble/post-quantum": "^0.6.0",
-    "@scure/bip32": "^1.7.0",
-    "@scure/bip39": "^1.6.0"
+    "@noble/post-quantum": "^0.8.0",
+    "@scure/bip32": "^2.5.0",
+    "@scure/bip39": "^2.5.0"
   },
   "devDependencies": {
     "@capacitor/core": "^9.2.0",
@@ -75,6 +76,6 @@
     "playwright": "^1.66.0",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",
-    "vite": "^6.0.3"
+    "vite": "^8.4.2"
   }
 }
